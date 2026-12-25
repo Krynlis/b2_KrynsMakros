@@ -113,3 +113,7 @@ Das [Geldschein-Emoji von Twemoji](https://github.com/jdecked/twemoji/blob/main/
 ## Selbst bauen
 
 Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.3.1+mc26.3.jar`.
+
+## Veröffentlichungen
+
+Die Release-Beschreibung enthält nur die Änderungen der jeweiligen Version, je ein kurzer Stichpunkt pro Zeile. Nach der Veröffentlichung einer stabilen Version entfernt [GitHub Actions](.github/workflows/keep-latest-release.yml) ältere Releases samt Downloads. Git-Tags und Entwürfe bleiben erhalten.

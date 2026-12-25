@@ -1,0 +1,50 @@
+name: Nur das aktuelle Release behalten
+
+on:
+  release:
+    types: [published, released]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: keep-latest-release
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    if: github.repository == 'Krynlis/Inventarmakros' && github.event.release.prerelease != true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ältere Veröffentlichungen entfernen und Git-Tags behalten
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import json
+          import os
+          import subprocess
+
+          releases = f"repos/{os.environ['GITHUB_REPOSITORY']}/releases"
+
+          def get(path, *flags):
+              return json.loads(subprocess.check_output(["gh", "api", path, *flags]))
+
+          def published(release):
+              return release["published_at"], release["id"]
+
+          latest = get(f"{releases}/latest")
+          print(f"Aktuelles Release: {latest['id']}", flush=True)
+          pages = get(f"{releases}?per_page=100", "--paginate", "--slurp")
+          for page in pages:
+              for release in page:
+                  if release["draft"] or not release["published_at"]:
+                      continue
+                  if release["id"] == latest["id"] or published(release) >= published(latest):
+                      continue
+                  if get(f"{releases}/latest")["id"] != latest["id"]:
+                      raise SystemExit("Das aktuelle Release hat sich geändert.")
+                  release_id = int(release["id"])
+                  subprocess.run(["gh", "api", "--method", "DELETE", f"{releases}/{release_id}"], check=True)
+                  print(f"Altes Release {release_id} entfernt.", flush=True)
