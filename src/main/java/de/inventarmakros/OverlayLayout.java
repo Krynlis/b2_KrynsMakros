@@ -104,12 +104,12 @@ record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
     }
 
     Chat chat(int height,int top,Settings settings) {
-        return Chat.of(chatWidth,height,top,settings.chatScale);
+        return Chat.of(chatWidth,height,top,settings.chatScale,settings.chatLines);
     }
 
     record Chat(Box panel,Box history,Box input,Box send,int rows,int lineHeight,int heading,float zoom) {
         static final int MIN_HEIGHT=59;
-        static Chat of(int width,int height,int top,int percent) {
+        static Chat of(int width,int height,int top,int percent,int requestedLines) {
             float zoom=percent/100f;
             int available=height-top;
             boolean compact=available<125;
@@ -118,9 +118,11 @@ record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
             int normal=compact?10:12, space=compact?2:4;
             int line=Math.max(1,Math.round(normal*zoom));
             int y=height-pad-inputHeight;
-            // Reserve the same space as eleven standard lines. Smaller text shows more history.
-            int rows=Math.max(1,Math.min(11*normal,y-top-heading-space)/line);
-            int start=y-rows*line-space;
+            // Only constrain the current view. The desired number of lines survives smaller windows.
+            int rows=Math.clamp(requestedLines,1,Math.max(1,(y-top-heading-space)/line));
+            // Even a single tiny line must leave room for a status message or one Tab suggestion.
+            int minHistory=Math.max(13,(int)Math.ceil(12*zoom));
+            int start=y-Math.max(minHistory,rows*line+space);
             int sendWidth=width<118?Math.min(36,width/3):50;
             Box input=new Box(pad,y,width-2*pad-sendWidth-3,inputHeight);
             Box send=new Box(width-pad-sendWidth,y,sendWidth,inputHeight);

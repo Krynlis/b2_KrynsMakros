@@ -26,26 +26,36 @@ final class ConfigScreen extends Screen {
     private String error="";
     private double wheel;
     private enum Slider {
-        LIST("Listenschrift"), CHAT("Chatschrift"), OPACITY("Deckkraft");
+        LIST("Listenschrift",100), CHAT("Chatschrift",100),
+        LINES("Chatzeilen",Settings.DEFAULT_CHAT_LINES), OPACITY("Deckkraft",Settings.DEFAULT_OPACITY);
         final String label;
-        Slider(String label) { this.label=label; }
+        final int normal;
+        Slider(String label,int normal) { this.label=label; this.normal=normal; }
 
         int value(Settings cfg) {
             return switch (this) {
                 case LIST -> cfg.scale;
                 case CHAT -> cfg.chatScale;
+                case LINES -> cfg.chatLines;
                 case OPACITY -> cfg.opacity;
             };
         }
-        double ratio(int value) { return this==OPACITY?(value-20)/80.0:(value-50)/100.0; }
+        double ratio(int value) {
+            return switch (this) {
+                case LIST, CHAT -> (value-50)/100.0;
+                case LINES -> (value-1.0)/(Settings.MAX_CHAT_LINES-1);
+                case OPACITY -> (value-20)/80.0;
+            };
+        }
         void set(Settings cfg,double ratio) {
             switch (this) {
                 case LIST -> cfg.scale=Settings.slider(ratio);
                 case CHAT -> cfg.chatScale=Settings.slider(ratio);
+                case LINES -> cfg.chatLines=Settings.lineSlider(ratio);
                 case OPACITY -> cfg.opacity=Settings.opacitySlider(ratio);
             }
         }
-        void step(Settings cfg,int delta) { set(cfg,ratio(value(cfg)+delta)); }
+        void step(Settings cfg,int direction) { set(cfg,ratio(value(cfg)+direction*(this==LINES?1:5))); }
     }
     private Slider focused,dragging;
 
@@ -109,9 +119,9 @@ final class ConfigScreen extends Screen {
     private Box orderRow(Settings.Kind kind) { return card.part(9,74+32*kind.ordinal(),286,29); }
     private Box reset(Settings.Kind kind) { return orderRow(kind).part(185,4,97,21); }
     private Box row(int i) { return card.part(8,51+20*i,274,19); }
-    private Box toggle(int i) { return card.part(9,46+i*16,286,15); }
-    private Box control(Slider s) { return card.part(9,126+s.ordinal()*16,286,15); }
-    private Box track(Slider s) { return control(s).part(124,0,152,15); }
+    private Box toggle(int i) { return card.part(9,45+i*14,286,13); }
+    private Box control(Slider s) { return card.part(9,115+s.ordinal()*15,286,14); }
+    private Box track(Slider s) { return control(s).part(124,0,152,14); }
     private void adjust(double x) {
         Box bar=track(dragging);
         dragging.set(draft,(x-bar.x())/(bar.w()-1));
@@ -121,13 +131,13 @@ final class ConfigScreen extends Screen {
         int value=s.value(draft);
         ui.fill(row,ui.over(row)?HOVER:ROW);
         ui.fit(row.part(6,0,70,row.h()),s.label,TEXT,0.93f);
-        ui.center(row.part(77,0,42,row.h()),value+" %",focused==s?ACCENT:TEXT);
+        ui.center(row.part(77,0,42,row.h()),s==Slider.LINES?Integer.toString(value):value+" %",focused==s?ACCENT:TEXT);
         int position=(int)Math.round(s.ratio(value)*(bar.w()-1));
-        ui.fill(bar.part(0,7,bar.w(),2),BORDER);
-        ui.fill(bar.part(0,7,position,2),ACCENT);
-        int normal=(int)Math.round((bar.w()-1)*s.ratio(s==Slider.OPACITY?Settings.DEFAULT_OPACITY:100));
-        ui.fill(bar.part(normal,5,1,6),MUTED);
-        ui.fill(bar.part(position-2,2,5,11),focused==s||ui.over(row)?TEXT:ACCENT);
+        ui.fill(bar.part(0,6,bar.w(),2),BORDER);
+        ui.fill(bar.part(0,6,position,2),ACCENT);
+        int normal=(int)Math.round((bar.w()-1)*s.ratio(s.normal));
+        ui.fill(bar.part(normal,4,1,6),MUTED);
+        ui.fill(bar.part(position-2,2,5,10),focused==s||ui.over(row)?TEXT:ACCENT);
     }
     private Box save() { return card.part(8,193,74,21); }
     private Box cancel() { return card.part(85,193,74,21); }
@@ -190,23 +200,25 @@ final class ConfigScreen extends Screen {
                 if (ui.over(control(s))) previewSlider=s;
             }
             if (dragging!=null) previewSlider=dragging;
-            boolean chatPreview=previewSlider==Slider.CHAT;
+            boolean chatPreview=previewSlider==Slider.CHAT || previewSlider==Slider.LINES;
             float scale=draft.scale*0.01f;
             info=draft.travelRows(height)+" Warps sichtbar";
             if (chatPreview) {
                 var layout=OverlayLayout.of(width,176);
                 var chat=layout.chat(height,layout.controls(width,height,draft).chatTop(),draft);
                 scale=chat.textScale();
-                info=chat.rows()+" Chatzeilen sichtbar";
+                info=chat.rows()<draft.chatLines
+                    ? "Hier passen "+chat.rows()+" von "+draft.chatLines+" Zeilen"
+                    : chat.rows()==1?"1 Chatzeile sichtbar":chat.rows()+" Chatzeilen sichtbar";
             }
-            Box sample=card.part(9,174,69,18);
+            Box sample=card.part(9,175,69,17);
             ui.fill(sample,0xFF77969B);
             ui.fill(sample,draft.panelColor());
             ui.fit(sample.part(6,0,61,sample.h()),chatPreview?"Hallo!":"Basis",TEXT,scale);
             if (ui.over(choose)) info=draft.face.next()==active
                 ? "Keine weitere Schrift verfügbar" : "Weiter zu "+draft.face.next().label;
             if (ui.over(control(Slider.OPACITY))) info="100 % = deckend";
-            ui.fit(card.part(86,174,209,18),error.isEmpty()?info:error,error.isEmpty()?MUTED:RED,0.9f);
+            ui.fit(card.part(86,175,209,17),error.isEmpty()?info:error,error.isEmpty()?MUTED:RED,0.9f);
         } else if (tab==INVENTORIES) {
             drawInventories(ui);
         } else if (tab==3) {
@@ -331,7 +343,7 @@ final class ConfigScreen extends Screen {
         if (themes!=null) return true;
         if (tab==0) for (Slider s:Slider.values()) if (control(s).has(x,y)) {
             focused=s;
-            s.step(draft,5*(int)Math.signum(dy));
+            s.step(draft,(int)Math.signum(dy));
             return true;
         }
         if (tab==0 || tab==3 || !card.has(x,y)) return false;
@@ -354,7 +366,7 @@ final class ConfigScreen extends Screen {
             return true;
         }
         if (focused!=null && (key.isLeft() || key.isRight())) {
-            focused.step(draft,key.isLeft()?-5:5);
+            focused.step(draft,key.isLeft()?-1:1);
             return true;
         }
         if (field==null) return super.keyPressed(key);

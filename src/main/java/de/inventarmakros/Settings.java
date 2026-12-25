@@ -14,6 +14,8 @@ final class Settings {
     Theme theme=Theme.CLASSIC;
     int scale=100;
     int chatScale=100;
+    static final int DEFAULT_CHAT_LINES=11, MAX_CHAT_LINES=50;
+    int chatLines=DEFAULT_CHAT_LINES;
     static final int DEFAULT_OPACITY=50;
     int opacity=DEFAULT_OPACITY;
     boolean hideHud=true;
@@ -28,6 +30,9 @@ final class Settings {
         return Math.max(1,(OverlayLayout.metrics(height).listHeight(height)-OverlayLayout.HEADER)/warpHeight());
     }
     static int slider(double ratio) { return 50+5*(int)Math.round(20*Math.clamp(ratio,0.0,1.0)); }
+    static int lineSlider(double ratio) {
+        return 1+(int)Math.round((MAX_CHAT_LINES-1)*Math.clamp(ratio,0.0,1.0));
+    }
     static int opacitySlider(double ratio) { return 20+5*(int)Math.round(16*Math.clamp(ratio,0.0,1.0)); }
     int panelColor() { return Math.round(255*opacity/100f)<<24 | 0x232E37; }
     List<String> homes = new ArrayList<>(), warps = new ArrayList<>();
@@ -91,6 +96,7 @@ final class Settings {
         if (s.theme==null) s.theme=Theme.CLASSIC;
         s.scale=Math.clamp(s.scale,50,150);
         s.chatScale=slider((s.chatScale-50.0)/100);
+        s.chatLines=Math.clamp(s.chatLines,1,MAX_CHAT_LINES);
         s.opacity=opacitySlider((s.opacity-20.0)/80);
         if (s.mixSlot<0 || s.mixSlot>8) s.mixSlot=-1;
         if (s.mixes==null) s.mixes=new MixProfiles();

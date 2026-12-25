@@ -390,10 +390,33 @@ public final class Checks {
     private static void chatScale() {
         Settings cfg=new Settings();
         eq(100,cfg.chatScale);
-        eq(0.75f,OverlayLayout.Chat.of(232,462,0,cfg.chatScale).textScale());
-        eq(22,OverlayLayout.Chat.of(232,462,0,50).rows());
-        eq(11,OverlayLayout.Chat.of(232,462,0,100).rows());
-        eq(7,OverlayLayout.Chat.of(232,462,0,150).rows());
+        eq(11,cfg.chatLines);
+        eq(0.75f,OverlayLayout.Chat.of(232,462,0,cfg.chatScale,cfg.chatLines).textScale());
+        eq(1,Settings.lineSlider(-1));
+        eq(50,Settings.lineSlider(2));
+        var wide=OverlayLayout.of(854,176);
+        for (int lines=1;lines<=Settings.MAX_CHAT_LINES;lines++) {
+            cfg.chatLines=Settings.lineSlider((lines-1.0)/(Settings.MAX_CHAT_LINES-1));
+            eq(lines,cfg.chatLines);
+            for (int scale=50;scale<=150;scale+=5) {
+                cfg.chatScale=scale;
+                var room=wide.chat(1000,0,cfg);
+                eq(lines,room.rows());
+                eq(0.75f*(scale/100f),room.textScale());
+                eq(true,room.history().h()>=Math.max(13,Math.ceil(12*room.zoom())));
+                var limited=wide.chat(240,181,cfg);
+                eq(true,limited.panel().y()>=181 && limited.rows()>=1 && limited.rows()<=lines);
+                eq(true,limited.rows()*limited.lineHeight()<=limited.history().h());
+                eq(lines,cfg.chatLines);
+            }
+        }
+        cfg.chatLines=16;
+        cfg.chatScale=150;
+        eq(10,wide.chat(240,0,cfg).rows());
+        eq(16,wide.chat(462,0,cfg).rows());
+        cfg.chatScale=50;
+        eq(16,wide.chat(240,0,cfg).rows());
+        cfg.chatLines=Settings.DEFAULT_CHAT_LINES;
         for (int[] screen:new int[][]{{320,240},{448,278},{576,240},{854,462}}) {
             int width=screen[0],height=screen[1];
             var layout=OverlayLayout.of(width,176);
@@ -960,7 +983,7 @@ public final class Checks {
         eq(238,full.rail().w());
         eq(9,full.filterRows());
         eq(29,s.travelRows(462));
-        eq(new Ui.Box(0,280,232,182),OverlayLayout.Chat.of(232,462,0,s.chatScale).panel());
+        eq(new Ui.Box(0,280,232,182),OverlayLayout.Chat.of(232,462,0,s.chatScale,s.chatLines).panel());
         s.scale=50;
         eq(2*rows,s.travelRows(373));
         eq(7,OverlayLayout.of(640,176).controls(640,324,s).filterRows());
@@ -992,15 +1015,20 @@ public final class Checks {
             eq(5,Settings.load(file).warps.size());
             migrated.warps=List.of("spawn","farm","nether");
             eq(List.of(),migrated.ordered(warpsKind));
-            Files.writeString(file,"{\"chatScale\":1000}");
+            Files.writeString(file,"{\"chatScale\":1000,\"chatLines\":999}");
             eq(150,Settings.load(file).chatScale);
-            Files.writeString(file,"{\"chatScale\":-20}");
+            eq(50,Settings.load(file).chatLines);
+            Files.writeString(file,"{\"chatScale\":-20,\"chatLines\":-1}");
             eq(50,Settings.load(file).chatScale);
+            eq(1,Settings.load(file).chatLines);
             Files.writeString(file,"{\"scale\":85,\"face\":\"PACK\"}");
             Settings old=Settings.load(file);
             eq(100,old.chatScale);
+            eq(11,old.chatLines);
+            old.chatLines=17;
             old.chatScale=135;
             eq(135,old.copy().chatScale);
+            eq(17,old.copy().chatLines);
             eq(MacroFonts.Face.REGULAR,old.face);
             eq(50,old.opacity);
             eq(-1,old.mixSlot);
@@ -1017,6 +1045,7 @@ public final class Checks {
             eq(old.mixes.current(),Settings.load(file).mixes.current());
             eq(80,Settings.load(file).opacity);
             eq(135,Settings.load(file).chatScale);
+            eq(17,Settings.load(file).chatLines);
             eq(85,Settings.load(file).scale);
             eq(false,Settings.load(file).hideHud);
             eq(Set.of(),Settings.load(file).inventories);

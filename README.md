@@ -7,7 +7,7 @@ Links kannst du [im Inventar chatten](#inventarchat). Rechts sendest du per Klic
 ![Inventarvorschau von Kryn´s Makros mit Chat links, markiertem fünften Hotbar-Slot und aktivem Baumix unter den Werkstationen rechts neben Homes und Warps](docs/Blockstal-Inventar-Baumix-e9a85808.png)
 
 <p align="center">
-  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.9.3/b2_KrynsMakros-1.9.3%2Bmc26.3.jar"><img src="docs/download-1.9.3.svg" width="384" alt="JAR herunterladen · v1.9.3"></a>
+  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.9.4/b2_KrynsMakros-1.9.4%2Bmc26.3.jar"><img src="docs/download-1.9.4.svg" width="384" alt="JAR herunterladen · v1.9.4"></a>
 </p>
 
 <p align="center">
@@ -26,7 +26,7 @@ Noch nie eine Mod installiert? Die **[Windows-Anleitung](docs/Installation.md)**
 | [Minecraft Launcher](https://www.minecraft.net/de-de/download) | Starte die Java Edition in Version **26.3**. |
 | [Fabric Installer](https://fabricmc.net/use/installer/) | Installiere **Fabric Loader ab 0.20.1** für Minecraft **26.3** im Reiter **Client**. |
 | [Fabric API 0.170.0+26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) | Erforderliche Bibliothek. Lege die JAR in den Ordner `mods`. |
-| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.9.3/b2_KrynsMakros-1.9.3%2Bmc26.3.jar) | Lege `b2_KrynsMakros-1.9.3+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
+| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.9.4/b2_KrynsMakros-1.9.4%2Bmc26.3.jar) | Lege `b2_KrynsMakros-1.9.4+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) | **Optional für die Einstellungen im Spiel.** Lege die JAR in `mods`. Öffne dann **Mods → Kryn´s Makros → Einstellungen**. |
 
 Der [offizielle Launcher bringt Java mit](https://docs.fabricmc.net/players/installing-java/windows). Falls dein Launcher eine eigene Java-Installation verlangt, verwende [Java 25](https://adoptium.net/temurin/releases/?version=25).
@@ -190,7 +190,8 @@ Unter **Mods → Kryn´s Makros → Einstellungen → Sortierung** kannst du jed
 Klicke unter **Allgemein** auf **Schriftart**, um die verfügbaren Schriften durchzuschalten. Die beiden Regler für die Schriftgröße lassen sich unabhängig voneinander in 5-Prozent-Schritten von 50 bis 150 % einstellen. Ziehe den Regler mit der Maus, nutze das Mausrad oder klicke den Regler an und drücke die Pfeiltasten.
 
 - **Listenschrift** ändert die Schrift und Zeilenhöhe für Homes, Warps und Inventarfilter.
-- **Chatschrift** ändert die Größe der Nachrichten, deiner Eingabe und der Tab-Vorschläge im Inventarchat. Bei 100 % bleibt die bisherige Größe erhalten. Die Vorschau zeigt dir, wie viele Zeilen im Spielerinventar Platz haben.
+- **Chatschrift** ändert die Größe der Nachrichten, deiner Eingabe und der Tab-Vorschläge im Inventarchat. Bei 100 % bleibt die bisherige Größe erhalten.
+- **Chatzeilen** legt fest, wie viele Zeilen der Inventarchat anzeigt. Du kannst 1 bis 50 Zeilen wählen. Der Standard ist 11. Die Zeilenzahl bleibt beim Ändern der Schriftgröße gespeichert. Reicht der Platz im aktuellen Inventar nicht aus, zeigt die Mod vorübergehend weniger Zeilen an. Die Vorschau zeigt dir, wie viele im Spielerinventar Platz haben.
 
 Die **Deckkraft** der schiefergrauen Inventarleisten lässt sich in 5-Prozent-Schritten von 20 bis 100 % einstellen. Voreingestellt sind 50 %. Beim Update bleibt eine bereits gespeicherte Deckkraft erhalten. Mint markiert den zuletzt gewählten Filterslot. Meldet der Server beim Einschalten eine Slotnummer, übernimmt die Markierung diese Nummer. Ob der Filter läuft, siehst du am [Schalter](#schalter-und-menüs).
 
@@ -204,7 +205,7 @@ Das [Geldschein-Emoji von Twemoji](https://github.com/jdecked/twemoji/blob/main/
 
 ## Selbst bauen
 
-Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.9.3+mc26.3.jar`.
+Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.9.4+mc26.3.jar`.
 
 ## Veröffentlichungen
 
