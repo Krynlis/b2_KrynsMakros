@@ -27,7 +27,7 @@ final class FontCache {
             Thread.ofVirtual().name("Inventarmakros-Schrift").start(() -> {
                 try { archivo.complete(readOrFetch(directory())); }
                 catch (Exception e) {
-                    LoggerFactory.getLogger("Inventarmakros").warn("Archivo Black nicht verfügbar. Verwende Texturpaket.",e);
+                    LoggerFactory.getLogger("Inventarmakros").warn("Archivo Black nicht verfügbar.",e);
                     archivo.complete(null);
                 }
             });
@@ -70,13 +70,16 @@ final class FontCache {
         } catch (NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
     }
 
-    static byte[] get(boolean google) throws Exception {
-        if (google) return start().get(6,TimeUnit.SECONDS);
+    static byte[] get(MacroFonts.Face face) throws Exception {
+        if (face==MacroFonts.Face.ARCHIVO) return start().get(6,TimeUnit.SECONDS);
+        boolean regular=face==MacroFonts.Face.REGULAR;
+        String file=regular?"arial.ttf":"ariblk.ttf";
+        String mac=regular?"Arial.ttf":"Arial Black.ttf";
         Path fonts=Path.of(System.getenv().getOrDefault("WINDIR","C:\\Windows"),"Fonts");
-        Path[] places={fonts.resolve("ariblk.ttf"),directory().resolve("ariblk.ttf"),
-            Path.of("/System/Library/Fonts/Supplemental/Arial Black.ttf"),
-            Path.of("/Library/Fonts/Arial Black.ttf"),
-            Path.of("/usr/share/fonts/truetype/msttcorefonts/Arial_Black.ttf")};
+        Path[] places={fonts.resolve(file),directory().resolve(file),
+            Path.of("/System/Library/Fonts/Supplemental",mac),Path.of("/Library/Fonts",mac),
+            Path.of("/usr/share/fonts/truetype/msttcorefonts",mac.replace(' ','_')),
+            Path.of("/usr/share/fonts/truetype/msttcorefonts",file)};
         for (Path path:places) if (Files.isRegularFile(path) && Files.size(path)<8_000_000) return Files.readAllBytes(path);
         return null;
     }

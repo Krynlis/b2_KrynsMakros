@@ -10,26 +10,77 @@ final class Settings {
     private static final Gson JSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     boolean enabled = true, autoHomes = true, autoPages = true, hints = true;
-    MacroFonts.Face face=MacroFonts.Face.PACK;
+    MacroFonts.Face face=MacroFonts.Face.REGULAR;
     int scale=100;
+    int opacity=80;
 
     int rowHeight(int normal) { return Math.max(1,Math.round(normal*scale/100f)); }
     int travelRows(int height) { return Math.max(1,(height-38)/rowHeight(12)); }
     int filterRows() { return Math.max(1,Math.min(9,120/rowHeight(15))); }
     static int slider(double ratio) { return 50+5*(int)Math.round(20*Math.clamp(ratio,0.0,1.0)); }
+    static int opacitySlider(double ratio) { return 20+5*(int)Math.round(16*Math.clamp(ratio,0.0,1.0)); }
+    int panelColor() { return Math.round(255*opacity/100f)<<24; }
     List<String> homes = new ArrayList<>(), warps = new ArrayList<>();
     Map<String,String> warpNames = new LinkedHashMap<>(), filterNames = new LinkedHashMap<>();
+    enum Kind {
+        HOMES("Homes"), WARPS("Warps"), FILTERS("Inventarfilter");
+        final String title;
+        Kind(String title) { this.title=title; }
+    }
+    private static final List<String> SLOTS=List.of("1","2","3","4","5","6","7","8","9");
+    private Map<Kind,List<String>> order=new EnumMap<>(Kind.class);
+
+    List<String> source(Kind kind) {
+        return switch (kind) {
+            case HOMES -> homes;
+            case WARPS -> warps;
+            case FILTERS -> SLOTS;
+        };
+    }
+
+    // Keep the latest server list intact. Only real, current IDs can be displayed or sent.
+    List<String> ordered(Kind kind) {
+        List<String> original=source(kind);
+        if (!custom(kind)) return original;
+        Map<String,String> pending=new LinkedHashMap<>();
+        for (String id:original) pending.put(Rules.key(id),id);
+        List<String> result=new ArrayList<>(original.size());
+        for (String id:order.get(kind)) {
+            String actual=pending.remove(Rules.key(id));
+            if (actual!=null) result.add(actual);
+        }
+        result.addAll(pending.values());
+        return result;
+    }
+
+    boolean move(Kind kind,String id,int target) {
+        List<String> current=new ArrayList<>(ordered(kind));
+        int from=current.indexOf(id);
+        if (from<0 || target<0 || target>=current.size() || from==target) return false;
+        current.add(target,current.remove(from));
+        if (current.equals(source(kind))) reset(kind);
+        else order.put(kind,current);
+        return true;
+    }
+
+    boolean custom(Kind kind) { return order.containsKey(kind); }
+    void reset(Kind kind) { order.remove(kind); }
 
     static Settings load(Path file) throws IOException {
         if (!Files.exists(file)) return new Settings();
         Settings s = JSON.fromJson(Files.readString(file), Settings.class);
         if (s == null) throw new IOException("Leere Konfigurationsdatei");
-        if (s.face==null) s.face=MacroFonts.Face.PACK;
+        // Gson maps the old PACK setting and unknown font names to null.
+        if (s.face==null) s.face=MacroFonts.Face.REGULAR;
         s.scale=Math.clamp(s.scale,50,150);
+        s.opacity=opacitySlider((s.opacity-20.0)/80);
         s.homes = Rules.names(s.homes);
         s.warps = Rules.names(s.warps);
         s.warpNames = tidy(s.warpNames);
         s.filterNames = tidy(s.filterNames);
+        if (s.order==null) s.order=new EnumMap<>(Kind.class);
+        s.order.replaceAll((kind,ids) -> Rules.names(ids));
+        s.order.values().removeIf(List::isEmpty);
         return s;
     }
 

@@ -242,7 +242,7 @@ public final class Inventarmakros implements ClientModInitializer {
         String error=warps.takeError();
         if (error!=null) {
             notifyUser(error);
-            mc.gui.hud.getChat().addClientSystemMessage(Component.literal("[Inventarmakros] "+error));
+            mc.gui.hud.getChat().addClientSystemMessage(Component.literal("[Kryn´s Makros] "+error));
         }
     }
 }

@@ -13,18 +13,19 @@ import static de.inventarmakros.Ui.*;
 
 final class Panel {
     static final URI DONATE=URI.create("https://github.com/sponsors/Krynlis");
+    static final URI REPO=URI.create("https://github.com/Krynlis/Inventarmakros");
     static final URI ISSUES=URI.create("https://github.com/Krynlis/Inventarmakros/issues/new");
-    private static final List<String> SLOTS=List.of("1","2","3","4","5","6","7","8","9");
     private static final String[] LABELS={"Spawn","Rucksack","Enderchest","Filter an/aus","Autotool","Angenomme Quests"};
     private static final String[] ACTIONS={"spawn","pv","ec","invfilter toggle","autotool","quests tagebuch"};
     private final Minecraft mc=Minecraft.getInstance();
     private final InventoryScreen screen;
     private final Inventarmakros mod;
     private final Box[] actions;
-    private final Box donate,report,footer;
+    private final Box donate,repo,report,footer;
     private final Section homes,warps,filters;
     private final List<Section> sections;
     private Section drag;
+    private SortDrag sorting;
     private int dragOffset,held=-1;
     private Editor editor;
     private String hint="";
@@ -39,12 +40,13 @@ final class Panel {
                           new Box(right,176,rightWidth,16),new Box(right,159,rightWidth,16)};
         Settings cfg=mod.settings;
         int rows=cfg.travelRows(bottom);
-        homes=new Section("Homes","home",new Box(0,17,66,bottom-17),rows,cfg.rowHeight(12));
-        warps=new Section("Warps","warp",new Box(67,17,66,bottom-17),rows,cfg.rowHeight(12));
-        filters=new Section("Inventarfilter","filter",new Box(right,17,rightWidth,141),cfg.filterRows(),cfg.rowHeight(15));
+        homes=new Section(Settings.Kind.HOMES,"home",new Box(0,17,66,bottom-17),rows,cfg.rowHeight(12));
+        warps=new Section(Settings.Kind.WARPS,"warp",new Box(67,17,66,bottom-17),rows,cfg.rowHeight(12));
+        filters=new Section(Settings.Kind.FILTERS,"filter",new Box(right,17,rightWidth,141),cfg.filterRows(),cfg.rowHeight(15));
         sections=List.of(homes,warps,filters);
-        report=new Box(right,bottom-17,67,17);
-        donate=new Box(right+68,bottom-17,rightWidth-68,17);
+        report=new Box(screen.width-109,bottom-17,67,17);
+        repo=new Box(screen.width-41,bottom-17,20,17);
+        donate=new Box(screen.width-20,bottom-17,20,17);
         footer=new Box(center-88,bottom-30,176,30);
     }
 
@@ -52,6 +54,7 @@ final class Panel {
         ScreenEvents.afterExtract(screen).register((s,g,x,y,t) -> draw(g,x,y,t));
         ScreenMouseEvents.allowMouseClick(screen).register((s,e) -> {
             if (!Inventarmakros.visible(s)) return true;
+            if (sorting!=null || drag!=null) return false;
             if (!hit(e.x(),e.y()) && editor==null) return true;
             held=e.button();
             if (!screen.getMenu().getCarried().isEmpty()) {
@@ -71,6 +74,13 @@ final class Panel {
             if (e.button()!=held) return true;
             held=-1;
             drag=null;
+            if (sorting!=null) {
+                SortDrag finished=sorting;
+                sorting=null;
+                if (MacroInput.middle(e) && Inventarmakros.visible(s) && mc.gui.screen()==screen)
+                    finished.drop(e.x(),e.y());
+                return false;
+            }
             if (editor!=null && editor.field!=null) editor.field.mouseReleased(e);
             return false;
         });
@@ -84,6 +94,7 @@ final class Panel {
             return !hit(x,y);
         });
         ScreenKeyboardEvents.allowKeyPress(screen).register((s,e) -> {
+            if (sorting!=null && e.isEscape()) { sorting=null; return false; }
             if (editor==null || !Inventarmakros.visible(s)) return true;
             if (e.isEscape()) editor=null;
             else if (e.isConfirmation()) {
@@ -99,7 +110,7 @@ final class Panel {
     }
 
     private boolean hit(double x,double y) {
-        if (donate.has(x,y) || report.has(x,y)) return true;
+        if (donate.has(x,y) || repo.has(x,y) || report.has(x,y)) return true;
         for (Box b:actions) if (b.has(x,y)) return true;
         for (Section section:sections) if (section.box.has(x,y)) return true;
         return false;
@@ -109,17 +120,18 @@ final class Panel {
         if (!Inventarmakros.visible(screen)) return;
         g.nextStratum();
         var font=mod.settings.face.select(mc.font);
-        Ui ui=new Ui(g,font,mx,my);
+        Ui ui=new Ui(g,font,mx,my,mod.settings.panelColor());
         hint="";
+        if (sorting!=null) sorting.update(mx,my);
         for (int i=0;i<actions.length;i++)
             if (ui.button(actions[i],LABELS[i],TEXT)) hint="/"+ACTIONS[i];
         for (Section section:sections) section.draw(ui);
         if (ui.button(report,"Fehler melden",MUTED)) hint="GitHub   Neues Ticket öffnen";
         if (editor!=null) editor.draw(ui,g,mx,my,delta);
-        String info=editor==null && !mod.status().isEmpty() ? mod.status() :
+        String info=sorting!=null ? sorting.hint() : editor==null && !mod.status().isEmpty() ? mod.status() :
             (mod.settings.hints || editor!=null ? hint : "");
         if (!info.isEmpty()) {
-            ui.fill(footer,PANEL);
+            ui.panel(footer);
             int cut=info.indexOf("   ");
             if (cut<0 && font.width(info)>166) {
                 int n=font.plainSubstrByWidth(info,166).length();
@@ -130,14 +142,16 @@ final class Panel {
                 ui.center(footer.part(0,15,176,12),info.substring(cut).strip(),MUTED);
             } else ui.center(footer,info,MUTED);
         }
+        ui.repository(repo,editor==null);
         ui.sponsor(donate,editor==null);
     }
 
     private void click(MouseButtonEvent e) {
         if (editor!=null) { editor.click(e); return; }
         if (MacroInput.left(e)) {
-            if (donate.has(e.x(),e.y()) || report.has(e.x(),e.y())) {
-                ConfirmLinkScreen.confirmLinkNow(screen,donate.has(e.x(),e.y())?DONATE:ISSUES,false);
+            if (donate.has(e.x(),e.y()) || repo.has(e.x(),e.y()) || report.has(e.x(),e.y())) {
+                URI url=donate.has(e.x(),e.y())?DONATE:repo.has(e.x(),e.y())?REPO:ISSUES;
+                ConfirmLinkScreen.confirmLinkNow(screen,url,false);
                 return;
             }
             for (int i=0;i<actions.length;i++) if (actions[i].has(e.x(),e.y())) {
@@ -151,23 +165,68 @@ final class Panel {
         }
     }
 
+    private final class SortDrag {
+        final Section section;
+        final String id;
+        final double startY;
+        int target=-1;
+        long scrollAt=Inventarmakros.now()+350;
+        SortDrag(Section section,String id,double startY) {
+            this.section=section; this.id=id; this.startY=startY;
+        }
+        int index(double x,double y) {
+            Box area=section.track;
+            if (!section.box.has(x,y) || y<area.y() || section.items().isEmpty()) return -1;
+            int row=Math.min(section.visible-1,(int)(y-area.y())/section.rowH);
+            return Math.min(section.items().size()-1,section.offset+row);
+        }
+        void update(int x,int y) {
+            long now=Inventarmakros.now();
+            if (index(x,y)>=0 && Math.abs(y-startY)>2 && now>=scrollAt) {
+                Box area=section.track;
+                int edge=Math.min(8,section.rowH);
+                if (y<area.y()+edge) section.offset=Math.max(0,section.offset-1);
+                else if (y>=area.y()+area.h()-edge) section.offset=Math.min(section.limit(),section.offset+1);
+                scrollAt=now+145;
+            }
+            target=index(x,y);
+        }
+        String hint() {
+            return section.titleFor(id)+"   "+(target<0?"Loslassen zum Abbrechen":"Auf Platz "+(target+1)+" verschieben");
+        }
+        void drop(double x,double y) {
+            int to=index(x,y);
+            if (to<0) return;
+            Settings changed=mod.config().copy();
+            if (changed.move(section.kind,id,to) && mod.save(changed) && changed.hints)
+                mod.notifyUser(section.title+"   Reihenfolge gespeichert");
+        }
+    }
+
     private final class Section {
+        final Settings.Kind kind;
+        private Settings rendered;
+        private List<String> original,display;
         final String title,verb;
         final Box box,reload,add,track;
         final int visible,rowH;
         int offset;
         double wheel;
 
-        Section(String title,String verb,Box box,int visible,int rowH) {
-            this.title=title; this.verb=verb; this.box=box;
+        Section(Settings.Kind kind,String verb,Box box,int visible,int rowH) {
+            this.kind=kind; this.title=kind.title; this.verb=verb; this.box=box;
             this.visible=visible; this.rowH=rowH;
             reload=box.part(box.w()-16,2,16,16);
             add=box.part(box.w()-32,2,16,16);
             track=box.part(box.w()-5,20,5,rowH*visible);
         }
         List<String> items() {
-            if (this==homes) return mod.settings.homes;
-            return this==warps ? mod.settings.warps : SLOTS;
+            if (rendered!=mod.settings || original!=mod.settings.source(kind)) {
+                rendered=mod.settings;
+                original=rendered.source(kind);
+                display=rendered.ordered(kind);
+            }
+            return display;
         }
         int limit() { return Math.max(0,items().size()-visible); }
         void scroll(double dy) {
@@ -188,7 +247,7 @@ final class Panel {
         Box row(int i) { return box.part(0,20+i*rowH,box.w()-(limit()>0?5:0),rowH); }
         String titleFor(String id) { return this==homes ? id : mod.settings.display(this==filters,id); }
         void draw(Ui ui) {
-            ui.fill(box,PANEL);
+            ui.panel(box);
             ui.small(title,box.x()+3,box.y()+6,this==filters?box.w()-6:32,ACCENT);
             if (this!=filters) {
                 ui.refresh(reload);
@@ -211,7 +270,15 @@ final class Panel {
             for (int i=0;i<visible && offset+i<entries.size();i++) {
                 String id=entries.get(i+offset);
                 Box r=row(i);
-                boolean hot=ui.over(r) && editor==null;
+                boolean hot=ui.over(r) && editor==null && sorting==null;
+                if (sorting!=null && sorting.section==this) {
+                    if (sorting.id.equals(id)) ui.fill(r,0xBB285147);
+                    if (i+offset==sorting.target) {
+                        ui.fill(r,HOVER);
+                        int line=entries.indexOf(sorting.id)<sorting.target?r.h()-1:0;
+                        ui.fill(r.part(1,line,r.w()-2,1),ACCENT);
+                    }
+                }
                 if (hot) {
                     ui.fill(r,HOVER);
                     String cmd="/"+Rules.command(verb,id);
@@ -219,7 +286,7 @@ final class Panel {
                     hint=(label.equals(id)?"":ui.clip(label,70)+"  ")+cmd+
                         (this==homes?"   Rechtsklick zum Löschen":"   Rechtsklick zum Umbenennen");
                 }
-                float scale=mod.settings.scale*(mod.settings.face==MacroFonts.Face.PACK?0.0085f:0.0095f);
+                float scale=mod.settings.scale*0.0095f;
                 int y=r.y()+Math.max(0,Math.round((rowH-8*scale)/2f));
                 boolean slot=this==filters;
                 if (slot) ui.scaled(id,r.x()+3,y,11,ACCENT,scale);
@@ -257,6 +324,7 @@ final class Panel {
                 String id=items().get(i+offset);
                 if (MacroInput.left(e)) mod.submit(screen,Rules.command(verb,id));
                 else if (MacroInput.right(e)) editor=new Editor(this,id);
+                else if (MacroInput.middle(e)) sorting=new SortDrag(this,id,y);
                 return;
             }
         }

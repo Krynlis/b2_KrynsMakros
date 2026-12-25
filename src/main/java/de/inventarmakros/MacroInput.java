@@ -15,4 +15,8 @@ final class MacroInput {
         return event.button()==InputConstants.MOUSE_BUTTON_RIGHT;
     }
 
+    static boolean middle(MouseButtonEvent event) {
+        return event.button()==InputConstants.MOUSE_BUTTON_MIDDLE;
+    }
+
 }

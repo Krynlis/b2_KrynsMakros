@@ -16,23 +16,30 @@ import org.slf4j.LoggerFactory;
 
 public final class MacroFonts {
     public enum Face {
-        PACK("Texturpaket",""), ARIAL("Arial Black","arial_black"), ARCHIVO("Archivo Black","archivo_black");
+        REGULAR("Arial","arial"), ARIAL("Arial Black","arial_black"), ARCHIVO("Archivo Black","archivo_black");
         final String label,id;
         volatile boolean loaded;
         private Font cached;
         private Font base;
         Face(String label,String id) { this.label=label; this.id=id; }
-        boolean available() { return this==PACK || loaded; }
+        Face effective() {
+            if (loaded) return this;
+            for (Face f:values()) if (f.loaded) return f;
+            return REGULAR;
+        }
         Face next() {
             Face[] all=values();
+            int current=effective().ordinal();
             for (int i=1;i<=all.length;i++) {
-                Face f=all[(ordinal()+i)%all.length];
-                if (f.available()) return f;
+                Face f=all[(current+i)%all.length];
+                if (f.loaded) return f;
             }
-            return PACK;
+            return REGULAR;
         }
         Font select(Font vanilla) {
-            if (this==PACK || !loaded) return vanilla;
+            return effective().font(vanilla);
+        }
+        private Font font(Font vanilla) {
             if (cached==null || base!=vanilla) {
                 Font.Provider original=((FontAccessor)vanilla).inventarmakros$provider();
                 var chosen=new FontDescription.Resource(Identifier.fromNamespaceAndPath("inventarmakros",id));
@@ -48,14 +55,19 @@ public final class MacroFonts {
 
     public static boolean owns(Identifier id) {
         return id.getNamespace().equals("inventarmakros") &&
-            (id.getPath().equals("arial_black.ttf") || id.getPath().equals("archivo_black.ttf"));
+            (id.getPath().equals("arial.ttf") || id.getPath().equals("arial_black.ttf") || id.getPath().equals("archivo_black.ttf"));
     }
 
     public static GlyphProvider load(Identifier id, Function<ResourceManager,GlyphProvider> loader) {
-        Face face=id.getPath().equals("archivo_black.ttf")?Face.ARCHIVO:Face.ARIAL;
+        Face face=switch (id.getPath()) {
+            case "arial.ttf" -> Face.REGULAR;
+            case "arial_black.ttf" -> Face.ARIAL;
+            case "archivo_black.ttf" -> Face.ARCHIVO;
+            default -> throw new IllegalArgumentException(id.toString());
+        };
         face.loaded=false;
         try {
-            byte[] bytes=FontCache.get(face==Face.ARCHIVO);
+            byte[] bytes=FontCache.get(face);
             if (bytes!=null) {
                 GlyphProvider font=loader.apply(new LocalFont(bytes));
                 face.loaded=true;
@@ -65,7 +77,7 @@ public final class MacroFonts {
             if (e instanceof InterruptedException) Thread.currentThread().interrupt();
             LoggerFactory.getLogger("Inventarmakros").warn("Schrift {} konnte nicht geladen werden",face.label,e);
         }
-        // The second provider in our font definition is Minecraft's ordinary pack font.
+        // Missing glyphs use the Unicode fallback, never the default pack font.
         return new SpaceProvider(Map.of());
     }
 

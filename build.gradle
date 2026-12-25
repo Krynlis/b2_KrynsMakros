@@ -4,7 +4,7 @@ plugins {
 
 group = 'de.inventarmakros'
 version = '1.2.0+mc26.3'
-base { archivesName = 'b2_Inventarmakros' }
+base { archivesName = 'b2_KrynsMakros' }
 
 repositories {
     maven {

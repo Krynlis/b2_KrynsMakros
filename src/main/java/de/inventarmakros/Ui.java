@@ -9,6 +9,7 @@ import net.minecraft.resources.Identifier;
 
 final class Ui {
     private static final Identifier GITHUB=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/github.png");
+    private static final Identifier ICEPHOENIX=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/icephoenix.png");
     static final int PANEL=0xCC000000, ROW=0xFF121416, HOVER=0xF01B2928, BORDER=0x2FFFFFFF;
     static final int TEXT=0xFFE9EDEC, MUTED=0xFFADB6B5, ACCENT=0xFF88E1CC, RED=0xFFFF9995, INPUT=0xFF070809;
     record Box(int x, int y, int w, int h) {
@@ -18,15 +19,19 @@ final class Ui {
     private final GuiGraphicsExtractor g;
     private final Font font;
     private final int mx,my;
+    private final int background;
 
-    Ui(GuiGraphicsExtractor graphics, Font font, int mx, int my) {
+    Ui(GuiGraphicsExtractor graphics, Font font, int mx, int my, int background) {
         this.g=graphics;
+        this.background=background;
         this.font=font;
         this.mx=mx;
         this.my=my;
     }
 
     boolean over(Box b) { return b.has(mx,my); }
+    void logo(int x,int y) { g.blit(ICEPHOENIX,x,y,x+20,y+20,0f,1f,0f,1f); }
+    void panel(Box b) { fill(b,background); }
 
     void fill(Box b, int color) { g.fill(b.x,b.y,b.x+b.w,b.y+b.h,color); }
     void frame(Box b, int color) {
@@ -60,7 +65,7 @@ final class Ui {
     }
     boolean button(Box b, String label, int color) {
         boolean hover=over(b);
-        fill(b,hover ? HOVER : PANEL);
+        fill(b,hover ? HOVER : background);
         if (font.width(label)>b.w-4 || b.h<=16) {
             float scale=Math.clamp((b.w-4f)/Math.max(1,font.width(label)),0.68f,0.85f);
             String s=clip(label,(int)((b.w-4)/scale));
@@ -68,21 +73,35 @@ final class Ui {
         } else center(b,label,hover && color!=RED?ACCENT:color);
         return hover;
     }
-    void sponsor(Box b,boolean allowHover) {
+    void repository(Box b,boolean allowHover) {
         boolean hover=allowHover && over(b);
-        fill(b,hover?HOVER:PANEL);
+        fill(b,hover?HOVER:background);
         int side=Math.min(14,b.h()-3);
         int x=b.x()+(b.w()-side)/2, y=b.y()+(b.h()-side)/2;
         g.blit(GITHUB,x,y,x+side,y+side,0f,1f,0f,1f);
+        if (hover) {
+            g.nextStratum();
+            String label="GitHub-Repository öffnen";
+            int width=font.width(label)+14;
+            Box tip=new Box(b.x()+b.w()-width,b.y()-22,width,19);
+            fill(tip,ROW);
+            center(tip,label,ACCENT);
+        }
+    }
+    void sponsor(Box b,boolean allowHover) {
+        boolean hover=allowHover && over(b);
+        fill(b,hover?HOVER:background);
+        Component euro=Component.literal("€").withStyle(ChatFormatting.BOLD);
+        g.text(font,euro,b.x()+(b.w()-font.width(euro))/2,b.y()+(b.h()-8)/2,hover?0xFFFFE799:0xFFFFCC52,false);
         if (!hover) return;
         g.nextStratum();
         Component one=Component.literal("Du unterstützt den Mod-Ersteller").withStyle(ChatFormatting.BOLD);
         Component two=Component.literal("Krynlis, nicht BlocksTal.").withStyle(ChatFormatting.BOLD);
-        int w=Math.max(font.width(one),font.width(two))+14;
+        int w=Math.max(font.width(one),font.width(two))+28;
         int left=Math.max(0,b.x()+b.w()-w),top=b.y()-36;
         fill(new Box(left,top,w,33),0xFA050303);
-        g.text(font,one,left+7,top+6,0xFFFF5454,false);
-        g.text(font,two,left+7,top+19,0xFFFF5454,false);
+        g.text(font,one,left+9,top+6,0xFFFF5454,false);
+        g.text(font,two,left+9,top+19,0xFFFF5454,false);
     }
     void refresh(Box b) {
         if (over(b)) fill(b,HOVER);
