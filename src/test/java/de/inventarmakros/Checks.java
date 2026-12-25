@@ -267,6 +267,27 @@ public final class Checks {
         eq(List.of("invmagnet radius 3","invmagnet radius 12"),sent);
     }
 
+    private static void iconMasks() throws Exception {
+        String path="/assets/inventarmakros/textures/gui/";
+        for (String id:List.of("overlay","cube","smithing","banknote","palette","github","icephoenix")) {
+            try (var source=Ui.class.getResourceAsStream(path+id+".png");
+                 var tint=Ui.class.getResourceAsStream(path+id+"_mask.png")) {
+                var art=javax.imageio.ImageIO.read(Objects.requireNonNull(source));
+                var mask=javax.imageio.ImageIO.read(Objects.requireNonNull(tint));
+                eq(art.getWidth(),mask.getWidth());
+                eq(art.getHeight(),mask.getHeight());
+                boolean depth=false;
+                for (int y=0;y<mask.getHeight();y++) for (int x=0;x<mask.getWidth();x++) {
+                    int c=mask.getRGB(x,y);
+                    if ((c>>>24)!=(art.getRGB(x,y)>>>24) || (c&255)!=(c>>8&255) || (c&255)!=(c>>16&255))
+                        throw new AssertionError("Ungültige Symbolmaske: "+id);
+                    if ((c>>>24)>0 && (c&255)<255) depth=true;
+                }
+                eq(Set.of("banknote","palette","icephoenix").contains(id),depth);
+            }
+        }
+    }
+
     private static void appearances() {
         eq(20,Theme.values().length);
         eq(20L,Arrays.stream(Theme.values()).map(t->t.label).distinct().count());
@@ -278,6 +299,8 @@ public final class Checks {
             eq(t,menu.palette(Theme.CLASSIC));
             eq(0,saved.size());
             eq(0x33,t.color(0x33232E37)>>>24);
+            eq(0xFF000000|t.accent,t.icon(false));
+            eq(0xFF000000|t.highlight,t.icon(true));
         }
         eq(true,menu.click(1,1));
         eq(0,saved.size());
@@ -693,6 +716,7 @@ public final class Checks {
         serverToggles();
         radiusMenu();
         appearances();
+        iconMasks();
         shortcuts();
         chatHistory();
         var left=new MouseButtonEvent(10,10,new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT,0));

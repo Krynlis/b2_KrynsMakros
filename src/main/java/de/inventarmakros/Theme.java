@@ -35,6 +35,10 @@ enum Theme {
         this.highlight=highlight;
     }
 
+    int icon(boolean hovered) {
+        return 0xFF000000 | (hovered?highlight:accent);
+    }
+
     int color(int argb) {
         if (this==CLASSIC) return argb;
         int rgb=switch (argb & 0xFFFFFF) {

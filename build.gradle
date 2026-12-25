@@ -9,7 +9,7 @@ plugins {
 }
 
 group = 'de.inventarmakros'
-version = '1.9.0+mc26.3'
+version = '1.9.1+mc26.3'
 base { archivesName = 'b2_KrynsMakros' }
 
 repositories {
@@ -118,21 +118,24 @@ def generateGui = tasks.register('generateGui') {
         } finally { g.dispose() }
         ImageIO.write(palette, 'png', new File(file.parentFile, 'palette.png'))
 
-        // Bake neutral icons once so the grayscale theme also covers multicolored glyphs.
+        // Shared masks preserve the edge coverage and the internal shading of detailed symbols.
         ['overlay','banknote','github','icephoenix','cube','palette','smithing'].each { id ->
             def source = icons.file(id+'.png').asFile
             if (!source.exists()) source = new File(file.parentFile,id+'.png')
             def icon = ImageIO.read(source)
-            def gray = new BufferedImage(icon.width,icon.height,BufferedImage.TYPE_INT_ARGB)
+            def mask = new BufferedImage(icon.width,icon.height,BufferedImage.TYPE_INT_ARGB)
+            boolean shaded = id in ['banknote','palette','icephoenix']
             for (int y=0;y<icon.height;y++) for (int x=0;x<icon.width;x++) {
                 int c=icon.getRGB(x,y)
-                int value=(54*((c>>16)&255)+183*((c>>8)&255)+19*(c&255))>>8
-                gray.setRGB(x,y,(c & -16777216) | (value*0x010101))
+                int value=255
+                if (shaded && (c >>> 24)!=0) {
+                    int light=(54*((c>>16)&255)+183*((c>>8)&255)+19*(c&255))>>8
+                    value=Math.min(255,(light*255).intdiv(id=='icephoenix'?190:226))
+                }
+                mask.setRGB(x,y,(c & -16777216) | (value*0x010101))
             }
-            ImageIO.write(gray, 'png', new File(file.parentFile,id+'_gray.png'))
-        }
-        ['overlay_gray','cube_gray','palette','palette_gray','smithing','smithing_gray'].each { id ->
-            new File(file.parentFile,id+'.png.mcmeta').text='{"texture":{"blur":true,"clamp":true}}'
+            ImageIO.write(mask, 'png', new File(file.parentFile,id+'_mask.png'))
+            new File(file.parentFile,id+'_mask.png.mcmeta').text='{"texture":{"blur":true,"clamp":true}}'
         }
     }
 }

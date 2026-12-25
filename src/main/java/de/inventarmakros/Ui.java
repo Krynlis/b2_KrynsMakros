@@ -10,13 +10,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 final class Ui {
-    private static final Identifier GITHUB=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/github.png");
-    private static final Identifier BANKNOTE=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/banknote.png");
-    private static final Identifier ICEPHOENIX=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/icephoenix.png");
-    private static final Identifier OVERLAY=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/overlay.png");
-    private static final Identifier PALETTE=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/palette.png");
-    private static final Identifier SMITHING=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/smithing.png");
-    private static final Identifier CUBE=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/cube.png");
+    private static Identifier mask(String name) {
+        return Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/"+name+"_mask.png");
+    }
+    private static final Identifier GITHUB=mask("github"), BANKNOTE=mask("banknote"), ICEPHOENIX=mask("icephoenix");
+    private static final Identifier OVERLAY=mask("overlay"), PALETTE=mask("palette");
+    private static final Identifier SMITHING=mask("smithing"), CUBE=mask("cube");
     private static final Identifier CORNERS=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/corners.png");
     // Five columns of 32 px glyphs with a 2 px transparent gutter on every side.
     enum Icon {
@@ -61,21 +60,24 @@ final class Ui {
         cornerV=(scale-1)/4*68+2;
     }
 
-    private Identifier styled(Identifier image) {
-        return theme==Theme.GRAY?image.withPath(path->path.replace(".png","_gray.png")):image;
-    }
     boolean over(Box b) { return b.has(mx,my); }
+    private void symbol(Identifier image,int x,int y,int side,boolean hot) {
+        g.blit(RenderPipelines.GUI_TEXTURED,image,x,y,0,0,side,side,1,1,1,1,theme.icon(hot));
+    }
     void glyph(Icon glyph,int x,int y,int size) {
+        glyph(glyph,x,y,size,false);
+    }
+    private void glyph(Icon glyph,int x,int y,int size,boolean hot) {
         if (glyph==Icon.CUBE || glyph==Icon.SMITHING) {
-            g.blit(styled(glyph==Icon.CUBE?CUBE:SMITHING),x,y,x+size,y+size,0f,1f,0f,1f);
+            symbol(glyph==Icon.CUBE?CUBE:SMITHING,x,y,size,hot);
             return;
         }
         int u=glyph.ordinal()%5*36+2, v=glyph.ordinal()/5*36+2;
-        g.blit(styled(OVERLAY),x,y,x+size,y+size,u/180f,(u+32)/180f,v/144f,(v+32)/144f);
+        g.blit(RenderPipelines.GUI_TEXTURED,OVERLAY,x,y,u,v,size,size,32,32,180,144,theme.icon(hot));
     }
     void glyphButton(Box b,Icon glyph) {
         if (over(b)) rounded(b,HOVER);
-        glyph(glyph,b.x+(b.w-8)/2,b.y+(b.h-8)/2,8);
+        glyph(glyph,b.x+(b.w-8)/2,b.y+(b.h-8)/2,8,over(b));
     }
     int shade(int rgb) { return (background & 0xFF000000) | rgb; }
     void rail(Box b) {
@@ -106,7 +108,7 @@ final class Ui {
         rounded(b,over(b)?HOVER:shade(0x36434C));
         int pad=b.w<85?4:6;
         int size=b.h<16?8:10, textX=pad+size+pad;
-        glyph(action.icon(),b.x+pad,b.y+(b.h-size)/2,size);
+        glyph(action.icon(),b.x+pad,b.y+(b.h-size)/2,size,over(b));
         int room=b.w-textX-pad;
         String label=action.label();
         if (action.icon()==Icon.BOOK && font.width(label)*0.58f>room) label="Quests";
@@ -120,7 +122,7 @@ final class Ui {
         rounded(b,over(b)?HOVER:shade(0x30474B));
         int pad=b.w<74?3:b.w<85?4:6;
         int size=b.w<74 || b.h<16?8:10, textX=pad+size+pad;
-        glyph(icon,b.x+pad,b.y+(b.h-size)/2,size);
+        glyph(icon,b.x+pad,b.y+(b.h-size)/2,size,over(b));
         int width=b.w<74?17:b.w<85?21:27, height=Math.min(12,b.h-4);
         var track=b.part(b.w-pad-width,(b.h-height)/2,width,height);
         switchState(track,state);
@@ -177,7 +179,7 @@ final class Ui {
         int dx=Math.max(0,Math.round((box.w-font.width(label)*scale)/2));
         fit(box.part(dx,0,box.w-dx,box.h),label,active?ACCENT:MUTED,scale);
     }
-    void logo(int x,int y) { g.blit(styled(ICEPHOENIX),x,y,x+20,y+20,0f,1f,0f,1f); }
+    void logo(int x,int y) { symbol(ICEPHOENIX,x,y,20,false); }
 
     void fill(Box b, int color) { g.fill(b.x,b.y,b.x+b.w,b.y+b.h,theme.color(color)); }
     void frame(Box b, int color) {
@@ -221,19 +223,13 @@ final class Ui {
         } else center(b,label,hover && color!=RED?ACCENT:color);
         return hover;
     }
-    private void icon(Box b,Identifier texture,int side) {
-        int x=b.x()+(b.w()-side)/2, y=b.y()+(b.h()-side)/2;
-        g.blit(styled(texture),x,y,x+side,y+side,0f,1f,0f,1f);
-    }
-
     URI links(Links links,boolean enabled) {
         URI hover=enabled?links.at(mx,my):null;
         Box report=links.report;
         if (Panel.ISSUES.equals(hover)) rounded(report,HOVER);
-        glyph(Icon.ALERT,report.x+4,report.y+(report.h-10)/2,10);
+        glyph(Icon.ALERT,report.x+4,report.y+(report.h-10)/2,10,Panel.ISSUES.equals(hover));
         fit(report.part(18,0,report.w-20,report.h),report.w<62?"Fehler":"Fehler melden",MUTED,0.69f);
-        if (enabled && over(links.themes)) rounded(links.themes,HOVER);
-        icon(links.themes,PALETTE,12);
+        iconButton(links.themes,PALETTE,12,enabled && over(links.themes));
         iconButton(links.repo,GITHUB,11,Panel.REPO.equals(hover));
         iconButton(links.donate,BANKNOTE,11,Panel.DONATE.equals(hover));
         return hover;
@@ -241,7 +237,7 @@ final class Ui {
 
     private void iconButton(Box box,Identifier texture,int size,boolean highlighted) {
         if (highlighted) rounded(box,HOVER);
-        icon(box,texture,size);
+        symbol(texture,box.x+(box.w-size)/2,box.y+(box.h-size)/2,size,highlighted);
     }
 
     // Keep every character of the actual click target, even on narrow screens.
