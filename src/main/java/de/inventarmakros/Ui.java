@@ -1,6 +1,8 @@
 package de.inventarmakros;
 
 import java.net.URI;
+import com.mojang.blaze3d.platform.cursor.CursorType;
+import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.Font;
@@ -8,6 +10,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.inventory.Slot;
 
 final class Ui {
     private static Identifier mask(String name) {
@@ -66,6 +69,11 @@ final class Ui {
     }
 
     boolean over(Box b) { return b.has(mx,my); }
+    // Minecraft applies the requested cursor for this frame only.
+    void hand() { g.requestCursor(CursorTypes.POINTING_HAND); }
+    static void itemCursor(GuiGraphicsExtractor graphics,Slot hovered) {
+        if (hovered!=null && hovered.hasItem()) graphics.requestCursor(CursorTypes.POINTING_HAND);
+    }
     private void symbol(Identifier image,int x,int y,int side,boolean hot) {
         g.blit(RenderPipelines.GUI_TEXTURED,image,x,y,0,0,side,side,1,1,1,1,theme.icon(hot));
     }
@@ -87,9 +95,9 @@ final class Ui {
         int u=glyph.ordinal()%5*36+2, v=glyph.ordinal()/5*36+2;
         g.blit(RenderPipelines.GUI_TEXTURED,OVERLAY,x,y,u,v,size,size,32,32,180,144,theme.icon(hot));
     }
-    void glyphButton(Box b,Icon glyph) {
-        buttonBase(b);
-        glyph(glyph,b.x+(b.w-8)/2,b.y+(b.h-8)/2,8,over(b));
+    void glyphButton(Box b,Icon glyph,boolean enabled) {
+        buttonBase(b,enabled);
+        glyph(glyph,b.x+(b.w-8)/2,b.y+(b.h-8)/2,8,enabled && over(b));
     }
     private int shade(int rgb) { return (background & 0xFF000000) | rgb; }
     void rail(Box b) {
@@ -116,7 +124,14 @@ final class Ui {
         g.blit(RenderPipelines.GUI_TEXTURED,CORNERS,x,y,u,v,2,2,radius,radius,272,272,color);
     }
     void buttonBase(Box b) {
-        swatch(b,theme.action(true,over(b)).fill());
+        buttonBase(b,true);
+    }
+    private int buttonBase(Box b,boolean enabled) {
+        boolean hot=enabled && over(b);
+        if (hot) hand();
+        var style=theme.action(enabled,hot);
+        swatch(b,style.fill());
+        return style.text();
     }
     void key(OverlayLayout.Action action,String value) {
         Box b=action.box();
@@ -201,15 +216,21 @@ final class Ui {
 
     void fill(Box b, int color) { g.fill(b.x,b.y,b.x+b.w,b.y+b.h,theme.color(color)); }
     void dialog(Box b,int footerY) {
+        // A modal obscures the hover target underneath, including vanilla text fields.
+        g.requestCursor(CursorType.DEFAULT);
         rounded(b,PANEL);
         fill(b.part(INSET,footerY,b.w-2*INSET,1),BORDER);
     }
     void listRow(Box b,boolean selected,boolean hot) {
-        if (hot) swatch(b,theme.rowHover());
+        if (hot) {
+            hand();
+            swatch(b,theme.rowHover());
+        }
         else if (selected) rounded(b,ROW);
         if (selected) fill(b.part(0,2,1,b.h-4),ACCENT);
     }
     void slider(Box bar,int start,int end,int value,boolean focused) {
+        if (over(bar)) hand();
         int cy=bar.y+bar.h/2;
         swatch(new Box(start,cy-1,end-start,2),theme.thumbTrack());
         if (value>start) fill(new Box(start,cy-1,value-start,2),ACCENT);
@@ -255,20 +276,21 @@ final class Ui {
         button(b,label,true);
     }
     void button(Box b,String label,boolean enabled) {
-        var style=theme.action(enabled,over(b));
-        swatch(b,style.fill());
-        label(font,b.part(2,0,b.w-4,b.h),label,style.text(),BODY,true);
+        int text=buttonBase(b,enabled);
+        label(font,b.part(2,0,b.w-4,b.h),label,text,BODY,true);
     }
     void choice(Box b,String label,boolean selected) {
         button(b,label);
         if (selected) fill(b.part(3,b.h-1,b.w-6,1),ACCENT);
     }
     void dialogInput(Box b,boolean focused) {
+        if (over(b)) g.requestCursor(CursorTypes.IBEAM);
         swatch(b,theme.field());
         fill(b.part(2,b.h-1,b.w-4,1),focused?ACCENT:over(b)?MUTED:BORDER);
     }
     URI links(Links links,boolean enabled) {
         URI hover=enabled?links.at(mx,my):null;
+        if (hover!=null || enabled && over(links.themes)) hand();
         Box report=links.report;
         swatch(report,theme.action(true,Panel.ISSUES.equals(hover)).fill());
         glyph(Icon.ALERT,report.x+4,report.y+2,8,Panel.ISSUES.equals(hover));

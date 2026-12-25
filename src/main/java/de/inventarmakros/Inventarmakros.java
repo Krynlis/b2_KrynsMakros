@@ -3,6 +3,7 @@ package de.inventarmakros;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
+import de.inventarmakros.mixin.ContainerAccessor;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.*;
@@ -26,7 +27,7 @@ import java.util.stream.Collectors;
 
 public final class Inventarmakros implements ClientModInitializer {
     static OverlayLayout layout(Screen screen) {
-        int width=screen instanceof de.inventarmakros.mixin.ContainerAccessor container
+        int width=screen instanceof ContainerAccessor container
             ? container.inventarmakros$imageWidth() : 176;
         return OverlayLayout.of(screen.width,width);
     }
@@ -71,7 +72,14 @@ public final class Inventarmakros implements ClientModInitializer {
         });
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         ScreenEvents.AFTER_INIT.register((client,screen,width,height) -> {
-            if (active()) inventories.restoreEnderCursor(client,screen);
+            if (!active()) return;
+            inventories.restoreEnderCursor(client,screen);
+            // Items also work in containers where the macro rail is hidden. Draw dialogs last.
+            if (screen instanceof ContainerAccessor inventory) {
+                ScreenEvents.afterExtract(screen).register((s,g,x,y,t) -> {
+                    if (active()) Ui.itemCursor(g,inventory.inventarmakros$hoveredSlot());
+                });
+            }
             if (selected(screen)) {
                 inventoryChatFocused=false;
                 new Panel(this,screen).attach();

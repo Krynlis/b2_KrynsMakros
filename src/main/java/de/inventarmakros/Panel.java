@@ -439,11 +439,11 @@ final class Panel {
             int space=this==filters?6:this==homes?31:17;
             ui.fit(box.part(5,0,box.w()-5-space,18),title,TEXT,BODY);
             if (this!=filters) {
-                ui.glyphButton(reload,Icon.REFRESH);
+                ui.glyphButton(reload,Icon.REFRESH,this!=warps || !mod.warps.busy());
                 if (ui.over(reload)) hint=this==homes?"/homes   Liste aktualisieren":"/warps   Liste aktualisieren";
                 if (this==homes) {
                     if (ui.over(add)) hint="Home am aktuellen Standort setzen";
-                    ui.glyphButton(add,Icon.ADD);
+                    ui.glyphButton(add,Icon.ADD,true);
                 } else if (mod.warps.busy()) {
                     ui.fill(box.part(4,17,box.w()-8,1),ACCENT);
                     if (ui.over(box)) hint=mod.warps.progress();
@@ -453,6 +453,8 @@ final class Panel {
             List<String> entries=items();
             offset=Math.clamp(offset,0,limit());
             if (entries.isEmpty()) {
+                if ((this!=warps || !mod.warps.busy()) && ui.over(box) && !ui.over(box.part(0,0,box.w(),OverlayLayout.HEADER)))
+                    ui.hand();
                 ui.caption(box.part(2,29,box.w()-4,14),this==homes?"Keine Homes":"Keine Warps",MUTED);
                 ui.caption(box.part(2,43,box.w()-4,14),this==homes?"/homes":"/warps",ACCENT);
             }
@@ -491,6 +493,7 @@ final class Panel {
                 ui.scaled(titleFor(id),r.x()+dx,y,r.w()-dx-2,hot||selected?HIGHLIGHT:LIST_TEXT,scale);
             }
             if (limit()>0) {
+                if (ui.over(track)) ui.hand();
                 ui.fill(track.part(2,0,1,track.h()),BORDER);
                 ui.fill(thumb(),ui.over(track)||drag==this?ACCENT:MUTED);
             }

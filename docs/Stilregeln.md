@@ -33,4 +33,5 @@ Die Schrift folgt der Auswahl in Mod Menu. Die drei Größen für Titel, Beschri
 
 - Farben aus `Theme` und Maße aus `Ui` verwenden. Buttons über `Box.control` anlegen oder die Höhe `Ui.BUTTON_H` für das gesamte Raster übernehmen.
 - Zeichnen, Maustest und Klick mit derselben `Box` ausführen. Für Schalter, Reiter, Listeneinträge, Eingabefelder und Regler die gemeinsamen Funktionen aus `Ui` benutzen.
+- Nutze für klickbare Ziele den Minecraft-Handzeiger und für Eingabefelder den Textcursor. Ein Dialog verdeckt auch die Mausziele der darunterliegenden Ansicht. Deaktivierte Buttons und leere Slots fordern keine Hand an.
 - Mit `./gradlew checkMacros` oder `./gradlew.bat checkMacros` die 20 Themes, den Kontrast und die Positionen prüfen. Im Spiel zusätzlich die kleinste GUI, lange Beschriftungen, Graustufen und beide Grenzen der Deckkraft ansehen.

@@ -55,6 +55,7 @@ final class ThemeMenu extends OverlayDialog {
         for (int i=0;i<ALL.length;i++) {
             Theme t=ALL[i];
             Box b=tile(i);
+            if (ui.over(b)) ui.hand();
             int accent=0xFF000000|t.accent;
             ui.swatch(b,i==selected?accent:ui.over(b)?0xFFA8B6BF:0xFF39424D);
             ui.swatch(b.part(1,1,b.w()-2,b.h()-2),0xFF000000|t.surface);

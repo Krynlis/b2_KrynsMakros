@@ -7,7 +7,7 @@ Links kannst du [im Inventar chatten](#inventarchat). Rechts sendest du per Klic
 ![Inventarvorschau von Kryn´s Makros mit Chat links, markiertem fünften Hotbar-Slot und aktivem Baumix unter den Werkstationen rechts neben Homes und Warps](docs/Blockstal-Inventar-Baumix-e9a85808.png)
 
 <p align="center">
-  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.9.7/b2_KrynsMakros-1.9.7%2Bmc26.3.jar"><img src="docs/download-1.9.7.svg" width="384" alt="JAR herunterladen · v1.9.7"></a>
+  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.9.8/b2_KrynsMakros-1.9.8%2Bmc26.3.jar"><img src="docs/download-1.9.8.svg" width="384" alt="JAR herunterladen · v1.9.8"></a>
 </p>
 
 <p align="center">
@@ -26,7 +26,7 @@ Noch nie eine Mod installiert? Die **[Windows-Anleitung](docs/Installation.md)**
 | [Minecraft Launcher](https://www.minecraft.net/de-de/download) | Starte die Java Edition in Version **26.3**. |
 | [Fabric Installer](https://fabricmc.net/use/installer/) | Installiere **Fabric Loader ab 0.20.1** für Minecraft **26.3** im Reiter **Client**. |
 | [Fabric API 0.170.0+26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) | Erforderliche Bibliothek. Lege die JAR in den Ordner `mods`. |
-| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.9.7/b2_KrynsMakros-1.9.7%2Bmc26.3.jar) | Lege `b2_KrynsMakros-1.9.7+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
+| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.9.8/b2_KrynsMakros-1.9.8%2Bmc26.3.jar) | Lege `b2_KrynsMakros-1.9.8+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) | **Optional für die Einstellungen im Spiel.** Lege die JAR in `mods`. Öffne dann **Mods → Kryn´s Makros → Einstellungen**. |
 
 Der [offizielle Launcher bringt Java mit](https://docs.fabricmc.net/players/installing-java/windows). Falls dein Launcher eine eigene Java-Installation verlangt, verwende [Java 25](https://adoptium.net/temurin/releases/?version=25).
@@ -142,11 +142,13 @@ Voreingestellt ist nur das Spielerinventar.
 | 4 | Reittiere und Questtagebuch |
 | 5 | Servermenüs mit einer bis sechs Reihen sowie sonstige Inventare |
 
-**Spiel-HUD ausblenden (F1)** blendet in den ausgewählten Inventaren die normalen Minecraft-Anzeigen wie Hotbar und Herzen aus. Inventarchat und Makros bleiben sichtbar. Stelle den Schalter auf **Aus**, um die Spielanzeigen zu behalten. Dein eigener F1-Zustand bleibt unverändert. Bei geöffnetem Rezeptbuch pausiert die Mod, bis du es wieder schließt.
+**Spiel-HUD ausblenden (F1)** blendet in den ausgewählten Inventaren die normalen Minecraft-Anzeigen wie Hotbar und Herzen aus. Inventarchat und Makros bleiben sichtbar. Stelle den Schalter auf **Aus**, um die Spielanzeigen zu behalten. Dein eigener F1-Zustand bleibt unverändert. Bei geöffnetem Rezeptbuch pausiert die Makroleiste, bis du es wieder schließt.
 
 Die Auswahl gilt pro Inventartyp. Alle Oxidationsstufen der Kupfertruhe teilen sich einen Schalter je Größe. Für die Erkennung nutzt die Mod den angeklickten Block, das angeklickte Wesen oder den letzten passenden Befehl. So gehören `/pv` zum Rucksack und `/ec` zur Endertruhe. Wenn der Server ein allgemeines Truhenfenster ohne erkennbare Herkunft öffnet, kannst du es auf Seite 5 nach der Anzahl der Reihen aktivieren. Mehrere solche Fenster mit derselben Zeilenzahl teilen sich diesen Schalter.
 
 ## Bedienung
+
+Über klickbaren Mod-Buttons, Listeneinträgen und Baumix-Materialien erscheint der Minecraft-Handzeiger. Auf BlocksTal.de gilt das auch für belegte Inventarplätze, selbst wenn du die Makroleiste in einer Kiste ausgeblendet hast. Leere Slots behalten den normalen Zeiger, Textfelder den Schreibcursor.
 
 Homes und Warps erscheinen mit großem Anfangsbuchstaben. Das Home `bed` heißt bei deutscher Minecraft-Sprache **Bett**, sonst **Bed**. Die Mod zeigt also zum Beispiel **Bett** und **Bahnhof** an, sendet aber weiterhin exakt `/home bed` und `/warp bahnhof`. Eigene Warp-Anzeigenamen werden ebenfalls am Anfang großgeschrieben. Filter behalten deine Schreibweise.
 
@@ -217,7 +219,7 @@ Das [Geldschein-Emoji von Twemoji](https://github.com/jdecked/twemoji/blob/main/
 
 ## Selbst bauen
 
-Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.9.7+mc26.3.jar`.
+Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.9.8+mc26.3.jar`.
 
 ## Veröffentlichungen
 
