@@ -22,7 +22,13 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 public final class Inventarmakros implements ClientModInitializer {
-    public static final int FILTER_WIDTH=88;
+    static OverlayLayout layout(Screen screen) {
+        int width=screen instanceof de.inventarmakros.mixin.ContainerAccessor container
+            ? container.inventarmakros$imageWidth() : 176;
+        return OverlayLayout.of(screen.width,width);
+    }
+
+    public static int rightWidth(Screen screen) { return layout(screen).rightWidth(); }
     static final Logger LOG=LoggerFactory.getLogger("Inventarmakros");
     static Inventarmakros instance;
     Settings settings;
@@ -119,7 +125,7 @@ public final class Inventarmakros implements ClientModInitializer {
 
     public static boolean hideHud() {
         if (instance==null || instance.settings==null || !instance.settings.hideHud) return false;
-        return instance.selected(Minecraft.getInstance().gui.screen());
+        return visible(Minecraft.getInstance().gui.screen());
     }
 
     public static boolean visible(Screen screen) {

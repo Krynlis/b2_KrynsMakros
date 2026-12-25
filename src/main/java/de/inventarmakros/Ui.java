@@ -74,7 +74,9 @@ final class Ui {
         g.text(font,s,b.x+(b.w-font.width(s))/2,b.y+(b.h-8)/2,color,false);
     }
     boolean button(Box b, String label, int color) {
-        boolean hover=over(b);
+        return button(b,label,color,over(b));
+    }
+    private boolean button(Box b,String label,int color,boolean hover) {
         fill(b,hover ? HOVER : background);
         if (font.width(label)>b.w-4 || b.h<=16) {
             float scale=Math.clamp((b.w-4f)/Math.max(1,font.width(label)),0.68f,0.85f);
@@ -90,12 +92,15 @@ final class Ui {
 
     URI links(Links links,boolean enabled) {
         URI hover=enabled?links.at(mx,my):null;
-        button(links.report,"Fehler melden",MUTED);
-        fill(links.repo,Panel.REPO.equals(hover)?HOVER:background);
-        icon(links.repo,GITHUB,14);
-        panel(links.donate);
-        icon(links.donate,BANKNOTE,16);
+        button(links.report,"Fehler melden",MUTED,Panel.ISSUES.equals(hover));
+        iconButton(links.repo,GITHUB,14,Panel.REPO.equals(hover));
+        iconButton(links.donate,BANKNOTE,16,Panel.DONATE.equals(hover));
         return hover;
+    }
+
+    private void iconButton(Box box,Identifier texture,int size,boolean highlighted) {
+        fill(box,highlighted?HOVER:background);
+        icon(box,texture,size);
     }
 
     // Keep every character of the actual click target, even on narrow screens.
@@ -159,6 +164,14 @@ final class Ui {
         fill(b.part(4,10,8,1),color);
         fill(b.part(5,9,1,3),color);
         fill(b.part(6,8,1,5),color);
+    }
+
+    // SDL tracks one text input owner. Return it to the anvil's name field after editing.
+    static void releaseInput(net.minecraft.client.gui.screens.Screen screen, EditBox field) {
+        if (field==null || !field.isFocused()) return;
+        field.setFocused(false);
+        if (net.minecraft.client.Minecraft.getInstance().gui.screen()==screen
+            && screen.getFocused() instanceof EditBox original && original.isFocused()) original.setFocused(true);
     }
 
     static EditBox input(Font font, Box b, String initial, String description) {

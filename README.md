@@ -2,13 +2,13 @@
 
 Client-Mod für Minecraft Java 26.3 mit Fabric. Die Makros erscheinen auf **BlocksTal.de** zunächst im Spielerinventar. Unter [Inventare](#inventare) kannst du sie auch für Truhen, Werkbänke und weitere Menüs einzeln einschalten. Im Einzelspieler und auf anderen Servern bleiben sie aus.
 
-**[Schritt für Schritt mit Bildern installieren](docs/Installation.md)** · [JAR herunterladen](https://github.com/Krynlis/Inventarmakros/releases/download/v1.3.1/b2_KrynsMakros-1.3.1%2Bmc26.3.jar) · [Update von b2_Inventarmakros](docs/Installation.md#update) · [Fehler melden](https://github.com/Krynlis/Inventarmakros/issues/new)
+**[Schritt für Schritt mit Bildern installieren](docs/Installation.md)** · [JAR herunterladen](https://github.com/Krynlis/Inventarmakros/releases/download/v1.4.0/b2_KrynsMakros-1.4.0%2Bmc26.3.jar) · [Update von b2_Inventarmakros](docs/Installation.md#update) · [Fehler melden](https://github.com/Krynlis/Inventarmakros/issues/new)
 
-Klicke auf ein Home, einen Warp oder einen Filter, um den Befehl direkt zu senden. Dein Inventar bleibt dabei offen. Verschiebe mit gedrücktem Mausrad deine häufigsten Ziele nach oben.
+Links kannst du [im Inventar chatten](#inventarchat). Rechts sendest du per Klick einen Befehl, ohne das Inventar zu schließen. Verschiebe mit gedrücktem Mausrad deine häufigsten Ziele nach oben.
 
-![Spawn, Farmwelt und Nether untereinander in voller Breite über den beiden Listen](docs/Vorschau.png)
+![Chat unten links, rechts Magnet, Autotool und Inventarfilter neben Homes und Warps](docs/Vorschau.png)
 
-*Layoutvorschau mit Arial, Beispielnamen und schematischem Inventar. Wenn du mit der Maus über den grünen Geldschein fährst, siehst du unten mittig den roten Spendenhinweis und die Zieladresse.*
+*Vorschau mit Arial, Beispielnachrichten und schematischem Inventar.*
 
 ## Installation
 
@@ -19,7 +19,7 @@ Noch nie eine Mod installiert? Die **[Windows-Anleitung mit Bildern](docs/Instal
 | [Minecraft Launcher](https://www.minecraft.net/de-de/download) | Starte die Java Edition in Version **26.3**. |
 | [Fabric Installer](https://fabricmc.net/use/installer/) | Installiere **Fabric Loader ab 0.20.1** für Minecraft **26.3** im Reiter **Client**. |
 | [Fabric API 0.170.0+26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) | Erforderliche Bibliothek. Lege die JAR in den Ordner `mods`. |
-| [Kryn´s Makros 1.3.1](https://github.com/Krynlis/Inventarmakros/releases/download/v1.3.1/b2_KrynsMakros-1.3.1%2Bmc26.3.jar) | Lege die JAR in `mods`. Ersetze dort die alte `b2_Inventarmakros`-JAR. Deine Einstellungen bleiben erhalten. |
+| [Kryn´s Makros 1.4.0](https://github.com/Krynlis/Inventarmakros/releases/download/v1.4.0/b2_KrynsMakros-1.4.0%2Bmc26.3.jar) | Lege die JAR in `mods`. Ersetze dort die alte `b2_Inventarmakros`-JAR. Deine Einstellungen bleiben erhalten. |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) | **Optional für die Einstellungen im Spiel.** Lege die JAR in `mods`. Öffne dann **Mods → Kryn´s Makros → Einstellungen**. |
 
 Der [offizielle Launcher bringt Java mit](https://docs.fabricmc.net/players/installing-java/windows). Falls dein Launcher eine eigene Java-Installation verlangt, verwende [Java 25](https://adoptium.net/temurin/releases/?version=25).
@@ -28,7 +28,21 @@ Unter Windows liegt der Standardordner bei `%APPDATA%\.minecraft\mods`. Bei eine
 
 Beim ersten Start wird die optionale Schrift Archivo Black von Google geladen. Hinweise zur lokalen Speicherung und zum Offline-Betrieb stehen unter [Schriften](#schriften).
 
-Die Spalten sind fest am Bildschirmrand verankert. Bei weniger als 442 GUI-Pixeln Breite können sie ins Inventar ragen. Verkleinere in diesem Fall die GUI-Skalierung. Die beiden linken Listen nutzen die verfügbare Höhe.
+Die Leisten bleiben am Bildschirmrand. Ist rechts zu wenig Platz für drei Spalten, stehen Magnet, Autotool, Filter und Quests links über dem Chat. Rucksack und Enderchest stehen dann oben mittig. Homes und Warps bleiben rechts. Falls sich bei einem sehr kleinen Fenster Bedienelemente überlagern, verkleinere die GUI-Skalierung in Minecraft.
+
+## Inventarchat
+
+Der Chat bleibt unten links lesbar, auch wenn die Mod Hotbar und Herzen ausblendet. Scrolle mit dem Mausrad über den Nachrichten, um ältere Zeilen zu lesen.
+
+| Aktion | Bedienung |
+| --- | --- |
+| Schreiben | Klicke ins Eingabefeld oder drücke **Tab** oder deine eingestellte Chattaste, normalerweise **T**. |
+| Senden | Drücke **Enter** oder klicke auf **Senden**. Befehle beginnen mit `/`. |
+| Schreiben unterbrechen | **Esc** oder ein Klick außerhalb beendet die Eingabe. Dein Entwurf bleibt in diesem Inventar und wird beim Schließen verworfen. |
+| Inventar schließen | Beim Schreiben bleibt die Inventartaste frei für Text. Drücke **Esc** einmal zum Verlassen des Chats und ein zweites Mal zum Schließen des Inventars. |
+| Im Amboss schreiben | Klicke ausdrücklich ins Chatfeld. Tab und die Chattaste bleiben dem Amboss überlassen. Nach dem Chatten kannst du den Gegenstand weiter umbenennen. |
+
+Die Mod nutzt den Chatverlauf von Minecraft und speichert keine eigene Protokolldatei. Deine Chat-Sichtbarkeit und manuelles Ausblenden über F1 gelten weiterhin.
 
 ## Inventare
 
@@ -46,7 +60,7 @@ Die Spalten sind fest am Bildschirmrand verankert. Bei weniger als 442 GUI-Pixel
 | 4 | Reittiere und Questtagebuch |
 | 5 | Servermenüs mit einer bis sechs Reihen sowie sonstige Inventare |
 
-**Spiel-HUD ausblenden (F1)** blendet in den ausgewählten Inventaren die normalen Minecraft-Anzeigen wie Hotbar und Herzen aus. Die Schaltflächen der Mod bleiben sichtbar. Stelle den Schalter auf **Aus**, wenn du beide Anzeigen behalten möchtest. Dein eigener F1-Zustand bleibt unverändert. Bei geöffnetem Rezeptbuch pausieren die Makros, bis du es wieder schließt.
+**Spiel-HUD ausblenden (F1)** blendet in den ausgewählten Inventaren die normalen Minecraft-Anzeigen wie Hotbar und Herzen aus. Inventarchat und Makros bleiben sichtbar. Stelle den Schalter auf **Aus**, um die Spielanzeigen zu behalten. Dein eigener F1-Zustand bleibt unverändert. Bei geöffnetem Rezeptbuch pausiert die Mod, bis du es wieder schließt.
 
 Die Auswahl gilt pro Inventartyp. Alle Oxidationsstufen der Kupfertruhe teilen sich einen Schalter je Größe. Für die Erkennung nutzt die Mod den angeklickten Block, das angeklickte Wesen oder den letzten passenden Befehl. So gehören `/pv` zum Rucksack und `/ec` zur Endertruhe. Wenn der Server ein allgemeines Truhenfenster ohne erkennbare Herkunft öffnet, kannst du es auf Seite 5 nach der Anzahl der Reihen aktivieren. Mehrere solche Fenster mit derselben Zeilenzahl teilen sich diesen Schalter.
 
@@ -65,15 +79,16 @@ Ein **Linksklick** sendet den Befehl sofort und trägt ihn in den Chatverlauf ei
 | Warps | `/warp Name` | Rechtsklick ändert den lokalen Anzeigenamen. Die Ziele `spawn`, `farm` und `nether` erscheinen nur als eigene Buttons. |
 | Rucksack | `/pv` | |
 | Enderchest | `/ec` | |
+| Magnet | `/invmag toggle` | |
+| Autotool | `/autotool` | |
 | Filter an/aus | `/invfilter toggle` | |
 | Inventarfilter | `/invfilter Select-Slot 1` bis `9` | Rechtsklick ändert den lokalen Anzeigenamen. Filterregeln werden über die Serverbefehle verwaltet. |
 | Angenomme Quests | `/quests tagebuch` | |
-| Autotool | `/autotool` | |
 | Fehler melden | [Neues GitHub-Ticket](https://github.com/Krynlis/Inventarmakros/issues/new) | Du entscheidest, welche Angaben du abschickst. |
 | GitHub-Logo | [Repository](https://github.com/Krynlis/Inventarmakros) | Quellcode, Anleitung und Downloads |
 | 💵 | [GitHub Sponsors](https://github.com/sponsors/Krynlis) | Der rote Hinweis erklärt, dass die Spende an den Mod-Ersteller Krynlis geht. BlocksTal erhält keine Spende über diesen Button. |
 
-Fahre über **Fehler melden**, das **GitHub-Logo** oder den **Geldschein**, um die vollständige Zieladresse vor dem Klick zu sehen. Die Vorschau erscheint unten mittig im Inventar oder direkt über der Knopfleiste in Mod Menu. Die Linkvorschau bleibt auch bei ausgeschalteten Befehlshinweisen sichtbar.
+Fahre über **Fehler melden**, das **GitHub-Logo** oder den **Geldschein**, um die vollständige Zieladresse vor dem Klick zu sehen. Die Vorschau erscheint unten mittig im Inventar oder direkt über der Knopfleiste in Mod Menu. Die Linkvorschau bleibt auch bei ausgeschalteten Befehlshinweisen sichtbar. Der [Spendenhinweis](docs/Spendenhinweis.png) zeigt, wer die Spende erhält.
 
 Scrolle mit dem Mausrad über der jeweiligen Liste oder ziehe den Scrollbalken. Beim Bearbeiten übernimmt **Enter** die Eingabe. Mit **Schließen** oder der Esc-Taste brichst du ab. Ein leerer Anzeigename stellt den Standard wieder her. Löschen und Überschreiben bereits bekannter Homes brauchen eine Bestätigung per Klick. Lege einen Gegenstand am Mauszeiger vor dem Benutzen der Makros ab.
 
@@ -112,7 +127,7 @@ Das [Geldschein-Emoji von Twemoji](https://github.com/jdecked/twemoji/blob/main/
 
 ## Selbst bauen
 
-Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.3.1+mc26.3.jar`.
+Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.4.0+mc26.3.jar`.
 
 ## Veröffentlichungen
 

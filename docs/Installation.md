@@ -2,7 +2,7 @@
 
 **Windows · Offizieller Minecraft Launcher · Minecraft Java Edition 26.3**
 
-Am Ende öffnest du auf **BlocksTal.de** mit **E** dein Inventar und siehst links die Homes und Warps. Du brauchst keine Erfahrung mit Mods. Die Abbildungen zeigen die wichtigen Felder vereinfacht. Je nach Sprache und Launcher-Version können die Bezeichnungen leicht abweichen.
+Am Ende öffnest du auf **BlocksTal.de** mit **E** dein Inventar und siehst links den Chat und rechts deine Homes und Warps. Du brauchst keine Erfahrung mit Mods. Die Abbildungen zeigen die wichtigen Felder vereinfacht. Je nach Sprache und Launcher-Version können die Bezeichnungen leicht abweichen.
 
 **Du hast schon b2_Inventarmakros installiert?** Dann reicht das [Update](#update). Wer bereits mit Fabric für 26.3 spielt, kann direkt [die Mods herunterladen](#3-die-mods-herunterladen).
 
@@ -38,10 +38,10 @@ Die **Fabric API** ist eine Bibliothek, die Kryn´s Makros zum Starten braucht. 
 | Was du anklickst | Welche Datei in Downloads liegen sollte |
 | --- | --- |
 | [Fabric API für 26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) → **Download** | `fabric-api-0.170.0+26.3.jar` |
-| [Kryn´s Makros 1.3.1 direkt herunterladen](https://github.com/Krynlis/Inventarmakros/releases/download/v1.3.1/b2_KrynsMakros-1.3.1%2Bmc26.3.jar) | `b2_KrynsMakros-1.3.1+mc26.3.jar` |
+| [Kryn´s Makros 1.4.0 direkt herunterladen](https://github.com/Krynlis/Inventarmakros/releases/download/v1.4.0/b2_KrynsMakros-1.4.0%2Bmc26.3.jar) | `b2_KrynsMakros-1.4.0+mc26.3.jar` |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) → **Download** | `modmenu-21.0.3.jar` (optional) |
 
-Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die [GitHub-Veröffentlichung](https://github.com/Krynlis/Inventarmakros/releases/tag/v1.3.1) kommst, steht die JAR unter **Assets**. Die **Source code**-Archive enthalten den Quellcode für Entwickler.
+Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die [GitHub-Veröffentlichung](https://github.com/Krynlis/Inventarmakros/releases/tag/v1.4.0) kommst, steht die JAR unter **Assets**. Die **Source code**-Archive enthalten den Quellcode für Entwickler.
 
 **Die JAR-Dateien bleiben geschlossen.** Auch wenn Windows ein Archivsymbol anzeigt, kannst du sie unverändert kopieren.
 
@@ -74,10 +74,13 @@ Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die
 2. Verbinde dich mit dem Server. Öffne mit **T** den Chat, gib `/warps` ein und drücke **Enter**. Warte, bis alle Seiten eingelesen sind. Später geht das auch über die Pfeile neben **Warps**.
 3. Öffne mit **E** dein Spielerinventar. Falls das Rezeptbuch offen ist, schließe es über sein Buchsymbol. Deine Homes lädt die Mod über die Tab-Vervollständigung. Fehlt ein Home, probiere im Chat `/homes`.
 4. Fahre zum Testen mit der Maus über **Farmwelt**. Bei aktivierten Hinweisen siehst du unten `/warp farm`. **Linksklick führt den Befehl sofort aus.** Du kannst die Anzeige so auch prüfen, ohne dich zu teleportieren.
+5. Drücke im Inventar **Tab** oder **T** und tippe ein paar Wörter. Auch beim Tippen von **E** bleibt das Inventar offen. **Enter** oder **Senden** schickt die Nachricht ab. Zum Ausprobieren ohne Senden drückst du einmal **Esc** und danach noch einmal **Esc**, um das Inventar zu schließen.
 
-![Vorschau des Spielerinventars mit Spawn, Farmwelt und Nether links oben und den Inventarfiltern rechts.](Vorschau.png)
+![Spielerinventar mit Chat unten links und drei Spalten für Inventarfilter, Homes und Warps rechts.](Vorschau.png)
 
-*Die Vorschau verwendet Beispielnamen. Spawn, Farmwelt und Nether haben eigene Buttons über den Listen. Bei 31 eingelesenen Warps inklusive dieser drei Ziele zeigt die Liste daher 28 Einträge. Auf anderen Servern und im Einzelspieler bleiben die Makros ausgeblendet.*
+*Die Vorschau zeigt Beispielnamen und Beispielnachrichten. Spawn, Farmwelt und Nether haben eigene Buttons. Von 31 Warps inklusive dieser drei Ziele stehen daher 28 in der Liste. Bei wenig Platz findest du die Filter über dem Chat und Rucksack und Enderchest oben mittig.*
+
+**Im Amboss** klickst du zum Chatten unten links in das Eingabefeld. So kannst du beim Umbenennen alle Tasten wie gewohnt nutzen. [Mehr zur Bedienung des Chats](../README.md#inventarchat)
 
 ## 7. Inventare und Spielanzeigen auswählen
 
@@ -107,7 +110,7 @@ Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die
 
 1. Beende Minecraft und öffne den Ordner `mods` wie in Schritt 4.
 2. Verschiebe die bisherige Datei `b2_Inventarmakros-….jar` oder `b2_KrynsMakros-….jar` aus diesem Ordner, beispielsweise in einen Sicherungsordner. Es darf nur eine Version dieser Mod in `mods` sein.
-3. Lege die [neue JAR](https://github.com/Krynlis/Inventarmakros/releases/download/v1.3.1/b2_KrynsMakros-1.3.1%2Bmc26.3.jar) hinein. **Behalte den Ordner `config/inventarmakros`**. Er enthält deine Einstellungen und Anzeigenamen.
+3. Lege die [neue JAR](https://github.com/Krynlis/Inventarmakros/releases/download/v1.4.0/b2_KrynsMakros-1.4.0%2Bmc26.3.jar) hinein. **Behalte den Ordner `config/inventarmakros`**. Er enthält deine Einstellungen und Anzeigenamen.
 4. Starte mit dem Fabric-Profil für 26.3. Bereits passende Versionen von Fabric API und Mod Menu kannst du weiterverwenden.
 
 ## Wenn etwas nicht klappt
@@ -119,6 +122,7 @@ Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die
 | Der Knopf **Mods** fehlt. | Prüfe, ob du das Fabric-Profil gestartet hast und die Mod-Menu-JAR im richtigen Spielverzeichnis liegt. Starte Minecraft nach jeder Änderung neu. |
 | Das Inventar zeigt keine Makros. | Verbinde dich über `BlocksTal.de` und schließe das Rezeptbuch. Prüfe unter **Allgemein**, ob die Mod aktiv ist, und unter **Inventare**, ob der passende Typ auf **An** steht. Für allgemeine Servermenüs findest du auf Seite 5 Schalter nach Zeilenzahl. |
 | Die Listen überdecken das Inventar. | Verkleinere in den Grafikeinstellungen die GUI-Skalierung von Minecraft. |
+| Ich sehe keinen Chat. | Prüfe die Chat-Sichtbarkeit in Minecraft und ob du das HUD selbst mit **F1** ausgeblendet hast. |
 | Warps oder Homes fehlen. | Gib `/warps` bzw. `/homes` ein. Warte auf die Antwort und prüfe unter **Allgemein**, ob das Abrufen aller Warp-Seiten aktiviert ist. |
 
 Falls du weiter Hilfe brauchst, [melde den Fehler auf GitHub](https://github.com/Krynlis/Inventarmakros/issues/new). Nenne die verwendeten Versionen, was du angeklickt hast und was passiert ist. Entferne persönliche Daten aus Screenshots und Logauszügen.

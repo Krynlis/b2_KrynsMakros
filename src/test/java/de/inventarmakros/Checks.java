@@ -234,12 +234,25 @@ public final class Checks {
         eq(20,Settings.opacitySlider(-1));
         eq(100,Settings.opacitySlider(2));
         eq(51,Settings.TRAVEL_TOP);
-        int rows=s.travelRows(360);
+        eq(8,s.filterRows(324));
+        eq(6,s.filterRows(240));
+        eq(true,OverlayLayout.of(576,176).grouped());
+        eq(false,OverlayLayout.of(576,276).grouped());
+        eq(228,OverlayLayout.of(640,176).chatWidth());
+        for (int width:new int[]{422,442,491,574,576,598,624,640,854}) {
+            OverlayLayout layout=OverlayLayout.of(width,176);
+            int margin=(width-176)/2;
+            eq(true,layout.rightWidth()<=margin-2);
+            eq(true,layout.chatWidth()<=margin-2);
+            eq(layout.travelWidth(),layout.columnWidth()*2+1);
+            if (layout.grouped()) eq(width,layout.toolsX()+layout.rightWidth());
+        }
+        int rows=s.travelRows(378);
         eq(24,rows);
-        eq(21,s.travelRows(324));
+        eq(19,s.travelRows(324));
         s.scale=50;
-        eq(2*rows,s.travelRows(360));
-        eq(9,s.filterRows());
+        eq(2*rows,s.travelRows(378));
+        eq(9,s.filterRows(324));
         s.face=MacroFonts.Face.ARCHIVO;
         s.warps.add("Farm");
         s.rename(false,"Farm","Meine Felder");

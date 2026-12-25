@@ -16,14 +16,15 @@ final class Panel {
     static final URI DONATE=URI.create("https://github.com/sponsors/Krynlis");
     static final URI REPO=URI.create("https://github.com/Krynlis/Inventarmakros");
     static final URI ISSUES=URI.create("https://github.com/Krynlis/Inventarmakros/issues/new");
-    private static final String[] LABELS={"Spawn","Rucksack","Enderchest","Filter an/aus","Autotool","Angenomme Quests","Farmwelt","Nether"};
-    private static final String[] ACTIONS={"spawn","pv","ec","invfilter toggle","autotool","quests tagebuch","warp farm","warp nether"};
+    private record Action(Box box,String label,String command) {}
     private final Minecraft mc=Minecraft.getInstance();
     private final Screen screen;
     private final Inventarmakros mod;
-    private final Box[] actions;
+    private final OverlayLayout layout;
+    private final List<Action> actions;
     private final Links links;
     private final Box footer;
+    private final InventoryChat chat;
     private final Section homes,warps,filters;
     private final List<Section> sections;
     private Section drag;
@@ -32,48 +33,70 @@ final class Panel {
     private Editor editor;
     private String hint="";
 
-    private static Box travelButton(int row) {
-        return new Box(0,row*Settings.TRAVEL_STEP,133,Settings.TRAVEL_STEP-1);
+    private Box travelButton(int row) {
+        return new Box(screen.width-layout.travelWidth(),row*Settings.TRAVEL_STEP,layout.travelWidth(),Settings.TRAVEL_STEP-1);
     }
 
     Panel(Inventarmakros mod, Screen screen) {
         this.screen=screen;
         this.mod=mod;
-        int rightWidth=Inventarmakros.FILTER_WIDTH;
-        int center=screen.width/2, right=screen.width-rightWidth, bottom=screen.height;
-        actions=new Box[]{travelButton(0),new Box(center-73,0,72,16),
-                          new Box(center+1,0,72,16),new Box(right,0,rightWidth,16),
-                          new Box(right,176,rightWidth,16),new Box(right,159,rightWidth,16),
-                          travelButton(1),travelButton(2)};
+        layout=Inventarmakros.layout(screen);
+        int tools=layout.toolsX(), width=layout.toolsWidth(), column=layout.columnWidth();
+        int center=screen.width/2, right=screen.width-layout.travelWidth(), bottom=screen.height;
         Settings cfg=mod.settings;
         int rows=cfg.travelRows(bottom);
         int top=Settings.TRAVEL_TOP;
-        homes=new Section(Settings.Kind.HOMES,"home",new Box(0,top,66,bottom-top),rows,cfg.rowHeight(12));
-        warps=new Section(Settings.Kind.WARPS,"warp",new Box(67,top,66,bottom-top),rows,cfg.rowHeight(12));
-        filters=new Section(Settings.Kind.FILTERS,"filter",new Box(right,17,rightWidth,141),cfg.filterRows(),cfg.rowHeight(15));
+        int filterRows=cfg.filterRows(bottom);
+        int filterHeight=21+filterRows*cfg.rowHeight(15);
+        int questsY=top+filterHeight+1;
+        actions=List.of(
+            new Action(new Box(tools,0,width,16),"Magnet","invmag toggle"),
+            new Action(new Box(tools,17,width,16),"Autotool","autotool"),
+            new Action(new Box(tools,34,width,16),"Filter an/aus","invfilter toggle"),
+            new Action(new Box(tools,questsY,width,16),"Angenomme Quests","quests tagebuch"),
+            new Action(layout.grouped()?new Box(tools,questsY+17,width,16):new Box(center-73,0,72,16),"Rucksack","pv"),
+            new Action(layout.grouped()?new Box(tools,questsY+34,width,16):new Box(center+1,0,72,16),"Enderchest","ec"),
+            new Action(travelButton(0),"Spawn","spawn"),
+            new Action(travelButton(1),"Farmwelt","warp farm"),
+            new Action(travelButton(2),"Nether","warp nether"));
+        chat=new InventoryChat(mod,screen,layout.grouped()?0:questsY+19);
+        int travelHeight=bottom-top-Settings.LINKS_HEIGHT;
+        homes=new Section(Settings.Kind.HOMES,"home",new Box(right,top,column,travelHeight),rows,cfg.rowHeight(12));
+        warps=new Section(Settings.Kind.WARPS,"warp",new Box(right+column+1,top,column,travelHeight),rows,cfg.rowHeight(12));
+        filters=new Section(Settings.Kind.FILTERS,"filter",new Box(tools,top,width,filterHeight),filterRows,cfg.rowHeight(15));
         sections=List.of(homes,warps,filters);
-        links=new Links(new Box(screen.width-109,bottom-17,67,17),
+        links=new Links(new Box(right,bottom-17,layout.travelWidth()-42,17),
             new Box(screen.width-41,bottom-17,20,17),new Box(screen.width-20,bottom-17,20,17));
         footer=new Box(center-88,bottom-30,176,30);
     }
 
     void attach() {
+        ScreenEvents.remove(screen).register(s -> {
+            chat.blur();
+            closeEditor();
+        });
         ScreenEvents.afterExtract(screen).register((s,g,x,y,t) -> draw(g,x,y,t));
         ScreenMouseEvents.allowMouseClick(screen).register((s,e) -> {
             if (!Inventarmakros.visible(s)) return true;
             if (sorting!=null || drag!=null) return false;
-            if (!hit(e.x(),e.y()) && editor==null) return true;
+            boolean chatTarget=editor==null && chat.hit(e.x(),e.y());
+            boolean chatShortcut=editor==null && !chatTarget && chat.mouseShortcut(e);
+            if (!chatTarget) chat.blur();
+            if (!chatTarget && !chatShortcut && !hit(e.x(),e.y()) && editor==null) return true;
             held=e.button();
             if (!((MenuAccess<?>)screen).getMenu().getCarried().isEmpty()) {
                 mod.notifyUser("Lege zuerst den Gegenstand ab.");
                 return false;
             }
-            click(e);
+            if (chatShortcut) chat.focusFromMouse();
+            else if (chatTarget) chat.click(e);
+            else click(e);
             return false;
         });
         ScreenMouseEvents.allowMouseDrag(screen).register((s,e,dx,dy) -> {
             if (held!=e.button()) return true;
             if (drag!=null) drag.move(e.y()-dragOffset);
+            else if (chat.focused()) chat.drag(e,dx,dy);
             else if (editor!=null && editor.field!=null) editor.field.mouseDragged(e,dx,dy);
             return false;
         });
@@ -88,12 +111,14 @@ final class Panel {
                     finished.drop(e.x(),e.y());
                 return false;
             }
-            if (editor!=null && editor.field!=null) editor.field.mouseReleased(e);
+            if (chat.focused()) chat.release(e);
+            else if (editor!=null && editor.field!=null) editor.field.mouseReleased(e);
             return false;
         });
         ScreenMouseEvents.allowMouseScroll(screen).register((s,x,y,dx,dy) -> {
             if (!Inventarmakros.visible(s)) return true;
             if (editor!=null) return false;
+            if (chat.scroll(x,y,dy)) return false;
             for (Section section:sections) if (section.box.has(x,y)) {
                 section.scroll(dy);
                 return false;
@@ -102,23 +127,31 @@ final class Panel {
         });
         ScreenKeyboardEvents.allowKeyPress(screen).register((s,e) -> {
             if (sorting!=null && e.isEscape()) { sorting=null; return false; }
-            if (editor==null || !Inventarmakros.visible(s)) return true;
-            if (e.isEscape()) editor=null;
+            if (!Inventarmakros.visible(s)) return true;
+            if (editor==null) return sorting!=null || drag!=null || !chat.key(e);
+            if (e.isEscape()) closeEditor();
             else if (e.isConfirmation()) {
                 if (editor.field!=null) editor.apply();
             } else if (editor.field!=null) editor.field.keyPressed(e);
             return false;
         });
+        ScreenKeyboardEvents.allowKeyRelease(screen).register((s,e) -> !chat.keyReleased(e));
         ScreenKeyboardEvents.allowCharType(screen).register((s,e) -> {
-            if (editor==null || !Inventarmakros.visible(s)) return true;
+            if (!Inventarmakros.visible(s)) return true;
+            if (editor==null) return !chat.character(e);
             if (editor.field!=null) editor.field.charTyped(e);
             return false;
         });
     }
 
+    private void closeEditor() {
+        if (editor!=null) Ui.releaseInput(screen,editor.field);
+        editor=null;
+    }
+
     private boolean hit(double x,double y) {
         if (links.at(x,y)!=null) return true;
-        for (Box b:actions) if (b.has(x,y)) return true;
+        for (Action action:actions) if (action.box.has(x,y)) return true;
         for (Section section:sections) if (section.box.has(x,y)) return true;
         return false;
     }
@@ -130,12 +163,13 @@ final class Panel {
         Ui ui=new Ui(g,font,mx,my,mod.settings.panelColor());
         hint="";
         if (sorting!=null) sorting.update(mx,my);
-        for (int i=0;i<actions.length;i++)
-            if (ui.button(actions[i],LABELS[i],TEXT)) hint="/"+ACTIONS[i];
+        for (Action action:actions)
+            if (ui.button(action.box,action.label,TEXT)) hint="/"+action.command;
         for (Section section:sections) section.draw(ui);
+        chat.draw(ui,g,font,mx,my,delta);
         URI hovered=ui.links(links,editor==null && sorting==null && drag==null);
         if (hovered!=null) {
-            int width=Math.clamp(screen.width-270,176,286);
+            int width=Math.clamp(screen.width-2*Math.max(chat.width()+2,layout.rightWidth()+2),176,286);
             int bottom=screen.width/2+width/2>links.report().x()?links.report().y()-1:screen.height;
             ui.linkHint(hovered,screen.width/2,bottom,width);
             return;
@@ -165,8 +199,8 @@ final class Panel {
                 ConfirmLinkScreen.confirmLinkNow(screen,url,false);
                 return;
             }
-            for (int i=0;i<actions.length;i++) if (actions[i].has(e.x(),e.y())) {
-                mod.submit(screen,ACTIONS[i]);
+            for (Action action:actions) if (action.box.has(e.x(),e.y())) {
+                mod.submit(screen,action.command);
                 return;
             }
         }
@@ -261,7 +295,7 @@ final class Panel {
         }
         void draw(Ui ui) {
             ui.panel(box);
-            ui.small(title,box.x()+3,box.y()+6,this==filters?box.w()-6:32,ACCENT);
+            ui.small(title,box.x()+3,box.y()+6,this==filters?box.w()-6:box.w()-35,ACCENT);
             if (this!=filters) {
                 ui.refresh(reload);
                 if (ui.over(reload)) hint=this==homes?"/homes   Liste aktualisieren":"/warps   Liste aktualisieren";
@@ -355,7 +389,8 @@ final class Panel {
             this.section=section;
             this.id=id;
             target=id;
-            area=section==filters ? new Box(screen.width-133,17,133,81) : new Box(0,Settings.TRAVEL_TOP,133,81);
+            int x=section==filters?layout.toolsX():screen.width-133;
+            area=new Box(x,Settings.TRAVEL_TOP,133,81);
             input=area.part(5,25,123,20);
             cancel=area.part(5,54,60,20);
             ok=area.part(68,54,60,20);
@@ -387,7 +422,7 @@ final class Panel {
 
         void click(MouseButtonEvent e) {
             if (!MacroInput.left(e)) return;
-            if (cancel.has(e.x(),e.y())) { editor=null; return; }
+            if (cancel.has(e.x(),e.y())) { closeEditor(); return; }
             if (ok.has(e.x(),e.y())) { apply(); return; }
             if (field!=null && input.has(e.x(),e.y())) field.mouseClicked(e,false);
         }
@@ -398,6 +433,7 @@ final class Panel {
                 target=field.getValue().strip();
                 if (!Rules.name(target)) return;
                 if (mod.settings.homes.stream().anyMatch(target::equalsIgnoreCase)) {
+                    Ui.releaseInput(screen,field);
                     field=null;
                     replace=true;
                     return;
@@ -408,7 +444,7 @@ final class Panel {
                 changed.rename(section==filters,id,field.getValue());
                 mod.save(changed);
             }
-            editor=null;
+            closeEditor();
         }
     }
 }
