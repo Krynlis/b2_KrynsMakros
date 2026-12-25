@@ -3,6 +3,9 @@ package de.inventarmakros;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.util.StringDecomposer;
 import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -320,6 +323,68 @@ public final class Checks {
             edge|=alpha>0 && alpha<255;
         }
         eq(true,solid && edge);
+    }
+
+    private static RichLine rich(Component message) {
+        return RichLine.read(sink->StringDecomposer.iterateFormatted(message,Style.EMPTY,sink));
+    }
+
+    private static void typography() {
+        var face=new java.awt.Font("SansSerif",java.awt.Font.PLAIN,12);
+        var heading=Style.EMPTY.withColor(0xFFAF80).withBold(true);
+        var link=Style.EMPTY.withColor(0x8CE4CF).withItalic(true).withUnderlined(true);
+        var mixed=rich(Component.literal("Grüße ").setStyle(heading)
+            .append(Component.literal("Welt! ♥").setStyle(link.withBold(false))));
+        eq("Grüße Welt! ♥",mixed.text());
+        eq(2,mixed.runs().size());
+        eq(true,mixed.runs().getFirst().style().isBold());
+        eq(false,mixed.runs().getLast().style().isBold());
+        eq(true,mixed.runs().getLast().style().isItalic());
+        eq(true,mixed.runs().getLast().style().isUnderlined());
+        var original=Component.empty();
+        for (int i=0;i<60;i++) original.append(Component.literal("Wort ").withColor(0x110000+i));
+        var source=rich(original);
+        var rebuilt=new StringBuilder();
+        for (var split:source.wrap(face,20,155)) split.accept((index,style,cp)->{
+            eq(0x110000+rebuilt.length()/5,style.getColor().getValue());
+            rebuilt.appendCodePoint(cp);
+            return true;
+        });
+        eq(source.text(),rebuilt.toString());
+        var crossed=rich(Component.literal("DE/EN").setStyle(Style.EMPTY.withStrikethrough(true)));
+        eq(true,crossed.runs().getFirst().style().isStrikethrough());
+        eq(true,crossed.layout(face,18,0xFFFFFF).getAdvance()>0);
+        var message=rich(Component.literal("Willkommen!\n\n").append(
+            Component.literal("Meldet euch bitte bei längerer Abwesenheit im Discord ab.").setStyle(heading))
+            .append(Component.literal("\nSpieler online: 8\n")));
+        var wrapped=message.wrap(face,22,195).stream().map(RichLine.class::cast).toList();
+        eq("Willkommen!",wrapped.getFirst().text());
+        eq("",wrapped.get(1).text());
+        eq("",wrapped.getLast().text());
+        eq("Spieler online: 8",wrapped.get(wrapped.size()-2).text());
+        eq(true,wrapped.size()>5);
+        eq(message.text().replace("\n",""),String.join("",wrapped.stream().map(RichLine::text).toList()));
+        for (var line:wrapped.subList(2,wrapped.size()-2)) {
+            eq(true,line.runs().getFirst().style().isBold());
+            eq(0xFFAF80,line.runs().getFirst().style().getColor().getValue());
+            eq(true,line.layout(face,22,0xFFFFFF).getVisibleAdvance()<=196);
+        }
+        eq("•••",rich(Component.literal("abc").setStyle(Style.EMPTY.withObfuscated(true))).text());
+        var narrow=rich(Component.literal("ä😀ß")).wrap(face,22,1);
+        eq(List.of("ä","😀","ß"),narrow.stream().map(l->((RichLine)l).text()).toList());
+        for (int scale:new int[]{1,2,3,4}) {
+            int width=144*scale,height=12*scale;
+            var image=SharpText.rasterChat(mixed.layout(face,8.7f*scale,0xFFFFFF),width,height);
+            int peach=0,mint=0,partial=0;
+            for (int y=0;y<height;y++) for (int x=0;x<width;x++) {
+                int argb=image.getRGB(x,y);
+                if ((argb>>>24)>0 && (argb>>>24)<255) partial++;
+                if (argb==0xFFFFAF80) peach++;
+                if (argb==0xFF8CE4CF) mint++;
+            }
+            eq(true,partial>0);
+            if (scale>=2) eq(true,peach>0 && mint>0);
+        }
     }
 
     private static void shortcuts() {
@@ -716,6 +781,7 @@ public final class Checks {
         serverToggles();
         radiusMenu();
         appearances();
+        typography();
         iconMasks();
         shortcuts();
         chatHistory();

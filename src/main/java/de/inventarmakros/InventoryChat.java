@@ -14,6 +14,7 @@ import net.minecraft.client.input.*;
 import net.minecraft.client.multiplayer.chat.*;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.StringDecomposer;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import org.apache.commons.lang3.StringUtils;
@@ -31,6 +32,7 @@ final class InventoryChat {
     private final Map<GuiMessage,List<FormattedCharSequence>> cache=new IdentityHashMap<>();
     private final Map<Style,Style> palette=new HashMap<>();
     private Font wrappedFont;
+    private int wrappedScale;
     private EditBox field;
     private CommandSuggestions suggestions;
     private final ChatHistory sentHistory=new ChatHistory();
@@ -231,9 +233,23 @@ final class InventoryChat {
             sink.accept(index,palette.computeIfAbsent(style,InventoryChat::pastel),cp));
     }
 
+    private List<FormattedCharSequence> wrap(Font font,GuiMessage message) {
+        int width=history.w()-16;
+        var result=SharpText.wrap(font,tinted(sink ->
+            StringDecomposer.iterateFormatted(message.content(),Style.EMPTY,sink)),width,SCALE);
+        if (result!=null) return result;
+        return font.split(message.content(),(int)(width/SCALE)).stream().map(this::tinted).toList();
+    }
+
     void draw(Ui ui,GuiGraphicsExtractor g,Font font,int mx,int my,float delta) {
         if (!enabled()) { if (focused) blur(); return; }
-        if (font!=wrappedFont || cache.size()>100) { cache.clear(); palette.clear(); wrappedFont=font; }
+        int scale=mc.getWindow().getGuiScale();
+        if (font!=wrappedFont || scale!=wrappedScale || cache.size()>100) {
+            cache.clear();
+            palette.clear();
+            wrappedFont=font;
+            wrappedScale=scale;
+        }
         if (palette.size()>1024) palette.clear();
         ChatAccessor chat=(ChatAccessor)mc.gui.hud.getChat();
         boolean full=mc.options.chatVisibility().get()==ChatVisiblity.FULL;
@@ -243,8 +259,7 @@ final class InventoryChat {
         var visible=chat.inventarmakros$visible();
         for (GuiMessage msg:chat.inventarmakros$messages()) {
             if (!visible.test(msg) || (!full && msg.source()==GuiMessageSource.PLAYER)) continue;
-            var wrapped=cache.computeIfAbsent(msg,m -> font.split(m.content(),(int)((history.w()-16)/SCALE))
-                .stream().map(this::tinted).toList());
+            var wrapped=cache.computeIfAbsent(msg,m -> wrap(font,m));
             for (int i=wrapped.size()-1;i>=0 && seen<offset+rows;i--) {
                 if (lines.size()==rows) lines.removeFirst();
                 lines.addLast(wrapped.get(i));
@@ -269,11 +284,13 @@ final class InventoryChat {
             var pose=g.pose();
             int y=input.y()-layout.lineHeight()-2;
             for (var line:lines) {
+                var box=new Box(7,y,history.w()-16,layout.lineHeight());
+                y-=layout.lineHeight();
+                if (line instanceof RichLine rich && SharpText.chat(g,font,box,rich,SCALE)) continue;
                 pose.pushMatrix();
                 try {
-                    pose.translate(7,y).scale(SCALE);
+                    pose.translate(box.x(),box.y()).scale(SCALE);
                     g.text(font,line,0,0,0xFFDEE5E8,false);
-                    y-=layout.lineHeight();
                 } finally { pose.popMatrix(); }
             }
             if (offset>0) ui.fill(history.part(history.w()-3,2,1,history.h()-4),ACCENT);

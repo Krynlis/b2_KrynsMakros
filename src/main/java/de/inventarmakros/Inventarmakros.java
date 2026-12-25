@@ -121,6 +121,7 @@ public final class Inventarmakros implements ClientModInitializer {
 
     private void clearSession() {
         clearRequests();
+        SharpText.clear();
         mix.reset();
         inventoryChatFocused=false;
         connection=null;

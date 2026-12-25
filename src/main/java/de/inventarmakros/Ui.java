@@ -50,6 +50,7 @@ final class Ui {
     Ui(GuiGraphicsExtractor graphics, Font font, int mx, int my, int background,Theme theme) {
         this.theme=theme;
         this.g=graphics;
+        SharpText.begin(graphics);
         this.background=background;
         this.font=font;
         this.mx=mx;
@@ -112,7 +113,7 @@ final class Ui {
         int room=b.w-textX-pad;
         String label=action.label();
         if (action.icon()==Icon.BOOK && font.width(label)*0.58f>room) label="Quests";
-        caption(b.part(textX,0,room,b.h),label,TEXT,0.75f);
+        fit(b.part(textX,0,room,b.h),label,TEXT,0.75f);
     }
 
     static String switchLabel(String label,String detail) {
@@ -129,14 +130,14 @@ final class Ui {
         Box inside=b.part(textX,0,track.x-b.x-textX-pad,b.h);
         String full=switchLabel(label,detail);
         if (detail.isBlank() || font.width(full)*0.65f<=inside.w) {
-            caption(inside,full,TEXT,0.75f);
+            fit(inside,full,TEXT,0.75f);
             return;
         }
         // Keep the label and the entire state visible even when the profile name is long.
         int top=inside.h/2, inset=inside.h<16?1:0;
-        caption(inside.part(0,0,inside.w,top-inset),label,TEXT,0.7f);
+        fit(inside.part(0,0,inside.w,top-inset),label,TEXT,0.7f);
         float scale=inside.h<16?0.62f:0.68f;
-        caption(inside.part(0,top,inside.w,inside.h-top-inset),clip(detail,(int)(inside.w/0.65f)),MUTED,scale);
+        fit(inside.part(0,top,inside.w,inside.h-top-inset),clip(detail,(int)(inside.w/0.65f)),MUTED,scale);
     }
 
     private void switchState(Box track,ServerToggles.State state) {
@@ -151,33 +152,25 @@ final class Ui {
         int knob=track.w>=27?6:0;
         if (knob>0) rounded(track.part(on?track.w-knob-3:3,(track.h-knob)/2,knob,knob),color);
         int space=knob>0?knob+3:0;
-        int cx=track.x+(track.w+(on?-space:space))/2;
         Box label=track.part((on?0:space)+1,0,track.w-space-2,track.h);
-        if (!SharpText.draw(g,font,label,on?"An":"Aus",theme.color(color),0.70f,true))
-            centeredLine(Component.literal(on?"An":"Aus"),cx,track.y+(track.h-6)/2,track.w-space-3,0.75f,color);
+        label(font,label,on?"An":"Aus",color,0.70f,true);
     }
     void mixHint(Box footer,String name,String help) {
         rounded(footer,0xF7132025);
         int cx=footer.x+footer.w/2;
-        centeredLine(Component.literal(name),cx,footer.y+4,footer.w-10,0.95f,ACCENT);
-        centeredLine(Component.literal(help),cx,footer.y+17,footer.w-10,0.75f,MUTED);
+        centeredLine(name,cx,footer.y+4,footer.w-10,0.95f,ACCENT);
+        centeredLine(help,cx,footer.y+17,footer.w-10,0.75f,MUTED);
     }
     void fit(Box box,String label,int color,float scale) {
-        float factor=Math.min(scale,box.w/(float)Math.max(1,font.width(label)));
-        scaled(label,box.x,box.y+Math.round((box.h-8*factor)/2f),box.w,color,factor);
+        label(font,box,label,color,scale,false);
     }
     void heading(Box box,String label) {
-        // Minecraft's synthetic bold draws a second, offset copy of each TrueType glyph.
-        caption(box,label,ACCENT,0.84f);
-    }
-    void caption(Box box,String label,int color,float scale) {
-        if (!SharpText.draw(g,font,box,label,theme.color(color),scale,false)) fit(box,label,color,scale);
+        fit(box,label,ACCENT,0.84f);
     }
     void badge(Box box,String label,boolean active) {
         rounded(box,active?0x3A91E4C9:0x15FFFFFF);
         float scale=Math.min(0.67f,(box.h-1)/9f);
-        int dx=Math.max(0,Math.round((box.w-font.width(label)*scale)/2));
-        fit(box.part(dx,0,box.w-dx,box.h),label,active?ACCENT:MUTED,scale);
+        label(font,box,label,active?ACCENT:MUTED,scale,true);
     }
     void logo(int x,int y) { symbol(ICEPHOENIX,x,y,20,false); }
 
@@ -187,19 +180,27 @@ final class Ui {
         g.outline(b.x,b.y,b.w,b.h,BORDER);
     }
     void text(String label,int x,int y,int maxWidth,int color) {
-        String s=clip(label,maxWidth);
-        g.text(font,s,x,y,theme.color(color),false);
+        scaled(label,x,y,maxWidth,color,1);
     }
     void small(String label,int x,int y,int maxWidth,int color) {
         float factor=Math.min(0.85f,maxWidth/(float)Math.max(1,font.width(label)));
         scaled(label,x,y,maxWidth,color,factor);
     }
     void scaled(String label,int x,int y,int maxWidth,int color,float scale) {
+        int height=Math.max(2,Math.round(13*scale));
+        Box b=new Box(x,y+Math.round(4*scale-height/2f),maxWidth,height);
+        fit(b,clip(label,(int)Math.ceil(maxWidth/scale)),color,scale);
+    }
+    private void label(Font face,Box box,String label,int color,float size,boolean centered) {
+        if (SharpText.draw(g,face,box,label,theme.color(color),size,centered)) return;
+        int length=Math.max(1,face.width(label));
+        float scale=Math.min(size,box.w/(float)length);
+        float x=centered?box.x+(box.w-length*scale)/2f:box.x;
         var matrix=g.pose();
         matrix.pushMatrix();
         try {
-            matrix.translate(x,y).scale(scale);
-            g.text(font,clip(label,(int)Math.ceil(maxWidth/scale)),0,0,theme.color(color),false);
+            matrix.translate(x,box.y+(box.h-8*scale)/2f).scale(scale);
+            g.text(face,label,0,0,theme.color(color),false);
         } finally {
             matrix.popMatrix();
         }
@@ -208,8 +209,7 @@ final class Ui {
         return font.width(s)>width ? font.plainSubstrByWidth(s,Math.max(1,width-font.width("...")))+"..." : s;
     }
     void center(Box b,String label,int color) {
-        String s=clip(label,b.w-4);
-        g.text(font,s,b.x+(b.w-font.width(s))/2,b.y+(b.h-8)/2,theme.color(color),false);
+        label(font,b.part(2,0,b.w-4,b.h),clip(label,b.w-4),color,1,true);
     }
     boolean button(Box b, String label, int color) {
         return button(b,label,color,over(b));
@@ -219,7 +219,7 @@ final class Ui {
         if (font.width(label)>b.w-4 || b.h<=16) {
             float scale=Math.clamp((b.w-4f)/Math.max(1,font.width(label)),0.68f,0.85f);
             String s=clip(label,(int)((b.w-4)/scale));
-            scaled(s,b.x+(b.w-Math.round(font.width(s)*scale))/2,b.y+(b.h-7)/2,b.w-4,hover?ACCENT:color,scale);
+            label(font,b.part(2,0,b.w-4,b.h),s,hover?ACCENT:color,scale,true);
         } else center(b,label,hover && color!=RED?ACCENT:color);
         return hover;
     }
@@ -268,32 +268,23 @@ final class Ui {
         var heavy=MacroFonts.Face.ARIAL.loaded?MacroFonts.Face.ARIAL:MacroFonts.Face.ARCHIVO;
         Font caption=donate && heavy.loaded?heavy.select(Minecraft.getInstance().font):font;
         for (String line:lines) {
-            centeredLine(caption,Component.literal(line),centerX,y,width-16,donate?0.80f:0.90f,donate?0xFFFF5454:TEXT);
+            centeredLine(caption,line,centerX,y,width-16,donate?0.80f:0.90f,donate?0xFFFF5454:TEXT);
             y+=10;
         }
         float scale=0.85f;
         for (String part:address) scale=Math.min(scale,(width-16f)/Math.max(1,font.width(part)));
         for (String part:address) {
-            centeredLine(Component.literal(part),centerX,y+2,width-16,scale,ACCENT);
+            centeredLine(part,centerX,y+2,width-16,scale,ACCENT);
             y+=10;
         }
     }
 
-    private void centeredLine(Component line,int centerX,int y,int available,float scale,int color) {
+    private void centeredLine(String line,int centerX,int y,int available,float scale,int color) {
         centeredLine(font,line,centerX,y,available,scale,color);
     }
 
-    private void centeredLine(Font face,Component line,int centerX,int y,int available,float scale,int color) {
-        int length=Math.max(1,face.width(line));
-        scale=Math.min(scale,available/(float)length);
-        var matrix=g.pose();
-        matrix.pushMatrix();
-        try {
-            matrix.translate(centerX-length*scale/2f,y).scale(scale);
-            g.text(face,line,0,0,theme.color(color),false);
-        } finally {
-            matrix.popMatrix();
-        }
+    private void centeredLine(Font face,String line,int centerX,int y,int available,float scale,int color) {
+        label(face,new Box(centerX-available/2,y-2,available,11),line,color,scale,true);
     }
 
     // SDL tracks one text input owner. Return it to the anvil's name field after editing.

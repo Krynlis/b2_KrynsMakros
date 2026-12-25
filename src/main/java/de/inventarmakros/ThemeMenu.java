@@ -50,7 +50,7 @@ final class ThemeMenu extends OverlayDialog {
     @Override void draw(Ui ui,int width,int height) {
         ui.rounded(area,0xFF192128);
         ui.heading(area.part(11,4,80,20),"Themes");
-        ui.caption(area.part(89,4,area.w()-99,20),error?"Speichern fehlgeschlagen":"Vorschau · "+ALL[selected].label,
+        ui.fit(area.part(89,4,area.w()-99,20),error?"Speichern fehlgeschlagen":"Vorschau · "+ALL[selected].label,
             error?RED:MUTED,0.78f);
         for (int i=0;i<ALL.length;i++) {
             Theme t=ALL[i];
@@ -62,7 +62,7 @@ final class ThemeMenu extends OverlayDialog {
             ui.swatch(b.part(5,4,sw,5),0xFF000000|t.control);
             ui.swatch(b.part(7+sw,4,sw,5),0xFF000000|t.active);
             ui.swatch(b.part(9+2*sw,4,sw,5),accent);
-            ui.caption(b.part(6,10,b.w()-12,14),t.label,TEXT,0.76f);
+            ui.fit(b.part(6,10,b.w()-12,14),t.label,TEXT,0.76f);
         }
         ui.button(close,"Schließen",MUTED);
         ui.button(apply,"Übernehmen",ACCENT);

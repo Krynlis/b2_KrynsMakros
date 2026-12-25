@@ -15,6 +15,15 @@ import net.minecraft.server.packs.resources.*;
 import org.slf4j.LoggerFactory;
 
 public final class MacroFonts {
+    /** Only our own edit fields and completion lists receive this font. */
+    public static final class OverlayFont extends Font {
+        private OverlayFont(Provider provider) { super(provider); }
+        public boolean drawField(GuiGraphicsExtractor graphics,net.minecraft.util.FormattedCharSequence text,
+                                 int x,int y,int color) {
+            return SharpText.field(graphics,this,text,x,y,color);
+        }
+    }
+
     public enum Face {
         REGULAR("Arial","arial"), ARIAL("Arial Black","arial_black"), ARCHIVO("Archivo Black","archivo_black");
         final String label,id;
@@ -44,7 +53,7 @@ public final class MacroFonts {
             if (cached==null || base!=vanilla) {
                 Font.Provider original=((FontAccessor)vanilla).inventarmakros$provider();
                 var chosen=new FontDescription.Resource(Identifier.fromNamespaceAndPath("inventarmakros",id));
-                cached=new Font(new Font.Provider() {
+                cached=new OverlayFont(new Font.Provider() {
                     public GlyphSource glyphs(FontDescription ignored) { return original.glyphs(chosen); }
                     public EffectGlyph effect() { return original.effect(); }
                 });
@@ -56,15 +65,20 @@ public final class MacroFonts {
 
     static java.awt.Font outline(Font selected) throws Exception {
         for (Face face:Face.values()) {
-            if (!face.loaded || face.cached!=selected) continue;
+            if (face.cached!=selected) continue;
+            if (!face.loaded) return Unicode.FACE;
             if (face.outline==null) {
                 byte[] bytes=FontCache.get(face);
-                if (bytes==null) return null;
+                if (bytes==null) return Unicode.FACE;
                 face.outline=java.awt.Font.createFont(java.awt.Font.TRUETYPE_FONT,new ByteArrayInputStream(bytes));
             }
             return face.outline;
         }
         return null;
+    }
+
+    private static final class Unicode {
+        static final java.awt.Font FACE=new java.awt.Font(java.awt.Font.SANS_SERIF,java.awt.Font.PLAIN,1);
     }
 
     public static boolean owns(Identifier id) {
