@@ -21,6 +21,7 @@ final class ConfigScreen extends Screen {
     private int tab,offset,page,editing=-1;
     private Box card;
     private Links links;
+    private ThemeMenu themes;
     private EditBox field;
     private String error="";
     private double wheel;
@@ -36,7 +37,8 @@ final class ConfigScreen extends Screen {
     }
     @Override protected void init() {
         card=new Box((width-304)/2,(height-222)/2,304,222);
-        links=new Links(card.part(165,193,79,21),card.part(247,193,23,21),card.part(273,193,23,21));
+        themes=null;
+        links=new Links(card.part(163,193,63,21),card.part(228,193,21,21),card.part(251,193,21,21),card.part(274,193,21,21));
         stopEditing();
     }
 
@@ -144,7 +146,8 @@ final class ConfigScreen extends Screen {
     }
 
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta) {
-        Ui ui=new Ui(g,draft.face.select(font),mx,my,PANEL);
+        Theme preview=themes==null?draft.theme:themes.palette(draft.theme);
+        Ui ui=new Ui(g,draft.face.select(font),themes==null?mx:-1,themes==null?my:-1,PANEL,preview);
         ui.frame(card,PANEL);
         ui.logo(card.x()+7,card.y()+2);
         ui.text("Kryn´s Makros",card.x()+31,card.y()+9,185,TEXT);
@@ -231,12 +234,29 @@ final class ConfigScreen extends Screen {
         ui.button(save(),"Speichern",ACCENT);
         ui.button(cancel(),"Abbrechen",TEXT);
         ui.linkHint(ui.links(links,true),card.x()+card.w()/2,links.report().y()-2,286);
+        if (themes!=null) {
+            g.nextStratum();
+            themes.draw(new Ui(g,draft.face.select(font),mx,my,PANEL,preview),width,height);
+        } else if (ui.over(links.themes())) {
+            Box tip=card.part(83,168,205,20);
+            ui.rounded(tip,ROW);
+            ui.center(tip,"Themes · "+draft.theme.label,ACCENT);
+        }
     }
 
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean twice) {
         if (!MacroInput.left(e)) return false;
         double x=e.x(),y=e.y();
         focused=dragging=null;
+        if (themes!=null) {
+            if (themes.click(x,y)) themes=null;
+            return true;
+        }
+        if (links.themes().has(x,y)) {
+            stopEditing();
+            themes=new ThemeMenu(width,height,draft.theme,theme->{ draft.theme=theme; return true; });
+            return true;
+        }
         if (tab==0) for (Slider s:Slider.values()) if (control(s).has(x,y)) {
             focused=s;
             if (track(s).has(x,y)) { dragging=s; adjust(x); }
@@ -285,6 +305,7 @@ final class ConfigScreen extends Screen {
         return field!=null && field.mouseReleased(e);
     }
     @Override public boolean mouseScrolled(double x,double y,double dx,double dy) {
+        if (themes!=null) return true;
         if (tab==0) for (Slider s:Slider.values()) if (control(s).has(x,y)) {
             step(s,5*(int)Math.signum(dy));
             return true;
@@ -300,6 +321,10 @@ final class ConfigScreen extends Screen {
         return true;
     }
     @Override public boolean keyPressed(KeyEvent key) {
+        if (themes!=null) {
+            if (themes.key(key)) themes=null;
+            return true;
+        }
         if (tab==INVENTORIES && (key.isLeft() || key.isRight())) {
             turnPage(key.isLeft()?-1:1);
             return true;

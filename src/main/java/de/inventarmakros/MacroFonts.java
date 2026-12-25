@@ -21,6 +21,7 @@ public final class MacroFonts {
         volatile boolean loaded;
         private Font cached;
         private Font base;
+        private java.awt.Font outline;
         Face(String label,String id) { this.label=label; this.id=id; }
         Face effective() {
             if (loaded) return this;
@@ -51,6 +52,19 @@ public final class MacroFonts {
             }
             return cached;
         }
+    }
+
+    static java.awt.Font outline(Font selected) throws Exception {
+        for (Face face:Face.values()) {
+            if (!face.loaded || face.cached!=selected) continue;
+            if (face.outline==null) {
+                byte[] bytes=FontCache.get(face);
+                if (bytes==null) return null;
+                face.outline=java.awt.Font.createFont(java.awt.Font.TRUETYPE_FONT,new ByteArrayInputStream(bytes));
+            }
+            return face.outline;
+        }
+        return null;
     }
 
     public static boolean owns(Identifier id) {

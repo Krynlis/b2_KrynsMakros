@@ -67,7 +67,7 @@ final class BuildingMix {
     void drawNotice(GuiGraphicsExtractor g) {
         if (Inventarmakros.now()>=until || !mod.active()) return;
         g.nextStratum();
-        Ui ui=new Ui(g,mod.settings.face.select(Minecraft.getInstance().font),-1,-1,PANEL);
+        Ui ui=new Ui(g,mod.settings.face.select(Minecraft.getInstance().font),-1,-1,PANEL,mod.settings.theme);
         Box b=new Box(g.guiWidth()-176,5,171,34);
         ui.rounded(b,0xFA192128);
         ui.fill(b.part(0,4,2,26),warning?RED:ACCENT);
@@ -104,7 +104,7 @@ final class BuildingMix {
         if (p==null || p.gameMode()!=GameType.SURVIVAL) { stop("Nur im Survival-Modus verfügbar."); return; }
         var cfg=mod.settings;
         var plan=new MixPlan(cfg.mixes.current());
-        if (!plan.ready()) { stop("Zuerst Materialien im Menü auswählen."); return; }
+        if (!plan.ready()) { stop("Rechtsklick auf Baumix, dann Blöcke wählen."); return; }
         if (cfg.mixSlot<0) { stop("Hotbar-Slot mit Mittelklick markieren."); return; }
         session.start(plan);
         // Validate even while the GUI is open, but do not move anything yet.

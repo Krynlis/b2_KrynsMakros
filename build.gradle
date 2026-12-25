@@ -1,3 +1,6 @@
+import java.awt.BasicStroke
+import java.awt.Color
+import java.awt.RenderingHints
 import java.awt.image.BufferedImage
 import javax.imageio.ImageIO
 
@@ -6,7 +9,7 @@ plugins {
 }
 
 group = 'de.inventarmakros'
-version = '1.8.1+mc26.3'
+version = '1.9.0+mc26.3'
 base { archivesName = 'b2_KrynsMakros' }
 
 repositories {
@@ -35,9 +38,11 @@ tasks.withType(JavaCompile).configureEach {
 
 // One disk per GUI scale, padded so linear filtering never samples another disk.
 // Integrate the circle's horizontal coverage over 32 subpixel rows per pixel.
-def masks = layout.buildDirectory.dir('generated/cornerMasks')
-def generateCornerMasks = tasks.register('generateCornerMasks') {
+def masks = layout.buildDirectory.dir('generated/gui')
+def icons = layout.projectDirectory.dir('src/main/resources/assets/inventarmakros/textures/gui')
+def generateGui = tasks.register('generateGui') {
     outputs.dir(masks)
+    inputs.dir(icons)
     doLast {
         def image = new BufferedImage(272, 272, BufferedImage.TYPE_INT_ARGB)
         for (int i = 0; i < 16; i++) {
@@ -65,9 +70,73 @@ def generateCornerMasks = tasks.register('generateCornerMasks') {
         def file = masks.get().file('assets/inventarmakros/textures/gui/corners.png').asFile
         file.parentFile.mkdirs()
         ImageIO.write(image, 'png', file)
+
+        // Isometric block in the same mint outline as the other three switch icons.
+        def cube = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB)
+        def g = cube.createGraphics()
+        try {
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+            g.color = new Color(0x91E4C9)
+            g.stroke = new BasicStroke(4.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
+            g.drawPolygon([32,52,52,32,12,12] as int[], [9,20,44,55,44,20] as int[], 6)
+            g.drawPolyline([12,32,52] as int[], [20,31,20] as int[], 3)
+            g.drawLine(32,31,32,55)
+        } finally {
+            g.dispose()
+        }
+        ImageIO.write(cube, 'png', new File(file.parentFile, 'cube.png'))
+
+        def tools = new BufferedImage(64, 64, BufferedImage.TYPE_INT_ARGB)
+        g = tools.createGraphics()
+        try {
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+            g.color = new Color(0x9CC9FA)
+            g.stroke = new BasicStroke(4.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
+            // Flat head and long handle, with a gap in the chisel at their intersection.
+            g.drawPolygon([8,26,34,16] as int[], [26,8,16,34] as int[], 4)
+            g.drawLine(23,28,49,54)
+            g.drawLine(28,23,54,49)
+            g.drawLine(49,54,54,49)
+            g.drawPolyline([34,47,54,39] as int[],[24,11,18,29] as int[],4)
+            g.drawLine(45,10,55,20)
+            g.drawPolyline([24,11,10,17,29] as int[],[34,47,55,53,39] as int[],5)
+        } finally { g.dispose() }
+        ImageIO.write(tools, 'png', new File(file.parentFile, 'smithing.png'))
+
+        def palette = new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB)
+        g = palette.createGraphics()
+        try {
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+            def silhouette = new java.awt.geom.Area(new java.awt.geom.Ellipse2D.Double(4,5,56,54))
+            silhouette.subtract(new java.awt.geom.Area(new java.awt.geom.Ellipse2D.Double(32,34,36,33)))
+            g.color = new Color(0xE2E9EC)
+            g.fill(silhouette)
+            [[12,29,0x296FB7],[20,15,0x238A7A],[35,13,0xCA8535],[46,23,0xA75E91]].each { dot ->
+                g.color = new Color(dot[2])
+                g.fillOval(dot[0],dot[1],10,10)
+            }
+        } finally { g.dispose() }
+        ImageIO.write(palette, 'png', new File(file.parentFile, 'palette.png'))
+
+        // Bake neutral icons once so the grayscale theme also covers multicolored glyphs.
+        ['overlay','banknote','github','icephoenix','cube','palette','smithing'].each { id ->
+            def source = icons.file(id+'.png').asFile
+            if (!source.exists()) source = new File(file.parentFile,id+'.png')
+            def icon = ImageIO.read(source)
+            def gray = new BufferedImage(icon.width,icon.height,BufferedImage.TYPE_INT_ARGB)
+            for (int y=0;y<icon.height;y++) for (int x=0;x<icon.width;x++) {
+                int c=icon.getRGB(x,y)
+                int value=(54*((c>>16)&255)+183*((c>>8)&255)+19*(c&255))>>8
+                gray.setRGB(x,y,(c & -16777216) | (value*0x010101))
+            }
+            ImageIO.write(gray, 'png', new File(file.parentFile,id+'_gray.png'))
+        }
+        ['overlay_gray','cube_gray','palette','palette_gray','smithing','smithing_gray'].each { id ->
+            new File(file.parentFile,id+'.png.mcmeta').text='{"texture":{"blur":true,"clamp":true}}'
+        }
     }
 }
-processResources { from(generateCornerMasks) }
+processResources { from(generateGui) }
 
 tasks.register('checkMacros', JavaExec) {
     dependsOn testClasses

@@ -7,7 +7,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
-import net.minecraft.ChatFormatting;
 import net.minecraft.resources.Identifier;
 
 final class Ui {
@@ -15,13 +14,17 @@ final class Ui {
     private static final Identifier BANKNOTE=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/banknote.png");
     private static final Identifier ICEPHOENIX=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/icephoenix.png");
     private static final Identifier OVERLAY=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/overlay.png");
+    private static final Identifier PALETTE=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/palette.png");
+    private static final Identifier SMITHING=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/smithing.png");
+    private static final Identifier CUBE=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/cube.png");
     private static final Identifier CORNERS=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/corners.png");
     // Five columns of 32 px glyphs with a 2 px transparent gutter on every side.
     enum Icon {
         MAGNET,PICK,FILTER,BOOK,FLAG,
         PLANT,FIRE,UNDO,BAG,CHEST,
-        BENCH,SAW,ANVIL,BED,HOME,
-        ADD,REFRESH,BUBBLE,SEND,ALERT
+        BENCH,SAW,SMITHING,BED,HOME,
+        ADD,REFRESH,BUBBLE,SEND,ALERT,
+        CUBE
     }
     static final int PANEL=0xEA192128, ROW=0xFF242E36, HOVER=0xF039494E, BORDER=0x1CFFFFFF;
     static final int TEXT=0xFFF2F4F3, MUTED=0xFFB9C5CB, ACCENT=0xFF91E4C9, RED=0xFFFF9995, INPUT=0xEE0F1519;
@@ -30,7 +33,7 @@ final class Ui {
         boolean has(double px, double py) { return px>=x && px<x+w && py>=y && py<y+h; }
         Box part(int dx,int dy,int width,int height) { return new Box(x+dx,y+dy,width,height); }
     }
-    record Links(Box report,Box repo,Box donate) {
+    record Links(Box report,Box themes,Box repo,Box donate) {
         URI at(double x,double y) {
             if (report.has(x,y)) return Panel.ISSUES;
             if (repo.has(x,y)) return Panel.REPO;
@@ -42,9 +45,11 @@ final class Ui {
     private final Font font;
     private final int mx,my;
     private final int background;
+    final Theme theme;
     private final int cornerU,cornerV,radius;
 
-    Ui(GuiGraphicsExtractor graphics, Font font, int mx, int my, int background) {
+    Ui(GuiGraphicsExtractor graphics, Font font, int mx, int my, int background,Theme theme) {
+        this.theme=theme;
         this.g=graphics;
         this.background=background;
         this.font=font;
@@ -56,10 +61,17 @@ final class Ui {
         cornerV=(scale-1)/4*68+2;
     }
 
+    private Identifier styled(Identifier image) {
+        return theme==Theme.GRAY?image.withPath(path->path.replace(".png","_gray.png")):image;
+    }
     boolean over(Box b) { return b.has(mx,my); }
     void glyph(Icon glyph,int x,int y,int size) {
+        if (glyph==Icon.CUBE || glyph==Icon.SMITHING) {
+            g.blit(styled(glyph==Icon.CUBE?CUBE:SMITHING),x,y,x+size,y+size,0f,1f,0f,1f);
+            return;
+        }
         int u=glyph.ordinal()%5*36+2, v=glyph.ordinal()/5*36+2;
-        g.blit(OVERLAY,x,y,x+size,y+size,u/180f,(u+32)/180f,v/144f,(v+32)/144f);
+        g.blit(styled(OVERLAY),x,y,x+size,y+size,u/180f,(u+32)/180f,v/144f,(v+32)/144f);
     }
     void glyphButton(Box b,Icon glyph) {
         if (over(b)) rounded(b,HOVER);
@@ -68,12 +80,15 @@ final class Ui {
     int shade(int rgb) { return (background & 0xFF000000) | rgb; }
     void rail(Box b) {
         int split=b.y+b.h/3;
-        g.fillGradient(b.x,b.y,b.x+b.w,split,shade(0x293840),background);
-        g.fillGradient(b.x,split,b.x+b.w,b.y+b.h,background,shade(0x18232B));
+        g.fillGradient(b.x,b.y,b.x+b.w,split,theme.color(shade(0x293840)),theme.color(background));
+        g.fillGradient(b.x,split,b.x+b.w,b.y+b.h,theme.color(background),theme.color(shade(0x18232B)));
     }
     // Sample alpha coverage at screen resolution. No overlap, even with translucent panels.
     void rounded(Box b,int color) {
-        if (b.h<5 || b.w<6) { fill(b,color); return; }
+        swatch(b,theme.color(color));
+    }
+    void swatch(Box b,int color) {
+        if (b.h<5 || b.w<6) { g.fill(b.x,b.y,b.x+b.w,b.y+b.h,color); return; }
         int right=b.x+b.w, bottom=b.y+b.h;
         g.fill(b.x,b.y+2,right,bottom-2,color);
         g.fill(b.x+2,b.y,right-2,b.y+2,color);
@@ -88,35 +103,56 @@ final class Ui {
     }
     void key(OverlayLayout.Action action) {
         Box b=action.box();
-        boolean hot=over(b);
-        rounded(b,hot?HOVER:shade(0x36434C));
+        rounded(b,over(b)?HOVER:shade(0x36434C));
         int pad=b.w<85?4:6;
         int size=b.h<16?8:10, textX=pad+size+pad;
         glyph(action.icon(),b.x+pad,b.y+(b.h-size)/2,size);
-        String label=action.label();
         int room=b.w-textX-pad;
-        if (action.icon()==Icon.BOOK && font.width(label)*0.63f>room) label="Quests";
-        fit(b.part(textX,0,room,b.h),label,TEXT,0.75f);
+        String label=action.label();
+        if (action.icon()==Icon.BOOK && font.width(label)*0.58f>room) label="Quests";
+        caption(b.part(textX,0,room,b.h),label,TEXT,0.75f);
     }
-    static String mixLabel(boolean on,String name) {
-        return (on?"Baumix an":"Baumix aus")+(name.isBlank()?"":" · "+name);
+
+    static String switchLabel(String label,String detail) {
+        return detail.isBlank()?label:label+" · "+detail;
     }
-    void mixButton(Box button,boolean on,String name) {
-        boolean hot=over(button);
-        rounded(button,hot?HOVER:on?0xFF28534B:shade(0x36434C));
-        int color=on?HIGHLIGHT:hot?TEXT:MUTED;
-        Box inside=button.part(4,0,button.w-8,button.h);
-        String label=mixLabel(on,name);
-        if (name.isBlank() || font.width(label)*0.65f<=inside.w) {
-            fit(inside,label,color,0.75f);
+    void switchKey(Box b,Icon icon,String label,String detail,ServerToggles.State state) {
+        rounded(b,over(b)?HOVER:shade(0x30474B));
+        int pad=b.w<74?3:b.w<85?4:6;
+        int size=b.w<74 || b.h<16?8:10, textX=pad+size+pad;
+        glyph(icon,b.x+pad,b.y+(b.h-size)/2,size);
+        int width=b.w<74?17:b.w<85?21:27, height=Math.min(12,b.h-4);
+        var track=b.part(b.w-pad-width,(b.h-height)/2,width,height);
+        switchState(track,state);
+        Box inside=b.part(textX,0,track.x-b.x-textX-pad,b.h);
+        String full=switchLabel(label,detail);
+        if (detail.isBlank() || font.width(full)*0.65f<=inside.w) {
+            caption(inside,full,TEXT,0.75f);
             return;
         }
-        // Keep the switch legible even for long names and wide accessibility fonts.
-        int top=inside.h/2;
-        int inset=inside.h<16?1:0;
-        fit(inside.part(0,0,inside.w,top-inset),mixLabel(on,""),color,0.7f);
-        float size=inside.h<16?0.62f:0.68f;
-        fit(inside.part(0,top,inside.w,inside.h-top-inset),clip(name,(int)(inside.w/0.65f)),TEXT,size);
+        // Keep the label and the entire state visible even when the profile name is long.
+        int top=inside.h/2, inset=inside.h<16?1:0;
+        caption(inside.part(0,0,inside.w,top-inset),label,TEXT,0.7f);
+        float scale=inside.h<16?0.62f:0.68f;
+        caption(inside.part(0,top,inside.w,inside.h-top-inset),clip(detail,(int)(inside.w/0.65f)),MUTED,scale);
+    }
+
+    private void switchState(Box track,ServerToggles.State state) {
+        if (state==ServerToggles.State.UNKNOWN) {
+            rounded(track,0x97202B32);
+            fill(track.part((track.w-5)/2,track.h/2,5,1),MUTED);
+            return;
+        }
+        boolean on=state==ServerToggles.State.ON;
+        int color=on?HIGHLIGHT:0xFFFFB8AF;
+        rounded(track,on?0xFF255248:0xFF503337);
+        int knob=track.w>=27?6:0;
+        if (knob>0) rounded(track.part(on?track.w-knob-3:3,(track.h-knob)/2,knob,knob),color);
+        int space=knob>0?knob+3:0;
+        int cx=track.x+(track.w+(on?-space:space))/2;
+        Box label=track.part((on?0:space)+1,0,track.w-space-2,track.h);
+        if (!SharpText.draw(g,font,label,on?"An":"Aus",theme.color(color),0.70f,true))
+            centeredLine(Component.literal(on?"An":"Aus"),cx,track.y+(track.h-6)/2,track.w-space-3,0.75f,color);
     }
     void mixHint(Box footer,String name,String help) {
         rounded(footer,0xF7132025);
@@ -129,14 +165,11 @@ final class Ui {
         scaled(label,box.x,box.y+Math.round((box.h-8*factor)/2f),box.w,color,factor);
     }
     void heading(Box box,String label) {
-        var title=Component.literal(label).withStyle(ChatFormatting.BOLD);
-        float scale=Math.min(0.76f,box.w/(float)Math.max(1,font.width(title)));
-        var matrix=g.pose();
-        matrix.pushMatrix();
-        try {
-            matrix.translate(box.x,box.y+(box.h-8*scale)/2f).scale(scale);
-            g.text(font,title,0,0,ACCENT,false);
-        } finally { matrix.popMatrix(); }
+        // Minecraft's synthetic bold draws a second, offset copy of each TrueType glyph.
+        caption(box,label,ACCENT,0.84f);
+    }
+    void caption(Box box,String label,int color,float scale) {
+        if (!SharpText.draw(g,font,box,label,theme.color(color),scale,false)) fit(box,label,color,scale);
     }
     void badge(Box box,String label,boolean active) {
         rounded(box,active?0x3A91E4C9:0x15FFFFFF);
@@ -144,16 +177,16 @@ final class Ui {
         int dx=Math.max(0,Math.round((box.w-font.width(label)*scale)/2));
         fit(box.part(dx,0,box.w-dx,box.h),label,active?ACCENT:MUTED,scale);
     }
-    void logo(int x,int y) { g.blit(ICEPHOENIX,x,y,x+20,y+20,0f,1f,0f,1f); }
+    void logo(int x,int y) { g.blit(styled(ICEPHOENIX),x,y,x+20,y+20,0f,1f,0f,1f); }
 
-    void fill(Box b, int color) { g.fill(b.x,b.y,b.x+b.w,b.y+b.h,color); }
+    void fill(Box b, int color) { g.fill(b.x,b.y,b.x+b.w,b.y+b.h,theme.color(color)); }
     void frame(Box b, int color) {
         fill(b,color);
         g.outline(b.x,b.y,b.w,b.h,BORDER);
     }
     void text(String label,int x,int y,int maxWidth,int color) {
         String s=clip(label,maxWidth);
-        g.text(font,s,x,y,color,false);
+        g.text(font,s,x,y,theme.color(color),false);
     }
     void small(String label,int x,int y,int maxWidth,int color) {
         float factor=Math.min(0.85f,maxWidth/(float)Math.max(1,font.width(label)));
@@ -164,7 +197,7 @@ final class Ui {
         matrix.pushMatrix();
         try {
             matrix.translate(x,y).scale(scale);
-            g.text(font,clip(label,(int)Math.ceil(maxWidth/scale)),0,0,color,false);
+            g.text(font,clip(label,(int)Math.ceil(maxWidth/scale)),0,0,theme.color(color),false);
         } finally {
             matrix.popMatrix();
         }
@@ -174,7 +207,7 @@ final class Ui {
     }
     void center(Box b,String label,int color) {
         String s=clip(label,b.w-4);
-        g.text(font,s,b.x+(b.w-font.width(s))/2,b.y+(b.h-8)/2,color,false);
+        g.text(font,s,b.x+(b.w-font.width(s))/2,b.y+(b.h-8)/2,theme.color(color),false);
     }
     boolean button(Box b, String label, int color) {
         return button(b,label,color,over(b));
@@ -190,7 +223,7 @@ final class Ui {
     }
     private void icon(Box b,Identifier texture,int side) {
         int x=b.x()+(b.w()-side)/2, y=b.y()+(b.h()-side)/2;
-        g.blit(texture,x,y,x+side,y+side,0f,1f,0f,1f);
+        g.blit(styled(texture),x,y,x+side,y+side,0f,1f,0f,1f);
     }
 
     URI links(Links links,boolean enabled) {
@@ -198,7 +231,9 @@ final class Ui {
         Box report=links.report;
         if (Panel.ISSUES.equals(hover)) rounded(report,HOVER);
         glyph(Icon.ALERT,report.x+4,report.y+(report.h-10)/2,10);
-        fit(report.part(18,0,report.w-20,report.h),"Fehler melden",MUTED,0.69f);
+        fit(report.part(18,0,report.w-20,report.h),report.w<62?"Fehler":"Fehler melden",MUTED,0.69f);
+        if (enabled && over(links.themes)) rounded(links.themes,HOVER);
+        icon(links.themes,PALETTE,12);
         iconButton(links.repo,GITHUB,11,Panel.REPO.equals(hover));
         iconButton(links.donate,BANKNOTE,11,Panel.DONATE.equals(hover));
         return hover;
@@ -234,10 +269,10 @@ final class Ui {
         g.nextStratum();
         rounded(new Box(centerX-width/2,top,width,height),0xFF132025);
         int y=top+5;
+        var heavy=MacroFonts.Face.ARIAL.loaded?MacroFonts.Face.ARIAL:MacroFonts.Face.ARCHIVO;
+        Font caption=donate && heavy.loaded?heavy.select(Minecraft.getInstance().font):font;
         for (String line:lines) {
-            var text=Component.literal(line);
-            if (donate) text.withStyle(ChatFormatting.BOLD);
-            centeredLine(text,centerX,y,width-16,donate?0.80f:0.90f,donate?0xFFFF5454:TEXT);
+            centeredLine(caption,Component.literal(line),centerX,y,width-16,donate?0.80f:0.90f,donate?0xFFFF5454:TEXT);
             y+=10;
         }
         float scale=0.85f;
@@ -249,13 +284,17 @@ final class Ui {
     }
 
     private void centeredLine(Component line,int centerX,int y,int available,float scale,int color) {
-        int length=Math.max(1,font.width(line));
+        centeredLine(font,line,centerX,y,available,scale,color);
+    }
+
+    private void centeredLine(Font face,Component line,int centerX,int y,int available,float scale,int color) {
+        int length=Math.max(1,face.width(line));
         scale=Math.min(scale,available/(float)length);
         var matrix=g.pose();
         matrix.pushMatrix();
         try {
             matrix.translate(centerX-length*scale/2f,y).scale(scale);
-            g.text(font,line,0,0,color,false);
+            g.text(face,line,0,0,theme.color(color),false);
         } finally {
             matrix.popMatrix();
         }

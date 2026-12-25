@@ -5,6 +5,8 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import java.nio.file.*;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import static de.inventarmakros.ServerToggles.State.*;
 
 public final class Checks {
     private static int checked;
@@ -148,6 +150,155 @@ public final class Checks {
         return a.x()<b.x()+b.w() && b.x()<a.x()+a.w() && a.y()<b.y()+b.h() && b.y()<a.y()+a.h();
     }
 
+    private static void serverToggles() {
+        var t=new ServerToggles();
+        String filter="invfilter toggle",tool="autotool",magnet="invmag toggle";
+        for (String command:List.of(filter,tool,magnet)) {
+            t.outgoing(command);
+            eq(UNKNOWN,t.state(command));
+        }
+        eq(NOT_TOGGLE,t.state("quests tagebuch"));
+        t.outgoing("invfilter Select-Slot 3");
+        eq("3",t.filterSlot());
+        eq(UNKNOWN,t.state(filter));
+        String enabled="[InvFilter] Der Inventarfilter ist nun eingeschalten (Filterslot 1, Filter %Bergbaudrops%).";
+        String disabled="[InvFilter] Der Inventarfilter ist nun ausgeschalten.";
+        String auto="[AutoTool] Die automatische Werkzeugauswahl wurde aktiviert.";
+        String manual="[AutoTool] Die automatische Werkzeugauswahl wurde deaktiviert.";
+        String pull="[InvMagnet] Die Funktion (Bauwelt) ist nun aktiviert (Radius 5).";
+        String stop="[InvMagnet] Die Funktion (Bauwelt) ist nun deaktiviert.";
+        t.message(enabled);
+        eq(ON,t.state(filter));
+        eq("1",t.filterSlot());
+        t.message(disabled);
+        eq(OFF,t.state(filter));
+        eq("1",t.filterSlot());
+        t.message(stop);
+        eq(OFF,t.state(magnet));
+        t.message(pull);
+        eq(ON,t.state(magnet));
+        eq(5,t.lastRadius());
+        t.outgoing("invmagnet radius 3");
+        eq(3,t.lastRadius());
+        eq(ON,t.state(magnet));
+        t.outgoing("invmag Radius 1 test");
+        eq(3,t.lastRadius());
+        t.message(auto);
+        eq(ON,t.state(tool));
+        t.message(manual);
+        eq(OFF,t.state(tool));
+        t.message(enabled+"\n"+disabled);
+        eq(OFF,t.state(filter));
+        eq(ON,t.state(magnet));
+        eq(OFF,t.state(tool));
+        t.outgoing(magnet);
+        t.outgoing(tool);
+        t.outgoing(filter);
+        for (String other:List.of("Alex: "+stop,"[Info] "+auto,"[InvFilter] Der Filterslot ist bereits ausgewählt!",
+                "[InvMagnet] Die Funktion (Bauwelt) ist nun nicht aktiviert.",enabled+" Zitat", "Du bist nun abwesend."))
+            t.message(other);
+        eq(ON,t.state(magnet));
+        eq(OFF,t.state(tool));
+        eq(OFF,t.state(filter));
+        t.message("§6[InvFilter]§r\u00A0Der Inventarfilter ist nun §aeingeschaltet§r (Filterslot 9, Filter %Aus%).");
+        eq(ON,t.state(filter));
+        eq("9",t.filterSlot());
+        t.message("[InvFilter] Der Inventarfilter ist nun ausgeschaltet.");
+        eq(OFF,t.state(filter));
+        t.message(stop.replace("Bauwelt","Farmwelt")+"\r\n"+manual+"\n"+auto+"\n"+enabled);
+        eq(OFF,t.state(magnet));
+        eq(ON,t.state(tool));
+        eq(ON,t.state(filter));
+        t.reset();
+        eq(-1,t.lastRadius());
+        for (String command:List.of(filter,tool,magnet)) eq(UNKNOWN,t.state(command));
+        eq(null,t.filterSlot());
+    }
+
+    private static void radiusMenu() {
+        var choices=MagnetMenu.values(List.of("5","1","2","4","5","3","10abc","-1","1 2","99999999999"));
+        eq(List.of(1,2,3,4,5),choices);
+        eq(List.of(2,7,10),MagnetMenu.values(List.of("/invmag Radius 10","2","§a7","2","/home 8")));
+        var sent=new ArrayList<String>();
+        var waiting=new CompletableFuture<List<Integer>>();
+        var replies=new ArrayDeque<>(List.of(waiting,CompletableFuture.completedFuture(choices)));
+        var m=new MagnetMenu(410,300,5,replies::remove,sent::add);
+        m.update();
+        eq(-1,m.value());
+        eq(false,m.click(250,180));
+        eq(1,replies.size());
+        waiting.complete(List.of());
+        m.update();
+        eq(false,m.click(250,180));
+        eq(0,replies.size());
+        m.update();
+        eq(5,m.value());
+        m.scroll(1);
+        eq(5,m.value());
+        m.scroll(-1);
+        eq(4,m.value());
+        eq(false,m.click(118,140));
+        eq(1,m.value());
+        m.drag(900);
+        eq(5,m.value());
+        m.drag(-20);
+        eq(1,m.value());
+        m.release();
+        m.drag(205);
+        eq(1,m.value());
+        eq(false,m.click(205,154));
+        eq(3,m.value());
+        eq(List.of(),sent);
+        eq(true,m.click(250,180));
+        eq(List.of("invmagnet radius 3"),sent);
+        var sparse=new MagnetMenu(410,300,3,()->CompletableFuture.completedFuture(List.of(2,7,10)),sent::add);
+        sparse.update();
+        eq(2,sparse.value());
+        sparse.click(205,140);
+        eq(7,sparse.value());
+        eq(true,sparse.click(131,180));
+        eq(1,sent.size());
+        var single=new MagnetMenu(410,300,-1,()->CompletableFuture.completedFuture(List.of(12)),sent::add);
+        single.update();
+        single.click(118,140);
+        single.drag(0);
+        eq(12,single.value());
+        eq(true,single.click(250,180));
+        eq(List.of("invmagnet radius 3","invmagnet radius 12"),sent);
+    }
+
+    private static void appearances() {
+        eq(20,Theme.values().length);
+        eq(20L,Arrays.stream(Theme.values()).map(t->t.label).distinct().count());
+        var saved=new ArrayList<Theme>();
+        var menu=new ThemeMenu(320,240,Theme.CLASSIC,saved::add);
+        for (var t:Theme.values()) {
+            var box=menu.tile(t.ordinal());
+            eq(false,menu.click(box.x()+3,box.y()+3));
+            eq(t,menu.palette(Theme.CLASSIC));
+            eq(0,saved.size());
+            eq(0x33,t.color(0x33232E37)>>>24);
+        }
+        eq(true,menu.click(1,1));
+        eq(0,saved.size());
+        menu=new ThemeMenu(320,240,Theme.GRAY,saved::add);
+        eq(true,menu.click(253,206));
+        eq(List.of(Theme.GRAY),saved);
+        for (int c:new int[]{Ui.ACCENT,Ui.HOVER,Ui.HIGHLIGHT,Ui.MUTED,Ui.TEXT,Ui.ROW,0xFF503337,0xFFFFB8AF}) {
+            int gray=Theme.GRAY.color(c);
+            eq(gray&255,(gray>>>8)&255);
+            eq(gray&255,(gray>>>16)&255);
+        }
+        var raster=SharpText.raster(new java.awt.Font("SansSerif",0,12),"Inventarfilter",194,34,23,false);
+        boolean solid=false,edge=false;
+        for (int x=0;x<raster.getWidth();x++) for(int y=0;y<raster.getHeight();y++) {
+            int alpha=raster.getRGB(x,y)>>>24;
+            solid|=alpha==255;
+            edge|=alpha>0 && alpha<255;
+        }
+        eq(true,solid && edge);
+    }
+
     private static void shortcuts() {
         Settings cfg=new Settings();
         Map<String,String> commands=Map.of("Werkbank","wb","Stonecutter","sc",
@@ -165,14 +316,18 @@ public final class Checks {
                 boxes.add(controls.homes());
                 boxes.add(controls.warps());
                 boxes.add(controls.links().report());
+                var themes=controls.links().themes();
+                eq(true,controls.links().report().x()+controls.links().report().w()<=themes.x());
+                eq(true,themes.x()+themes.w()<=controls.links().repo().x());
+                eq(null,controls.links().at(themes.x()+1,themes.y()+1));
+                boxes.add(themes);
                 boxes.add(controls.links().repo());
                 boxes.add(controls.links().donate());
                 boxes.add(chat.panel());
-                for (var b:List.of(controls.mixSwitch(),controls.mixMenu())) {
-                    eq(false,boxes.stream().anyMatch(other -> overlap(other,b)));
-                    eq(true,b.x()>=0 && b.y()>=0 && b.x()+b.w()<=width && b.y()+b.h()<=height);
-                    boxes.add(b);
-                }
+                var mix=controls.mixSwitch();
+                eq(false,boxes.stream().anyMatch(other -> overlap(other,mix)));
+                eq(true,mix.x()>=0 && mix.y()>=0 && mix.x()+mix.w()<=width && mix.y()+mix.h()<=height);
+                boxes.add(mix);
                 eq(false,overlap(chat.panel(),controls.filters()));
                 eq(true,chat.rows()>=4 && chat.panel().y()>=controls.chatTop());
                 eq(false,overlap(chat.history(),chat.input()));
@@ -182,6 +337,28 @@ public final class Checks {
                 eq(true,controls.filterRows()>=1 && controls.filterRows()<=9);
                 eq(13,controls.actions().size());
                 eq(13L,controls.actions().stream().map(OverlayLayout.Action::icon).distinct().count());
+                var metrics=OverlayLayout.metrics(height);
+                var switches=controls.actions().stream().filter(a->a.box().x()==controls.mixSwitch().x()
+                    && a.box().y()<controls.mixSwitch().y()).map(OverlayLayout.Action::command).toList();
+                eq(List.of("invmag toggle","autotool","invfilter toggle"),switches);
+                eq(metrics.pad()+3*metrics.step(),controls.mixSwitch().y());
+                for (int i=0;i<3;i++) {
+                    var box=controls.actions().get(i).box();
+                    eq(box.part(0,(3-i)*metrics.step(),box.w(),box.h()),mix);
+                }
+                eq(controls.questsY()+metrics.step()+2*metrics.pad(),controls.stationsY());
+                int x=layout.toolsX()+metrics.pad()+1;
+                eq("quests tagebuch",controls.at(x,controls.questsY()+1).command());
+                eq(null,controls.at(x,controls.questsY()-metrics.pad()));
+                eq(null,controls.at(x,controls.stationsY()-metrics.pad()));
+                eq("wb",controls.at(x,controls.stationsY()+1).command());
+                eq("sc",controls.at(x,controls.stationsY()+metrics.step()+1).command());
+                eq("st",controls.at(x,controls.stationsY()+2*metrics.step()+1).command());
+                if (layout.grouped()) {
+                    eq("pv",controls.at(x,controls.storageY()+1).command());
+                    eq("ec",controls.at(x,controls.storageY()+metrics.step()+1).command());
+                    eq(controls.storageY()+2*metrics.step()+2*metrics.pad(),controls.questsY());
+                }
                 var found=new HashMap<String,String>();
                 for (var action:controls.actions()) {
                     var box=action.box();
@@ -507,12 +684,15 @@ public final class Checks {
         mixSliders();
         mixes();
         cornerMasks();
-        eq("Baumix an · Wege",Ui.mixLabel(true,"Wege"));
-        eq("Baumix aus · Mauern",Ui.mixLabel(false,"Mauern"));
-        eq("Baumix an",Ui.mixLabel(true,""));
-        eq("Baumix aus",Ui.mixLabel(false,"   "));
+        eq("Baumix · Wege",Ui.switchLabel("Baumix","Wege"));
+        eq("Baumix · Mauern",Ui.switchLabel("Baumix","Mauern"));
+        eq("Baumix",Ui.switchLabel("Baumix",""));
+        eq("Magnet",Ui.switchLabel("Magnet","   "));
         enderCursor();
         buildingMix();
+        serverToggles();
+        radiusMenu();
+        appearances();
         shortcuts();
         chatHistory();
         var left=new MouseButtonEvent(10,10,new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT,0));
@@ -674,6 +854,8 @@ public final class Checks {
                  "order":{"WARPS":["farm","endfarm","nether","markt","spawn"]}}
                 """);
             Settings migrated=Settings.load(file);
+            eq(Theme.CLASSIC,migrated.theme);
+            migrated.theme=Theme.GRAY;
             eq(List.of("markt","endfarm"),migrated.listed(warpsKind));
             eq(List.of("endfarm","markt"),migrated.ordered(warpsKind));
             eq(List.of("Spawn","Farm","Nether"),migrated.ordered(homesKind));
@@ -682,6 +864,7 @@ public final class Checks {
             eq(true,migrated.move(warpsKind,"markt",0));
             eq(false,migrated.custom(warpsKind));
             migrated.save(file);
+            eq(Theme.GRAY,Settings.load(file).theme);
             eq(List.of("markt","endfarm"),Settings.load(file).ordered(warpsKind));
             eq(5,Settings.load(file).warps.size());
             migrated.warps=List.of("spawn","farm","nether");

@@ -2,6 +2,7 @@ package de.inventarmakros;
 
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.suggestion.Suggestion;
+import com.mojang.brigadier.suggestion.Suggestions;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.message.v1.*;
@@ -19,6 +20,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.nio.file.*;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -39,11 +41,11 @@ public final class Inventarmakros implements ClientModInitializer {
     private HomeReader homes = new HomeReader();
     private Path file;
     private ClientPacketListener connection;
+    private CompletableFuture<List<Integer>> radiusLookup;
     private long nextHomeCheck, lastLookup=-10000, lookupId;
     private boolean readOnly, deletingLast;
     boolean inventoryChatFocused;
-    // The last requested slot belongs to this connection, not the saved sort order.
-    String lastFilterSlot;
+    final ServerToggles toggles=new ServerToggles();
     private String notification="";
     private long expires;
     static long now() { return System.nanoTime()/1_000_000L; }
@@ -107,6 +109,8 @@ public final class Inventarmakros implements ClientModInitializer {
 
     private void clearRequests() {
         inventories.clear();
+        toggles.reset();
+        radiusLookup=null;
         warps.reset();
         homes=new HomeReader();
         nextHomeCheck=0;
@@ -118,7 +122,6 @@ public final class Inventarmakros implements ClientModInitializer {
     private void clearSession() {
         clearRequests();
         mix.reset();
-        lastFilterSlot=null;
         inventoryChatFocused=false;
         connection=null;
         expires=0;
@@ -172,8 +175,7 @@ public final class Inventarmakros implements ClientModInitializer {
         if (!active()) return;
         long time=now();
         String command=raw.strip().replaceFirst("^/","");
-        String slot=Rules.selectedSlot(command);
-        if (slot!=null) lastFilterSlot=slot;
+        toggles.outgoing(command);
         inventories.command(command);
         warps.request(command,time);
         if (command.equalsIgnoreCase("homes")) {
@@ -196,7 +198,9 @@ public final class Inventarmakros implements ClientModInitializer {
 
     private void incoming(Component msg) {
         long time=now();
-        if (warps.busy()) warps.message(msg.getString(),time);
+        String text=msg.getString();
+        toggles.message(text);
+        if (warps.busy()) warps.message(text,time);
         if (homes.active()) {
             List<String> links=new ArrayList<>();
             msg.visit((style,word) -> {
@@ -208,7 +212,7 @@ public final class Inventarmakros implements ClientModInitializer {
                 if (value.matches("(?i)^/?home\\s+\\S+$")) links.add(value);
                 return Optional.empty();
             },Style.EMPTY);
-            homes.message(msg.getString(),links,time);
+            homes.message(text,links,time);
         }
     }
 
@@ -219,16 +223,28 @@ public final class Inventarmakros implements ClientModInitializer {
         }
     }
 
+    private static CompletableFuture<Suggestions> complete(ClientPacketListener handler,String input) {
+        // The leading slash must remain part of the suggestion packet, but not the command root.
+        StringReader reader=new StringReader(input);
+        reader.skip();
+        var provider=handler.getSuggestionsProvider();
+        var context=handler.getCommands().parse(reader,provider).getContext().build(reader.getString());
+        return provider.customSuggestion(context).orTimeout(5,TimeUnit.SECONDS);
+    }
+
+    CompletableFuture<List<Integer>> magnetRadii() {
+        if (!active()) return CompletableFuture.completedFuture(List.of());
+        radiusLookup=complete(connection,"/invmag Radius ")
+            .thenApply(result->MagnetMenu.values(result.getList().stream().map(Suggestion::getText).toList()))
+            .exceptionally(error->List.of());
+        return radiusLookup;
+    }
+
     private void lookup() {
         long id=++lookupId;
         lastLookup=now();
         ClientPacketListener handler=connection;
-        // The leading slash must remain part of the suggestion packet, but not the command root.
-        StringReader reader=new StringReader("/home ");
-        reader.skip();
-        var provider=handler.getSuggestionsProvider();
-        var context=handler.getCommands().parse(reader,provider).getContext().build(reader.getString());
-        provider.customSuggestion(context).orTimeout(5,TimeUnit.SECONDS).whenComplete((result,err) ->
+        complete(handler,"/home ").whenComplete((result,err) ->
             Minecraft.getInstance().execute(() -> {
                 if (id!=lookupId || !active() || connection!=handler || err!=null || result==null) return;
                 var online=handler.getOnlinePlayers().stream()
@@ -256,7 +272,8 @@ public final class Inventarmakros implements ClientModInitializer {
         mix.tick(mc,false);
         long time=now();
         // Home discovery and interactive completions share the same server suggestion provider.
-        if (!inventoryChatFocused && nextHomeCheck!=0 && time>=nextHomeCheck && selected(mc.gui.screen())) {
+        if (!inventoryChatFocused && (radiusLookup==null || radiusLookup.isDone())
+                && nextHomeCheck!=0 && time>=nextHomeCheck && selected(mc.gui.screen())) {
             nextHomeCheck=0;
             if (settings.autoHomes && !homes.active()) lookup();
         }

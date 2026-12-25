@@ -35,8 +35,8 @@ record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
 
     record Action(Box box,Icon icon,String label,String command) {}
     record Controls(List<Action> actions,Box filters,int filterRows,int filterHeight,int chatTop,
-                    Box mixSwitch,Box mixMenu,
-                    Box homes,Box warps,Box rail,Box tools,Ui.Links links,int storageY,int stationsY) {
+                    Box mixSwitch,
+                    Box homes,Box warps,Box rail,Box tools,Ui.Links links,int storageY,int questsY,int stationsY) {
         Action at(double x,double y) {
             for (Action action:actions) if (action.box.has(x,y)) return action;
             return null;
@@ -52,15 +52,16 @@ record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
         int tx=toolsX+pad, rx=grouped()?tx+tw+2*gap:right+pad;
         int rw=width-rx-pad;
 
-        // Reserve storage, stations and the footer before allocating scrollable rows.
+        // The switches align with travel. Storage, quests and crafting have their own dividers.
         int groupGap=pad*2, storage=grouped()?2*step+groupGap:0;
         int end=height-(grouped()?m.footer():Chat.MIN_HEIGHT+2);
-        int available=end-m.top()-HEADER-storage-groupGap-4*step;
+        int available=end-m.top()-HEADER-storage-2*groupGap-4*step;
         int filterHeight=Math.max(1,Math.min(available,cfg.rowHeight(20)));
         int rows=Math.clamp(available/filterHeight,1,9);
         Box filters=new Box(toolsX,m.top(),toolsWidth,HEADER+rows*filterHeight);
         int storageY=filters.y()+filters.h()+groupGap;
-        int stations=filters.y()+filters.h()+storage+groupGap;
+        int quests=filters.y()+filters.h()+storage+groupGap;
+        int stations=quests+step+groupGap;
         int belowWidth=toolsWidth-2*pad;
         Box backpack,ender;
         if (grouped()) {
@@ -74,15 +75,15 @@ record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
         }
 
         List<Action> actions=List.of(
-            new Action(new Box(tx,pad,tw,bh),Icon.MAGNET,"Magnet","invmag toggle"),
-            new Action(new Box(tx,pad+step,tw,bh),Icon.PICK,"Autotool","autotool"),
-            new Action(new Box(tx,pad+2*step,tw,bh),Icon.FILTER,"Filter an/aus","invfilter toggle"),
-            new Action(new Box(tx,pad+3*step,tw,bh),Icon.BOOK,"Angenommene Quests","quests tagebuch"),
+            new Action(new Box(tx,pad,tw,bh),Icon.MAGNET,"Magnet",ServerToggles.MAGNET),
+            new Action(new Box(tx,pad+step,tw,bh),Icon.PICK,"Autotool",ServerToggles.TOOL),
+            new Action(new Box(tx,pad+2*step,tw,bh),Icon.FILTER,"Filter",ServerToggles.FILTER),
             new Action(backpack,Icon.BAG,"Rucksack","pv"),
             new Action(ender,Icon.CHEST,"Enderchest","ec"),
+            new Action(new Box(tx,quests,belowWidth,bh),Icon.BOOK,"Angenommene Quests","quests tagebuch"),
             new Action(new Box(tx,stations,belowWidth,bh),Icon.BENCH,"Werkbank","wb"),
             new Action(new Box(tx,stations+step,belowWidth,bh),Icon.SAW,"Stonecutter","sc"),
-            new Action(new Box(tx,stations+2*step,belowWidth,bh),Icon.ANVIL,"Smithingtable","st"),
+            new Action(new Box(tx,stations+2*step,belowWidth,bh),Icon.SMITHING,"Smithingtable","st"),
             new Action(new Box(rx,pad,rw,bh),Icon.FLAG,"Spawn","spawn"),
             new Action(new Box(rx,pad+step,rw,bh),Icon.PLANT,"Farmwelt","warp farm"),
             new Action(new Box(rx,pad+2*step,rw,bh),Icon.FIRE,"Nether","warp nether"),
@@ -90,17 +91,16 @@ record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
 
         int linkY=height-m.footer();
         int lh=m.footer()-4;
-        Ui.Links links=new Ui.Links(new Box(left+3,linkY+2,Math.min(83,rightWidth()-48),lh),
-            new Box(width-44,linkY+2,19,lh),new Box(width-23,linkY+2,20,lh));
-        int mixY=stations+3*step;
-        Box mixSwitch=new Box(tx,mixY,belowWidth-bh-2,bh);
-        Box mixMenu=new Box(tx+belowWidth-bh,mixY,bh,bh);
-        int chatTop=grouped()?0:mixY+step+2;
-        return new Controls(actions,filters,rows,filterHeight,chatTop,mixSwitch,mixMenu,
+        Ui.Links links=new Ui.Links(new Box(left+3,linkY+2,Math.min(83,rightWidth()-70),lh),
+            new Box(width-65,linkY+2,19,lh),new Box(width-44,linkY+2,19,lh),new Box(width-23,linkY+2,20,lh));
+        int mixY=pad+3*step;
+        Box mixSwitch=new Box(tx,mixY,tw,bh);
+        int chatTop=grouped()?0:stations+3*step+2;
+        return new Controls(actions,filters,rows,filterHeight,chatTop,mixSwitch,
             new Box(right,m.top(),homesWidth(),m.listHeight(height)),
             new Box(right+homesWidth(),m.top(),travelWidth-homesWidth(),m.listHeight(height)),
             new Box(left,0,rightWidth(),height),grouped()?null:new Box(0,0,toolsWidth,chatTop-2),
-            links,grouped()?storageY:-1,stations);
+            links,grouped()?storageY:-1,quests,stations);
     }
 
     record Chat(Box panel,Box history,Box input,Box send,int rows,int lineHeight,int heading) {

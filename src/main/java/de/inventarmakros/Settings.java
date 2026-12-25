@@ -11,6 +11,7 @@ final class Settings {
 
     boolean enabled = true, autoHomes = true, autoPages = true, hints = true;
     MacroFonts.Face face=MacroFonts.Face.REGULAR;
+    Theme theme=Theme.CLASSIC;
     int scale=100;
     static final int DEFAULT_OPACITY=50;
     int opacity=DEFAULT_OPACITY;
@@ -86,6 +87,7 @@ final class Settings {
         if (s == null) throw new IOException("Leere Konfigurationsdatei");
         // Gson maps the old PACK setting and unknown font names to null.
         if (s.face==null) s.face=MacroFonts.Face.REGULAR;
+        if (s.theme==null) s.theme=Theme.CLASSIC;
         s.scale=Math.clamp(s.scale,50,150);
         s.opacity=opacitySlider((s.opacity-20.0)/80);
         if (s.mixSlot<0 || s.mixSlot>8) s.mixSlot=-1;

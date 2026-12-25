@@ -7,7 +7,7 @@ Links kannst du [im Inventar chatten](#inventarchat). Rechts sendest du per Klic
 ![Inventarvorschau von Kryn´s Makros mit Chat links, markiertem fünften Hotbar-Slot und aktivem Baumix unter den Werkstationen rechts neben Homes und Warps](docs/Blockstal-Inventar-Baumix-e9a85808.png)
 
 <p align="center">
-  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.8.1/b2_KrynsMakros-1.8.1%2Bmc26.3.jar"><img src="docs/download-1.8.1.svg" width="384" alt="JAR herunterladen · v1.8.1"></a>
+  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.9.0/b2_KrynsMakros-1.9.0%2Bmc26.3.jar"><img src="docs/download-1.9.0.svg" width="384" alt="JAR herunterladen · v1.9.0"></a>
 </p>
 
 <p align="center">
@@ -26,7 +26,7 @@ Noch nie eine Mod installiert? Die **[Windows-Anleitung](docs/Installation.md)**
 | [Minecraft Launcher](https://www.minecraft.net/de-de/download) | Starte die Java Edition in Version **26.3**. |
 | [Fabric Installer](https://fabricmc.net/use/installer/) | Installiere **Fabric Loader ab 0.20.1** für Minecraft **26.3** im Reiter **Client**. |
 | [Fabric API 0.170.0+26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) | Erforderliche Bibliothek. Lege die JAR in den Ordner `mods`. |
-| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.8.1/b2_KrynsMakros-1.8.1%2Bmc26.3.jar) | Lege `b2_KrynsMakros-1.8.1+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
+| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.9.0/b2_KrynsMakros-1.9.0%2Bmc26.3.jar) | Lege `b2_KrynsMakros-1.9.0+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) | **Optional für die Einstellungen im Spiel.** Lege die JAR in `mods`. Öffne dann **Mods → Kryn´s Makros → Einstellungen**. |
 
 Der [offizielle Launcher bringt Java mit](https://docs.fabricmc.net/players/installing-java/windows). Falls dein Launcher eine eigene Java-Installation verlangt, verwende [Java 25](https://adoptium.net/temurin/releases/?version=25).
@@ -35,22 +35,40 @@ Unter Windows liegt der Standardordner bei `%APPDATA%\.minecraft\mods`. Bei eine
 
 Beim ersten Start wird die optionale Schrift Archivo Black von Google geladen. Hinweise zur lokalen Speicherung und zum Offline-Betrieb stehen unter [Schriften](#schriften).
 
-Die Leisten bleiben am Bildschirmrand. **Zurück** steht unter **Nether**. **Werkbank**, **Stonecutter** und **Smithingtable** findest du unter **Enderchest**. Ist rechts zu wenig Platz für drei Spalten, wechseln die drei Werkstationen mit den Filtern und den Quests nach links über den Chat. Rucksack und Enderchest stehen dann oben mittig. Homes und Warps bleiben rechts. Wenn du nicht alle Filter siehst, scrolle mit dem Mausrad über der Liste.
+## Themes und Schrift
+
+Klicke unten rechts auf die **Palette links neben dem GitHub-Logo**. Wähle eine der **20 Varianten** und sieh dir die Farben direkt am Inventar an. **Übernehmen** speichert deine Wahl für dieses Minecraft-Profil. **Schließen** oder **Esc** stellt die bisherigen Farben wieder her. Auch in **Mod Menu → Kryn´s Makros → Einstellungen** findest du die Palette. Dort klickst du anschließend auf **Speichern**.
+
+**Klassisch** behält die bisherigen Farben bei. **Graustufen** zeigt auch die Symbole und Schalter in Grau an. Die Beschriftung und die Position des Schalters helfen dir, **An** und **Aus** zu unterscheiden. **Kontrast** hebt die Bedienelemente mit gelben Akzenten hervor. Die eingestellte Deckkraft bleibt beim Wechsel erhalten.
+
+Die Mod zeichnet Überschriften und Schaltertexte mit geglätteten Buchstaben in Bildschirmauflösung. Wenn die Schrift dafür nicht verfügbar ist, verwendet sie die bisherige Textdarstellung. Deine Schriftart wählst du weiter unter **Allgemein** aus.
+
+## Schalter und Menüs
+
+Oben stehen die vier Schalter **Magnet**, **Autotool**, **Filter** und **Baumix**. Daneben findest du die Reiseziele. Unter der scrollbaren Filterliste stehen **Rucksack und Enderchest** als Paar, **Angenommene Quests** in einer eigenen Zeile zwischen zwei Trennlinien und die drei **Werkstationen** als Gruppe. Auf schmalen Bildschirmen stehen Rucksack und Enderchest oben mittig. Die Schalter, Filter, Quests und Werkstationen wechseln dann nach links über den Chat.
+
+Bei **Magnet**, **Autotool** und **Filter** zeigt **An** in Mint oder **Aus** in Rot die letzte Bestätigung des Servers für diesen Schalter. Das funktioniert auch bei selbst eingegebenen Befehlen und bei geschlossenem Inventar. Ein Strich bedeutet, dass der Server seit dem Verbinden noch keinen Status für diese Funktion gemeldet hat. Ein Klick allein ändert die Anzeige nicht. Der **Baumix** zeigt seinen lokalen Zustand und die gewählte Mischung direkt an.
+
+### Magnetradius
+
+Ein **Rechtsklick auf Magnet** öffnet den Regler und fragt jedes Mal die Tab-Vorschläge für `/invmag Radius ` ab. Der Regler bietet nur die Zahlen an, die der Server dir vorschlägt. Ist der zuletzt gemeldete oder gewählte Radius dabei, ist er vorausgewählt.
+
+Ziehe den Regler, klicke auf eine Zahl oder nutze Mausrad und Pfeiltasten. Erst **Übernehmen** oder **Enter** sendet `/invmagnet radius <Zahl>`. Mit **Schließen** oder **Esc** kannst du abbrechen. Wenn keine Zahlen ankommen, klicke auf **Erneut laden**. Ein Linksklick auf **Magnet** schaltet die Funktion wie gewohnt um.
 
 ## Baumix
 
 Für einen Weg mit zufällig gemischten Blöcken brauchst du im Survival-Modus nur einen Hotbar-Slot. Du platzierst jeden Block selbst. Der Baumix legt das nächste Material in denselben Slot.
 
 1. Lege die Baublöcke ins **Hauptinventar**. Öffne dein Spielerinventar und klicke mit der **mittleren Maustaste** auf einen leeren Hotbar-Slot oder auf einen Slot mit einem der Mixblöcke. Der Strich markiert deine Wahl. Dieser Klick ändert nur die Markierung.
-2. Klicke neben **Baumix aus** auf das kleine **Reglersymbol** unter Smithingtable. Wähle unter **Vorrat** die Materialien durch Anklicken aus. **Alle** enthält den durchsuchbaren Blockkatalog. Unter **Auswahl** siehst du deine Mischung. Nutze das Mausrad oder die Pfeile zum Blättern.
+2. Öffne mit **Rechtsklick auf Baumix** die Einstellungen. Wähle unter **Vorrat** die Materialien durch Anklicken aus. **Alle** enthält den durchsuchbaren Blockkatalog. Unter **Auswahl** siehst du deine Mischung. Nutze das Mausrad oder die Pfeile zum Blättern.
 3. Ziehe den **Schieberegler** eines Blocks oder klicke auf die Leiste. Mit **←** und **→** änderst du den Wert anschließend um je einen Prozentpunkt. Andere feste Anteile bleiben erhalten. Alle Blöcke mit **Rest** teilen den freien Anteil gleichmäßig untereinander auf. Du siehst die neuen Werte sofort.
-4. Klicke auf **Speichern** und gib einer neuen Mischung einen Namen, etwa **Wege**. Klicke anschließend auf **Baumix aus**. Sobald der Schalter **Baumix an** zeigt, schließe das Inventar und scrolle zum markierten Slot. Baue wie gewohnt. In einem anderen Slot pausiert der Materialwechsel.
+4. Klicke auf **Speichern** und gib einer neuen Mischung einen Namen, etwa **Wege**. Klicke anschließend mit links auf **Baumix**. Sobald rechts **An** steht, schließe das Inventar und scrolle zum markierten Slot. Baue wie gewohnt. In einem anderen Slot pausiert der Materialwechsel.
 
 ### Mischungen speichern und wechseln
 
-Der Schalter zeigt dir den Status und die gewählte Mischung, zum Beispiel **Baumix an · Wege**. Auch bei ausgeschaltetem Baumix bleibt der Name sichtbar. Lange Namen stehen in der zweiten Zeile. Ist ein Name gekürzt, siehst du ihn mit aktivierten Hinweisen vollständig, wenn du den Mauszeiger über den Schalter bewegst.
+Auf dem Schalter steht zum Beispiel **Baumix · Wege**. Das Feld rechts zeigt **An** oder **Aus**. Auch bei ausgeschaltetem Baumix bleibt der Name sichtbar. Lange Namen stehen in der zweiten Zeile. Ist ein Name gekürzt, siehst du ihn mit aktivierten Hinweisen vollständig, wenn du den Mauszeiger über den Schalter bewegst.
 
-**Rechtsklick auf den Baumix-Schalter** öffnet die Schnellauswahl im Inventar. Klicke auf **Wege** oder **Mauern**, um die gespeicherten Blöcke und Anteile zu übernehmen. Der Hotbar-Slot bleibt markiert. Schalte den Baumix für die neue Mischung mit Linksklick wieder ein. Liegt dort noch ein Block aus der alten Mischung, der in der neuen fehlt, leere den Slot vorher.
+**Umschalt + Rechtsklick auf Baumix** öffnet die Schnellauswahl im Inventar. Du kannst auch in den Baumix-Einstellungen oben auf **Mischungen** klicken. Klicke auf **Wege** oder **Mauern**, um die gespeicherten Blöcke und Anteile zu übernehmen. Der Hotbar-Slot bleibt markiert. Schalte den Baumix für die neue Mischung mit Linksklick wieder ein. Liegt dort noch ein Block aus der alten Mischung, der in der neuen fehlt, leere den Slot vorher.
 
 | Aktion | Im Baumix-Menü |
 | --- | --- |
@@ -132,18 +150,19 @@ Ein **Linksklick** sendet den Befehl sofort und trägt ihn in den Chatverlauf ei
 | Zurück | `/back` | |
 | Homes | `/home Name` | **+** setzt ein Home am Standort mit `/sethome Name`. Rechtsklick und Bestätigung senden `/delhome Name`. |
 | Warps | `/warp Name` | Rechtsklick ändert den lokalen Anzeigenamen. Die Ziele `spawn`, `farm` und `nether` erscheinen nur als eigene Buttons. |
+| Magnet | `/invmag toggle` | Rechtsklick öffnet den [Radiusregler](#magnetradius). |
+| Autotool | `/autotool` | |
+| Filter | `/invfilter toggle` | |
+| Baumix | Schaltet den [Baumix](#baumix) um | Rechtsklick öffnet die Einstellungen. Umschalt + Rechtsklick öffnet die [Schnellauswahl](#mischungen-speichern-und-wechseln). |
+| Inventarfilter | `/invfilter Select-Slot 1` bis `9` | Rechtsklick ändert den lokalen Anzeigenamen. Filterregeln werden über die Serverbefehle verwaltet. |
 | Rucksack | `/pv` | |
 | Enderchest | `/ec` | Beim Öffnen aus dem Inventar bleibt der Mauszeiger an seiner letzten Position. |
+| Angenommene Quests | `/quests tagebuch` | |
 | Werkbank | `/wb` | |
 | Stonecutter | `/sc` | Steinsäge |
 | Smithingtable | `/st` | Schmiedetisch |
-| Magnet | `/invmag toggle` | |
-| Autotool | `/autotool` | |
-| Filter an/aus | `/invfilter toggle` | |
-| Inventarfilter | `/invfilter Select-Slot 1` bis `9` | Rechtsklick ändert den lokalen Anzeigenamen. Filterregeln werden über die Serverbefehle verwaltet. |
-| Angenommene Quests | `/quests tagebuch` | |
-| Baumix an / aus | Schaltet den [Baumix](#baumix) um | Rechtsklick öffnet die [Mischungen](#mischungen-speichern-und-wechseln). Das Reglersymbol öffnet die Materialauswahl. |
 | Fehler melden | [Neues GitHub-Ticket](https://github.com/Krynlis/b2_KrynsMakros/issues/new) | Du entscheidest, welche Angaben du abschickst. |
+| Palette | [Themes öffnen](#themes-und-schrift) | Mit den Pfeiltasten zur gewünschten Farbe wechseln und mit Enter übernehmen. |
 | GitHub-Logo | [Repository](https://github.com/Krynlis/b2_KrynsMakros) | Quellcode, Anleitung und Downloads |
 | 💵 | [GitHub Sponsors](https://github.com/sponsors/Krynlis) | Der rote Hinweis erklärt, dass die Spende an den Mod-Ersteller Krynlis geht. BlocksTal erhält keine Spende über diesen Button. |
 
@@ -170,7 +189,7 @@ Unter **Mods → Kryn´s Makros → Einstellungen → Sortierung** kannst du jed
 
 Klicke unter **Allgemein** auf **Schriftart**, um die verfügbaren Schriften durchzuschalten. Der Regler **Textgröße** ändert Schrift und Zeilenhöhe der drei Listen von 50 bis 150 %. Bei 50 % passen etwa doppelt so viele Homes und Warps in dieselbe Fläche. Ziehe am Regler oder verwende das Mausrad. Nach dem Anklicken funktionieren auch die Pfeiltasten.
 
-Die **Deckkraft** der schiefergrauen Inventarleisten lässt sich in 5-Prozent-Schritten von 20 bis 100 % einstellen. Voreingestellt sind 50 %. Beim Update bleibt eine bereits gespeicherte Deckkraft erhalten. Mint markiert den zuletzt angeforderten Filterslot. Die Mod liest den tatsächlichen Filterstatus des Servers dabei nicht aus.
+Die **Deckkraft** der schiefergrauen Inventarleisten lässt sich in 5-Prozent-Schritten von 20 bis 100 % einstellen. Voreingestellt sind 50 %. Beim Update bleibt eine bereits gespeicherte Deckkraft erhalten. Mint markiert den zuletzt gewählten Filterslot. Meldet der Server beim Einschalten eine Slotnummer, übernimmt die Markierung diese Nummer. Ob der Filter läuft, siehst du am [Schalter](#schalter-und-menüs).
 
 - **Arial** ist die Standardschrift für alle Makros und Einstellungen. Eine frühere Auswahl von „Texturpaket“ wechselt automatisch zu Arial. Die Mod nutzt die lokal installierte Schrift oder eine eigene Datei unter `config/inventarmakros/arial.ttf`.
 - **Arial Black** wird bei lokaler Verfügbarkeit angeboten. Die Mod liest die installierte Datei unter Windows aus dem Schriftordner. Alternativ kann eine eigene Kopie unter `config/inventarmakros/ariblk.ttf` liegen.
@@ -182,7 +201,7 @@ Das [Geldschein-Emoji von Twemoji](https://github.com/jdecked/twemoji/blob/main/
 
 ## Selbst bauen
 
-Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.8.1+mc26.3.jar`.
+Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.9.0+mc26.3.jar`.
 
 ## Veröffentlichungen
 
