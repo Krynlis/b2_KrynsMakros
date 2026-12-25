@@ -41,27 +41,17 @@ enum Theme {
 
     record ButtonStyle(int fill,int text) {}
 
-    // Buttons sit on opaque dialogs as well as on tinted list rows. Never reuse the panel fill.
-    ButtonStyle action(int label,boolean enabled,boolean hovered) {
-        int fill,ink;
-        if (!enabled) {
-            fill=blend(button,0xFFFFFF,6);
-            ink=Ui.MUTED;
-        } else if (label==Ui.RED && this!=GRAY) {
-            fill=blend(button,0xFF796F,hovered?41:22);
-            ink=hovered?0xFFFFFFFF:0xFFFFCFCA;
-        } else if (hovered) {
-            fill=blend(button,accent,32);
-            ink=0xFFFFFFFF;
-        } else if (label==Ui.ACCENT || label==Ui.HIGHLIGHT) {
-            fill=blend(button,accent,19);
-            ink=0xFF000000 | highlight;
-        } else {
-            fill=blend(button,0xFFFFFF,14);
-            ink=label==Ui.MUTED?0xFFDCE4E9:Ui.TEXT;
-        }
+    // Opaque so the same control looks identical over the world, lists and dialogs.
+    ButtonStyle action(boolean enabled,boolean hovered) {
+        boolean hot=enabled && hovered;
+        int fill=blend(button,0xFFFFFF,hot?24:14);
+        int ink=enabled?(hot?0xFFFFFFFF:Ui.TEXT):0xFFD3DADF;
         return new ButtonStyle(0xFF000000 | fill,color(ink));
     }
+
+    int field() { return 0xFF000000 | blend(surface,0,32); }
+    int rowHover() { return 0xFF000000 | blend(button,0xFFFFFF,8); }
+    int thumbTrack() { return 0xFF000000 | blend(button,0xFFFFFF,25); }
 
     int color(int argb) {
         if (this==CLASSIC) return argb;

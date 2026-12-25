@@ -3,6 +3,8 @@ package de.inventarmakros;
 import java.util.List;
 import static de.inventarmakros.Ui.Box;
 import static de.inventarmakros.Ui.Icon;
+import static de.inventarmakros.Ui.BUTTON_H;
+import static de.inventarmakros.Ui.GAP;
 
 /** GUI coordinates shared by drawing, hit-testing, scroll tracks and keyboard suggestions. */
 record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
@@ -22,15 +24,16 @@ record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
     int rightWidth() { return grouped()?toolsWidth+travelWidth:travelWidth; }
     int homesWidth() { return travelWidth/2-3; }
 
-    record Metrics(int step,int pad,int gap,int footer) {
-        int top() { return pad+4*step+2; }
-        int buttonHeight() { return step-gap; }
-        int listHeight(int h) { return h-top()-footer; }
+    record Metrics(int pad,int gap) {
+        int step() { return BUTTON_H+gap; }
+        int footer() { return BUTTON_H+2*pad; }
+        int top() { return pad+4*step()+GAP; }
+        int listHeight(int h) { return h-top()-footer(); }
     }
     static Metrics metrics(int height) {
-        if (height<300) return new Metrics(16,3,2,20);
-        if (height<380) return new Metrics(18,4,2,22);
-        return new Metrics(21,6,3,24);
+        if (height<300) return new Metrics(3,GAP);
+        if (height<380) return new Metrics(4,GAP);
+        return new Metrics(6,3);
     }
 
     record Action(Box box,Icon icon,String label,String command) {}
@@ -46,7 +49,7 @@ record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
     Controls controls(int width,int height,Settings cfg) {
         Metrics m=metrics(height);
         int right=width-travelWidth, left=width-rightWidth();
-        int pad=m.pad(), step=m.step(), bh=m.buttonHeight(), gap=m.gap();
+        int pad=m.pad(), step=m.step(), bh=BUTTON_H, gap=m.gap();
         int half=(rightWidth()-2*pad-2*gap)/2;
         int tw=grouped()?half:toolsWidth-2*pad;
         int tx=toolsX+pad, rx=grouped()?tx+tw+2*gap:right+pad;
@@ -70,8 +73,8 @@ record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
         } else {
             int w=Math.min(78,(right-toolsWidth-4)/2);
             int x=Math.min(width/2-w-1,right-2*w-3);
-            backpack=new Box(x,1,w,15);
-            ender=new Box(x+w+2,1,w,15);
+            backpack=new Box(x,1,w,bh);
+            ender=new Box(x+w+2,1,w,bh);
         }
 
         List<Action> actions=List.of(
@@ -89,10 +92,10 @@ record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
             new Action(new Box(rx,pad+2*step,rw,bh),Icon.FIRE,"Nether","warp nether"),
             new Action(new Box(rx,pad+3*step,rw,bh),Icon.UNDO,"Zurück","back"));
 
-        int linkY=height-m.footer();
-        int lh=m.footer()-4;
-        Ui.Links links=new Ui.Links(new Box(left+3,linkY+2,Math.min(83,rightWidth()-70),lh),
-            new Box(width-65,linkY+2,19,lh),new Box(width-44,linkY+2,19,lh),new Box(width-23,linkY+2,20,lh));
+        int linkY=height-m.footer()+pad;
+        int icons=width-pad-3*18-2*GAP;
+        Ui.Links links=new Ui.Links(new Box(left+pad,linkY,Math.min(80,icons-left-pad-GAP),bh),
+            new Box(icons,linkY,18,bh),new Box(icons+18+GAP,linkY,18,bh),new Box(width-pad-18,linkY,18,bh));
         int mixY=pad+3*step;
         Box mixSwitch=new Box(tx,mixY,tw,bh);
         int chatTop=grouped()?0:stations+3*step+2;
@@ -125,7 +128,7 @@ record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
             int start=y-Math.max(minHistory,rows*line+space);
             int sendWidth=width<118?Math.min(36,width/3):50;
             Box input=new Box(pad,y,width-2*pad-sendWidth-3,inputHeight);
-            Box send=new Box(width-pad-sendWidth,y,sendWidth,inputHeight);
+            Box send=new Box(width-pad-sendWidth,y+(inputHeight-BUTTON_H)/2,sendWidth,BUTTON_H);
             return new Chat(new Box(0,start-heading,width,height-start+heading),
                 new Box(0,start,width,y-start),input,send,rows,line,heading,zoom);
         }

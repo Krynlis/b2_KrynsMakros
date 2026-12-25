@@ -208,7 +208,7 @@ final class Panel {
         if (screen instanceof InventoryScreen && mc.player!=null) {
             if (marked>=0) {
                 Box b=hotbar(marked);
-                if (b!=null) ui.fill(b.part(1,b.h()-2,b.w()-2,2),on?ACCENT:0xFFEFD092);
+                if (b!=null) ui.fill(b.part(1,b.h()-2,b.w()-2,2),on?ACCENT:MUTED);
             }
             int index=hotbarAt(mx,my);
             if (index>=0) hint=index==marked?"Baumix · Slot "+(index+1)+(on?" · an":" · aus"):
@@ -236,16 +236,14 @@ final class Panel {
         Theme preview=popup==null?mod.settings.theme:popup.palette(mod.settings.theme);
         Ui ui=new Ui(g,font,mx,my,mod.settings.panelColor(),preview);
         Ui modal=ui;
-        if (popup!=null) {
-            mx=my=-1;
-            ui=new Ui(g,font,mx,my,mod.settings.panelColor(),preview);
-        }
+        if (popup!=null || mixEditor!=null || editor!=null)
+            ui=new Ui(g,font,-1,-1,mod.settings.panelColor(),preview);
         hint="";
         if (sorting!=null) sorting.update(mx,my);
         Box rail=controls.rail();
         ui.rail(rail);
         if (controls.tools()!=null) ui.rail(controls.tools());
-        int lineY=links.report().y()-2;
+        int lineY=homes.box.y()+homes.box.h();
         ui.fill(new Box(rail.x(),lineY,rail.w(),1),BORDER);
         if (layout.grouped()) ui.fill(homes.box.part(0,0,1,homes.box.h()),BORDER);
         ui.fill(warps.box.part(0,0,1,warps.box.h()),BORDER);
@@ -277,7 +275,7 @@ final class Panel {
             return;
         }
         if (mixEditor!=null) {
-            mixEditor.draw(ui,g,mx,my,delta);
+            mixEditor.draw(modal,g,mx,my,delta);
             return;
         }
         mod.mix.drawNotice(g);
@@ -288,7 +286,7 @@ final class Panel {
             ui.linkHint(hovered,screen.width/2,bottom,width);
             return;
         }
-        if (editor!=null) editor.draw(ui,g,mx,my,delta);
+        if (editor!=null) editor.draw(modal,g,mx,my,delta);
         if (editor==null && sorting==null && drag==null && mod.status().isEmpty() && mod.settings.hints
                 && ui.over(controls.mixSwitch()) && !mod.settings.mixes.selected().isEmpty()) {
             ui.mixHint(footer,mod.settings.mixes.selected(),"Rechtsklick · Einstellungen");
@@ -297,16 +295,16 @@ final class Panel {
         String info=sorting!=null ? sorting.hint() : editor==null && !mod.status().isEmpty() ? mod.status() :
             (mod.settings.hints || editor!=null ? hint : "");
         if (!info.isEmpty()) {
-            ui.rounded(footer,0xF7132025);
+            ui.rounded(footer,PANEL);
             int cut=info.indexOf("   ");
             if (cut<0 && font.width(info)>166) {
                 int n=font.plainSubstrByWidth(info,166).length();
                 cut=info.lastIndexOf(' ',n);
             }
             if (cut>0) {
-                ui.center(footer.part(0,2,176,12),info.substring(0,cut),TEXT);
-                ui.center(footer.part(0,15,176,12),info.substring(cut).strip(),MUTED);
-            } else ui.center(footer,info,MUTED);
+                ui.caption(footer.part(0,2,176,12),info.substring(0,cut),TEXT);
+                ui.caption(footer.part(0,15,176,12),info.substring(cut).strip(),MUTED);
+            } else ui.caption(footer,info,MUTED);
         }
     }
 
@@ -400,8 +398,8 @@ final class Panel {
             this.kind=kind; this.title=kind.title; this.verb=verb; this.box=box;
             this.visible=Math.max(1,(box.h()-OverlayLayout.HEADER)/rowH);
             this.rowH=rowH;
-            reload=box.part(box.w()-16,1,14,16);
-            add=box.part(box.w()-29,1,13,16);
+            reload=box.control(box.w()-15,3,12);
+            add=box.control(box.w()-29,3,12);
             track=box.part(box.w()-5,OverlayLayout.HEADER,5,rowH*visible);
         }
         List<String> items() {
@@ -433,8 +431,8 @@ final class Panel {
             return this==homes ? Rules.homeLabel(id,mc.getLanguageManager().getSelected()) : mod.settings.display(this==filters,id);
         }
         void draw(Ui ui) {
-            int space=this==filters?6:this==homes?29:17;
-            ui.heading(box.part(7,0,box.w()-7-space,18),title);
+            int space=this==filters?6:this==homes?31:17;
+            ui.fit(box.part(5,0,box.w()-5-space,18),title,TEXT,BODY);
             if (this!=filters) {
                 ui.glyphButton(reload,Icon.REFRESH);
                 if (ui.over(reload)) hint=this==homes?"/homes   Liste aktualisieren":"/warps   Liste aktualisieren";
@@ -450,20 +448,17 @@ final class Panel {
             List<String> entries=items();
             offset=Math.clamp(offset,0,limit());
             if (entries.isEmpty()) {
-                ui.center(box.part(2,29,box.w()-4,14),this==homes?"Keine Homes":"Keine Warps",MUTED);
-                ui.center(box.part(2,43,box.w()-4,14),this==homes?"/homes":"/warps",ACCENT);
+                ui.caption(box.part(2,29,box.w()-4,14),this==homes?"Keine Homes":"Keine Warps",MUTED);
+                ui.caption(box.part(2,43,box.w()-4,14),this==homes?"/homes":"/warps",ACCENT);
             }
             for (int i=0;i<visible && offset+i<entries.size();i++) {
                 String id=entries.get(i+offset);
                 Box r=row(i);
                 boolean hot=ui.over(r) && editor==null && sorting==null;
                 boolean selected=this==filters && id.equals(mod.toggles.filterSlot());
-                if (selected) {
-                    ui.rounded(r,SELECTED);
-                    ui.fill(r.part(0,2,1,r.h()-4),ACCENT);
-                }
+                ui.listRow(r,selected,hot);
                 if (sorting!=null && sorting.section==this) {
-                    if (sorting.id.equals(id)) ui.fill(r,0xBB285147);
+                    if (sorting.id.equals(id)) ui.fill(r,ROW);
                     if (i+offset==sorting.target) {
                         ui.fill(r,HOVER);
                         int line=entries.indexOf(sorting.id)<sorting.target?r.h()-1:0;
@@ -471,7 +466,6 @@ final class Panel {
                     }
                 }
                 if (hot) {
-                    ui.rounded(r,selected?0xD33A6057:HOVER);
                     String cmd="/"+Rules.command(verb,id);
                     String label=titleFor(id);
                     hint=(label.equals(id)?"":ui.clip(label,70)+"  ")+cmd+
@@ -544,8 +538,8 @@ final class Panel {
             int x=section==filters?layout.toolsX():screen.width-133;
             area=new Box(x,section.box.y(),133,81);
             input=area.part(5,25,123,20);
-            cancel=area.part(5,54,60,20);
-            ok=area.part(68,54,60,20);
+            cancel=area.control(5,60,60);
+            ok=area.control(68,60,60);
             if (section!=homes || id.isEmpty()) {
                 field=Ui.input(mod.settings.face.select(mc.font),input,id.isEmpty()?"":section.titleFor(id),"Name");
             }
@@ -555,21 +549,21 @@ final class Panel {
             boolean home=section==homes;
             String title=home?(field==null?(replace?"Hier ersetzen?":"Home löschen?"):"Home setzen"):
                 (section==filters?"Slot "+id:"Warp-Name");
-            ui.frame(area,ROW);
-            ui.text(title,area.x()+6,area.y()+8,121,ACCENT);
+            ui.dialog(area,52);
+            ui.heading(area.part(6,3,121,19),title);
             if (field==null) {
                 ui.center(input,section.titleFor(target),TEXT);
                 hint="/"+Rules.command(replace?"sethome":"delhome",target);
             } else {
-                ui.fill(input,INPUT);
+                ui.dialogInput(input,true);
                 field.extractRenderState(g,x,y,t);
                 hint=home?"Name ohne Leerzeichen   Schließen zum Abbrechen":
                     "/"+Rules.command(section.verb,id)+"   Leeren setzt den Namen zurück";
                 if (home && !field.getValue().isBlank() && !Rules.name(field.getValue().strip()))
                     hint="Erlaubt sind Buchstaben, Ziffern und _ . + -";
             }
-            ui.button(cancel,"Schließen",MUTED);
-            ui.button(ok,field==null?(replace?"Ersetzen":"Löschen"):(home?"Setzen":"Speichern"),field==null?RED:TEXT);
+            ui.button(cancel,"Schließen");
+            ui.button(ok,field==null?(replace?"Ersetzen":"Löschen"):(home?"Setzen":"Speichern"));
         }
 
         void click(MouseButtonEvent e) {

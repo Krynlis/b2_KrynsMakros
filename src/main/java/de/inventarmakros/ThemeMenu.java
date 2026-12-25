@@ -15,8 +15,8 @@ final class ThemeMenu extends OverlayDialog {
     ThemeMenu(int width,int height,Theme current,Predicate<Theme> save) {
         int w=Math.clamp(width-20,280,356);
         area=new Box((width-w)/2,(height-212)/2,w,212);
-        close=area.part(10,184,80,18);
-        apply=area.part(w-95,184,85,18);
+        close=area.control(10,187,80);
+        apply=area.control(w-95,187,85);
         this.save=save;
         selected=current.ordinal();
     }
@@ -48,7 +48,7 @@ final class ThemeMenu extends OverlayDialog {
         return false;
     }
     @Override void draw(Ui ui,int width,int height) {
-        ui.rounded(area,0xFF192128);
+        ui.dialog(area,180);
         ui.heading(area.part(11,4,80,20),"Themes");
         ui.fit(area.part(89,4,area.w()-99,20),error?"Speichern fehlgeschlagen":"Vorschau · "+ALL[selected].label,
             error?RED:MUTED,0.78f);
@@ -59,12 +59,12 @@ final class ThemeMenu extends OverlayDialog {
             ui.swatch(b,i==selected?accent:ui.over(b)?0xFFA8B6BF:0xFF39424D);
             ui.swatch(b.part(1,1,b.w()-2,b.h()-2),0xFF000000|t.surface);
             int sw=(b.w()-14)/3;
-            ui.swatch(b.part(5,4,sw,5),0xFF000000|t.control);
-            ui.swatch(b.part(7+sw,4,sw,5),0xFF000000|t.active);
+            ui.swatch(b.part(5,4,sw,5),t.field());
+            ui.swatch(b.part(7+sw,4,sw,5),t.action(true,false).fill());
             ui.swatch(b.part(9+2*sw,4,sw,5),accent);
             ui.fit(b.part(6,10,b.w()-12,14),t.label,TEXT,0.76f);
         }
-        ui.button(close,"Schließen",MUTED);
-        ui.button(apply,"Übernehmen",ACCENT);
+        ui.button(close,"Schließen");
+        ui.button(apply,"Übernehmen");
     }
 }

@@ -14,8 +14,9 @@ record MixLayout(Box area, int rows) {
         int step=120/rows;
         return area.part(8,58+step*i,area.w()-21,step-1);
     }
-    Box percent(int i) { return row(i).part(area.w()-121,1,55,17); }
-    Box rest(int i) { return row(i).part(area.w()-63,1,40,17); }
+    Box material(int i) { return row(i).part(0,0,183,18); }
+    Box percent(int i) { return row(i).control(area.w()-121,3,55); }
+    Box rest(int i) { return row(i).control(area.w()-63,3,40); }
     Box slider(int i) {
         return rows==4?row(i).part(12,18,269,11):row(i).part(185,0,118,19);
     }

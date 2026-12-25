@@ -308,25 +308,25 @@ public final class Checks {
 
     private static void buttonVisibility(Theme t) {
         int panel=t.color(0xFF192128);
-        for (int label:new int[]{Ui.TEXT,Ui.MUTED,Ui.ACCENT,Ui.HIGHLIGHT,Ui.RED}) {
-            // Close uses MUTED but is always clickable. Disabled paging arrows must stay legible.
-            var normal=t.action(label,true,false);
-            var hover=t.action(label,true,true);
-            var disabled=t.action(label,false,false);
-            eq(disabled,t.action(label,false,true));
-            eq(true,contrast(normal.fill(),panel)>1.55);
-            eq(true,contrast(normal.fill(),t.color(Ui.ROW))>1.25);
-            eq(true,contrast(hover.fill(),normal.fill())>1.15);
-            eq(true,contrast(disabled.fill(),panel)>1.30);
-            for (var style:List.of(normal,hover,disabled)) {
-                eq(255,style.fill()>>>24);
-                eq(255,style.text()>>>24);
-                eq(true,contrast(style.fill(),style.text())>=4.5);
-                if (t==Theme.GRAY) {
-                    for (int c:new int[]{style.fill(),style.text()}) {
-                        eq(c&255,c>>8&255);
-                        eq(c&255,c>>16&255);
-                    }
+        var normal=t.action(true,false);
+        var hover=t.action(true,true);
+        var disabled=t.action(false,false);
+        eq(disabled,t.action(false,true));
+        eq(normal.fill(),disabled.fill());
+        eq(true,normal.text()!=disabled.text());
+        eq(true,contrast(normal.fill(),panel)>1.55);
+        eq(true,contrast(normal.fill(),t.color(Ui.ROW))>1.25);
+        eq(true,contrast(hover.fill(),normal.fill())>1.15);
+        eq(true,contrast(t.field(),t.icon(false))>=4.5);
+        eq(true,contrast(t.rowHover(),t.color(Ui.TEXT))>=4.5);
+        for (var style:List.of(normal,hover,disabled)) {
+            eq(255,style.fill()>>>24);
+            eq(255,style.text()>>>24);
+            eq(true,contrast(style.fill(),style.text())>=4.5);
+            if (t==Theme.GRAY) {
+                for (int c:new int[]{style.fill(),style.text()}) {
+                    eq(c&255,c>>8&255);
+                    eq(c&255,c>>16&255);
                 }
             }
         }
@@ -510,6 +510,8 @@ public final class Checks {
                 boxes.add(controls.links().donate());
                 boxes.add(chat.panel());
                 var mix=controls.mixSwitch();
+                for (var button:List.of(mix,themes,controls.links().repo(),controls.links().donate(),
+                        controls.links().report(),chat.send())) eq(12,button.h());
                 eq(false,boxes.stream().anyMatch(other -> overlap(other,mix)));
                 eq(true,mix.x()>=0 && mix.y()>=0 && mix.x()+mix.w()<=width && mix.y()+mix.h()<=height);
                 boxes.add(mix);
@@ -547,6 +549,9 @@ public final class Checks {
                 var found=new HashMap<String,String>();
                 for (var action:controls.actions()) {
                     var box=action.box();
+                    eq(12,box.h());
+                    eq(action,controls.at(box.x()+1,box.y()+11));
+                    eq(null,controls.at(box.x()+1,box.y()+12));
                     eq(true,box.x()>=0 && box.y()>=0 && box.x()+box.w()<=width && box.y()+box.h()<=height);
                     eq(false,boxes.stream().anyMatch(other -> overlap(other,box)));
                     boxes.add(box);
@@ -690,6 +695,11 @@ public final class Checks {
                 var bar=layout.slider(i);
                 var number=layout.percent(i);
                 var rest=layout.rest(i);
+                eq(false,overlap(layout.material(i),rest));
+                eq(false,overlap(layout.material(i),bar));
+                eq(false,overlap(layout.material(i),number));
+                eq(12,rest.h());
+                eq(rest.h(),number.h());
                 eq(true,row.has(bar.x(),bar.y()));
                 eq(true,row.has(bar.x()+bar.w()-1,bar.y()+bar.h()-1));
                 eq(true,bar.y()>=number.y()+number.h()
@@ -999,8 +1009,8 @@ public final class Checks {
         eq("9",Rules.selectedSlot("INVFILTER   select-slot  9"));
         for (String invalid:List.of("invfilter toggle","invfilter Select-Slot 0","invfilter Select-Slot 10","warp 1"))
             eq(null,Rules.selectedSlot(invalid));
-        eq(92,OverlayLayout.metrics(462).top());
-        eq(3,OverlayLayout.of(640,176).controls(640,324,s).filterRows());
+        eq(68,OverlayLayout.metrics(462).top());
+        eq(5,OverlayLayout.of(640,176).controls(640,324,s).filterRows());
         eq(1,OverlayLayout.of(640,176).controls(640,240,s).filterRows());
         eq(1,OverlayLayout.of(422,176).controls(422,240,s).filterRows());
         eq(true,OverlayLayout.of(576,176).grouped());
@@ -1018,17 +1028,17 @@ public final class Checks {
             if (layout.grouped()) eq(width,layout.toolsX()+layout.rightWidth());
         }
         int rows=s.travelRows(373);
-        eq(18,rows);
-        eq(14,s.travelRows(324));
+        eq(19,rows);
+        eq(15,s.travelRows(324));
         s.scale=75;
         var full=OverlayLayout.of(854,176).controls(854,462,s);
         eq(238,full.rail().w());
         eq(9,full.filterRows());
-        eq(29,s.travelRows(462));
+        eq(31,s.travelRows(462));
         eq(new Ui.Box(0,280,232,182),OverlayLayout.Chat.of(232,462,0,s.chatScale,s.chatLines).panel());
         s.scale=50;
         eq(2*rows,s.travelRows(373));
-        eq(7,OverlayLayout.of(640,176).controls(640,324,s).filterRows());
+        eq(9,OverlayLayout.of(640,176).controls(640,324,s).filterRows());
         s.face=MacroFonts.Face.ARCHIVO;
         s.warps.add("Farm");
         s.rename(false,"Farm","Meine Felder");

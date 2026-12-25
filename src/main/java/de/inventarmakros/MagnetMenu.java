@@ -25,8 +25,8 @@ final class MagnetMenu extends OverlayDialog {
         this.preset=preset;
         area=new Box((width-210)/2,(height-100)/2,210,100);
         bar=area.part(14,32,182,17);
-        close=area.part(10,72,88,18);
-        apply=area.part(112,72,88,18);
+        close=area.control(10,78,88);
+        apply=area.control(112,78,88);
         pending=lookup.get();
     }
 
@@ -94,9 +94,8 @@ final class MagnetMenu extends OverlayDialog {
     void draw(Ui ui,int width,int height) {
         update();
         ui.fill(new Box(0,0,width,height),0x80090E14);
-        ui.rounded(area,0xFF192128);
-        ui.glyph(Icon.MAGNET,area.x()+10,area.y()+10,10);
-        ui.fit(area.part(25,6,118,18),"Magnet · Radius",TEXT,0.9f);
+        ui.dialog(area,69);
+        ui.title(area.part(10,6,133,18),Icon.MAGNET,"Magnet · Radius");
         ui.fill(area.part(10,26,190,1),BORDER);
         if (choices.isEmpty()) {
             String message=pending!=null?"Lade Radien vom Server …":"Keine Radien vom Server erhalten.";
@@ -105,8 +104,6 @@ final class MagnetMenu extends OverlayDialog {
             ui.badge(area.part(152,7,48,16),Integer.toString(value()),true);
             int n=choices.size(), span=bar.w()-8;
             int pos=position(index);
-            ui.fill(bar.part(4,8,span,2),0xFF43565F);
-            ui.fill(bar.part(4,8,pos,2),ACCENT);
             for (int i=0;i<n && n<=9;i++) {
                 ui.fill(bar.part(4+position(i),7,1,4),i<=index?ACCENT:MUTED);
                 ui.badge(tick(i),choices.get(i).toString(),i==index || ui.over(tick(i)));
@@ -115,9 +112,9 @@ final class MagnetMenu extends OverlayDialog {
                 ui.badge(area.part(9,51,48,11),choices.getFirst().toString(),false);
                 ui.badge(area.part(153,51,48,11),choices.getLast().toString(),false);
             }
-            ui.rounded(bar.part(pos,4,8,10),dragging || ui.over(bar)?TEXT:HIGHLIGHT);
+            ui.slider(bar,bar.x()+4,bar.x()+4+span,bar.x()+4+pos,dragging);
         }
-        ui.button(close,"Schließen",MUTED);
-        ui.button(apply,pending!=null?"Lädt …":choices.isEmpty()?"Erneut laden":"Übernehmen",ACCENT,pending==null);
+        ui.button(close,"Schließen");
+        ui.button(apply,pending!=null?"Lädt …":choices.isEmpty()?"Erneut laden":"Übernehmen",pending==null);
     }
 }

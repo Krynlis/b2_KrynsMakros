@@ -7,7 +7,7 @@ Links kannst du [im Inventar chatten](#inventarchat). Rechts sendest du per Klic
 ![Inventarvorschau von Kryn´s Makros mit Chat links, markiertem fünften Hotbar-Slot und aktivem Baumix unter den Werkstationen rechts neben Homes und Warps](docs/Blockstal-Inventar-Baumix-e9a85808.png)
 
 <p align="center">
-  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.9.5/b2_KrynsMakros-1.9.5%2Bmc26.3.jar"><img src="docs/download-1.9.5.svg" width="384" alt="JAR herunterladen · v1.9.5"></a>
+  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.9.6/b2_KrynsMakros-1.9.6%2Bmc26.3.jar"><img src="docs/download-1.9.6.svg" width="384" alt="JAR herunterladen · v1.9.6"></a>
 </p>
 
 <p align="center">
@@ -26,7 +26,7 @@ Noch nie eine Mod installiert? Die **[Windows-Anleitung](docs/Installation.md)**
 | [Minecraft Launcher](https://www.minecraft.net/de-de/download) | Starte die Java Edition in Version **26.3**. |
 | [Fabric Installer](https://fabricmc.net/use/installer/) | Installiere **Fabric Loader ab 0.20.1** für Minecraft **26.3** im Reiter **Client**. |
 | [Fabric API 0.170.0+26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) | Erforderliche Bibliothek. Lege die JAR in den Ordner `mods`. |
-| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.9.5/b2_KrynsMakros-1.9.5%2Bmc26.3.jar) | Lege `b2_KrynsMakros-1.9.5+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
+| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.9.6/b2_KrynsMakros-1.9.6%2Bmc26.3.jar) | Lege `b2_KrynsMakros-1.9.6+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) | **Optional für die Einstellungen im Spiel.** Lege die JAR in `mods`. Öffne dann **Mods → Kryn´s Makros → Einstellungen**. |
 
 Der [offizielle Launcher bringt Java mit](https://docs.fabricmc.net/players/installing-java/windows). Falls dein Launcher eine eigene Java-Installation verlangt, verwende [Java 25](https://adoptium.net/temurin/releases/?version=25).
@@ -36,6 +36,8 @@ Unter Windows liegt der Standardordner bei `%APPDATA%\.minecraft\mods`. Bei eine
 Beim ersten Start wird die optionale Schrift Archivo Black von Google geladen. Hinweise zur lokalen Speicherung und zum Offline-Betrieb stehen unter [Schriften](#schriften).
 
 ## Themes und Schrift
+
+Alle Buttons sind gleich hoch und haben im jeweiligen Theme dieselbe Grundfarbe. Eine feine Linie markiert den gewählten Reiter oder Listeneintrag. Die [Stilregeln](docs/Stilregeln.md) beschreiben die Gestaltung der Menüs und des Inventars.
 
 Klicke unten rechts auf die **Palette links neben dem GitHub-Logo**. Wähle eine der **20 Varianten** und sieh dir die Farben direkt am Inventar an. **Übernehmen** speichert deine Wahl für dieses Minecraft-Profil. **Schließen** oder **Esc** stellt die bisherigen Farben wieder her. Auch in **Mod Menu → Kryn´s Makros → Einstellungen** findest du die Palette. Dort klickst du anschließend auf **Speichern**.
 
@@ -47,7 +49,7 @@ Unter **Allgemein → Schriftart** wählst du die Schrift für die gesamte Mod. 
 
 Oben stehen die vier Schalter **Magnet**, **Autotool**, **Filter** und **Baumix**. Daneben findest du die Reiseziele. Unter der scrollbaren Filterliste stehen **Rucksack und Enderchest** als Paar, **Angenommene Quests** in einer eigenen Zeile zwischen zwei Trennlinien und die drei **Werkstationen** als Gruppe. Auf schmalen Bildschirmen stehen Rucksack und Enderchest oben mittig. Die Schalter, Filter, Quests und Werkstationen wechseln dann nach links über den Chat.
 
-Bei **Magnet**, **Autotool** und **Filter** zeigt **An** in Mint oder **Aus** in Rot die letzte Bestätigung des Servers für diesen Schalter. Das funktioniert auch bei selbst eingegebenen Befehlen und bei geschlossenem Inventar. Ein Strich bedeutet, dass der Server seit dem Verbinden noch keinen Status für diese Funktion gemeldet hat. Ein Klick allein ändert die Anzeige nicht. Der **Baumix** zeigt seinen lokalen Zustand und die gewählte Mischung direkt an.
+Bei **Magnet**, **Autotool** und **Filter** zeigt **An** oder **Aus** die letzte Bestätigung des Servers für diesen Schalter. Das funktioniert auch bei selbst eingegebenen Befehlen und bei geschlossenem Inventar. Ein Strich bedeutet, dass der Server seit dem Verbinden noch keinen Status für diese Funktion gemeldet hat. Ein Klick allein ändert die Anzeige nicht. Der **Baumix** zeigt seinen lokalen Zustand und die gewählte Mischung direkt an.
 
 ### Magnetradius
 
@@ -193,7 +195,7 @@ Klicke unter **Allgemein** auf **Schriftart**, um die verfügbaren Schriften dur
 - **Chatschrift** ändert die Größe der Nachrichten, deiner Eingabe und der Tab-Vorschläge im Inventarchat. Bei 100 % bleibt die bisherige Größe erhalten.
 - **Chatzeilen** legt fest, wie viele Zeilen der Inventarchat anzeigt. Du kannst 1 bis 50 Zeilen wählen. Der Standard ist 11. Die Zeilenzahl bleibt beim Ändern der Schriftgröße gespeichert. Reicht der Platz im aktuellen Inventar nicht aus, zeigt die Mod vorübergehend weniger Zeilen an. Die Vorschau zeigt dir, wie viele im Spielerinventar Platz haben.
 
-Die **Deckkraft** der schiefergrauen Inventarleisten lässt sich in 5-Prozent-Schritten von 20 bis 100 % einstellen. Voreingestellt sind 50 %. Beim Update bleibt eine bereits gespeicherte Deckkraft erhalten. Mint markiert den zuletzt gewählten Filterslot. Meldet der Server beim Einschalten eine Slotnummer, übernimmt die Markierung diese Nummer. Ob der Filter läuft, siehst du am [Schalter](#schalter-und-menüs).
+Die **Deckkraft** der Inventarleisten lässt sich in 5-Prozent-Schritten von 20 bis 100 % einstellen. Voreingestellt sind 50 %. Beim Update bleibt eine bereits gespeicherte Deckkraft erhalten. Eine Linie in der Akzentfarbe markiert den zuletzt gewählten Filterslot. Meldet der Server beim Einschalten eine Slotnummer, übernimmt die Markierung diese Nummer. Ob der Filter läuft, siehst du am [Schalter](#schalter-und-menüs).
 
 - **Arial** ist die Standardschrift für alle Makros und Einstellungen. Eine frühere Auswahl von „Texturpaket“ wechselt automatisch zu Arial. Die Mod nutzt die lokal installierte Schrift oder eine eigene Datei unter `config/inventarmakros/arial.ttf`.
 - **Arial Black** wird bei lokaler Verfügbarkeit angeboten. Die Mod liest die installierte Datei unter Windows aus dem Schriftordner. Alternativ kann eine eigene Kopie unter `config/inventarmakros/ariblk.ttf` liegen.
@@ -205,7 +207,7 @@ Das [Geldschein-Emoji von Twemoji](https://github.com/jdecked/twemoji/blob/main/
 
 ## Selbst bauen
 
-Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.9.5+mc26.3.jar`.
+Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.9.6+mc26.3.jar`.
 
 ## Veröffentlichungen
 

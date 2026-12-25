@@ -299,8 +299,7 @@ final class InventoryChat {
         ui.rail(panel);
         int head=layout.heading();
         if (head>0) {
-            ui.glyph(Icon.BUBBLE,7,panel.y()+(head-9)/2,9);
-            ui.heading(panel.part(20,0,30,head),"Chat");
+            ui.title(panel.part(7,0,43,head),Icon.BUBBLE,"Chat");
             if (panel.w()>=129) {
                 ui.fit(panel.part(panel.w()-56,0,26,head),"Verlauf",MUTED,0.64f);
                 ui.badge(panel.part(panel.w()-25,(head-11)/2,19,11),"↑ ↓",false);
@@ -322,9 +321,8 @@ final class InventoryChat {
             }
             if (offset>0) ui.fill(history.part(history.w()-3,2,1,history.h()-4),ACCENT);
         }
-        ui.rounded(input,focused?INPUT:ui.over(input)?HOVER:ui.shade(0x0F1519));
+        ui.dialogInput(input,focused);
         if (focused) {
-            ui.fill(input.part(2,input.h()-1,input.w()-4,1),ACCENT);
             drawWidget(g,mx,my,delta,false);
         } else if (field!=null && !field.getValue().isBlank()) {
             ui.fit(input.part(4,0,input.w()-8,input.h()),ui.clip(field.getValue(),layout.fieldWidth()),MUTED,0.91f*layout.zoom());
@@ -334,10 +332,9 @@ final class InventoryChat {
             ui.fit(input.part(5,0,input.w()-(badge?32:10),input.h()),
                 input.w()>=114*layout.zoom()?"Nachricht schreiben …":"Chat",MUTED,0.72f*layout.zoom());
         }
-        boolean ready=focused && !field.getValue().isBlank();
-        ui.rounded(send,ui.over(send)||ready?0xF0356E5E:0xDF28534B);
+        ui.buttonBase(send);
         if (send.w()>=48) {
-            ui.fit(send.part(6,0,send.w()-21,send.h()),"Senden",0xFFBAF3DD,0.74f);
+            ui.fit(send.part(6,0,send.w()-21,send.h()),"Senden",TEXT,BODY);
             ui.glyph(Icon.SEND,send.x()+send.w()-13,send.y()+(send.h()-8)/2,8);
         } else ui.glyph(Icon.SEND,send.x()+(send.w()-10)/2,send.y()+(send.h()-10)/2,10);
         if (!error.isBlank()) {

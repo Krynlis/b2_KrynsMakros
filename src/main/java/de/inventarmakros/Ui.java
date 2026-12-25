@@ -25,12 +25,15 @@ final class Ui {
         ADD,REFRESH,BUBBLE,SEND,ALERT,
         CUBE
     }
-    static final int PANEL=0xEA192128, ROW=0xFF242E36, HOVER=0xF039494E, BORDER=0x1CFFFFFF;
+    static final int BUTTON_H=12, GAP=2, INSET=8;
+    static final float TITLE=0.88f, BODY=0.76f, CAPTION=0.68f;
+    static final int PANEL=0xFF192128, ROW=0xFF242E36, HOVER=0xFF39494E, BORDER=0x1CFFFFFF;
     static final int TEXT=0xFFF2F4F3, MUTED=0xFFB9C5CB, ACCENT=0xFF91E4C9, RED=0xFFFF9995, INPUT=0xEE0F1519;
-    static final int LIST_TEXT=0xFFE3E8EA, SELECTED=0xB52E514A, HIGHLIGHT=0xFFA7F4DA;
+    static final int LIST_TEXT=0xFFE3E8EA, HIGHLIGHT=0xFFA7F4DA;
     record Box(int x, int y, int w, int h) {
         boolean has(double px, double py) { return px>=x && px<x+w && py>=y && py<y+h; }
         Box part(int dx,int dy,int width,int height) { return new Box(x+dx,y+dy,width,height); }
+        Box control(int dx,int dy,int width) { return part(dx,dy,width,BUTTON_H); }
     }
     record Links(Box report,Box themes,Box repo,Box donate) {
         URI at(double x,double y) {
@@ -77,10 +80,10 @@ final class Ui {
         g.blit(RenderPipelines.GUI_TEXTURED,OVERLAY,x,y,u,v,size,size,32,32,180,144,theme.icon(hot));
     }
     void glyphButton(Box b,Icon glyph) {
-        if (over(b)) rounded(b,HOVER);
+        buttonBase(b);
         glyph(glyph,b.x+(b.w-8)/2,b.y+(b.h-8)/2,8,over(b));
     }
-    int shade(int rgb) { return (background & 0xFF000000) | rgb; }
+    private int shade(int rgb) { return (background & 0xFF000000) | rgb; }
     void rail(Box b) {
         int split=b.y+b.h/3;
         g.fillGradient(b.x,b.y,b.x+b.w,split,theme.color(shade(0x293840)),theme.color(background));
@@ -104,64 +107,63 @@ final class Ui {
     private void corner(int x,int y,int u,int v,int color) {
         g.blit(RenderPipelines.GUI_TEXTURED,CORNERS,x,y,u,v,2,2,radius,radius,272,272,color);
     }
-    private void railButton(Box b,boolean toggle) {
-        boolean hot=over(b);
-        int fill=theme.action(toggle?ACCENT:TEXT,true,hot).fill();
-        swatch(b,hot?fill:shade(fill & 0xFFFFFF));
+    void buttonBase(Box b) {
+        swatch(b,theme.action(true,over(b)).fill());
     }
     void key(OverlayLayout.Action action) {
         Box b=action.box();
-        railButton(b,false);
-        int pad=b.w<85?4:6;
-        int size=b.h<16?8:10, textX=pad+size+pad;
-        glyph(action.icon(),b.x+pad,b.y+(b.h-size)/2,size,over(b));
+        buttonBase(b);
+        int pad=keyPadding(b), textX=8+2*pad;
+        glyph(action.icon(),b.x+pad,b.y+(b.h-8)/2,8,over(b));
         int room=b.w-textX-pad;
         String label=action.label();
         if (action.icon()==Icon.BOOK && font.width(label)*0.58f>room) label="Quests";
-        fit(b.part(textX,0,room,b.h),label,TEXT,0.75f);
+        fit(b.part(textX,0,room,b.h),label,TEXT,BODY);
     }
 
+    private static int keyPadding(Box b) { return b.w<74?3:b.w<85?4:5; }
     static String switchLabel(String label,String detail) {
         return detail.isBlank()?label:label+" · "+detail;
     }
     void switchKey(Box b,Icon icon,String label,String detail,ServerToggles.State state) {
-        railButton(b,true);
-        int pad=b.w<74?3:b.w<85?4:6;
-        int size=b.w<74 || b.h<16?8:10, textX=pad+size+pad;
-        glyph(icon,b.x+pad,b.y+(b.h-size)/2,size,over(b));
-        int width=b.w<74?17:b.w<85?21:27, height=Math.min(12,b.h-4);
-        var track=b.part(b.w-pad-width,(b.h-height)/2,width,height);
+        buttonBase(b);
+        int pad=keyPadding(b), textX=8+2*pad;
+        glyph(icon,b.x+pad,b.y+(b.h-8)/2,8,over(b));
+        int width=b.w<74?17:b.w<85?21:26;
+        var track=b.part(b.w-pad-width,1,width,b.h-2);
         switchState(track,state);
         Box inside=b.part(textX,0,track.x-b.x-textX-pad,b.h);
         String full=switchLabel(label,detail);
-        if (detail.isBlank() || font.width(full)*0.65f<=inside.w) {
-            fit(inside,full,TEXT,0.75f);
-            return;
+        // The full profile is also shown in the hover hint.
+        if (!detail.isBlank() && font.width(full)*0.65f>inside.w) {
+            String shortened=clip(full,(int)(inside.w/0.65f));
+            full=shortened.length()>label.length()+6?shortened:label;
         }
-        // Keep the label and the entire state visible even when the profile name is long.
-        int top=inside.h/2, inset=inside.h<16?1:0;
-        fit(inside.part(0,0,inside.w,top-inset),label,TEXT,0.7f);
-        float scale=inside.h<16?0.62f:0.68f;
-        fit(inside.part(0,top,inside.w,inside.h-top-inset),clip(detail,(int)(inside.w/0.65f)),MUTED,scale);
+        fit(inside,full,TEXT,BODY);
+    }
+
+    void setting(Box b,String title,boolean on) {
+        buttonBase(b);
+        fit(b.part(5,0,b.w-38,b.h),title,TEXT,BODY);
+        switchState(b.part(b.w-30,1,26,b.h-2),on?ServerToggles.State.ON:ServerToggles.State.OFF);
     }
 
     private void switchState(Box track,ServerToggles.State state) {
+        swatch(track,theme.field());
         if (state==ServerToggles.State.UNKNOWN) {
-            rounded(track,0x97202B32);
             fill(track.part((track.w-5)/2,track.h/2,5,1),MUTED);
             return;
         }
         boolean on=state==ServerToggles.State.ON;
-        int color=on?HIGHLIGHT:0xFFFFB8AF;
-        rounded(track,on?0xFF255248:0xFF503337);
-        int knob=track.w>=27?6:0;
-        if (knob>0) rounded(track.part(on?track.w-knob-3:3,(track.h-knob)/2,knob,knob),color);
+        int color=on?ACCENT:MUTED;
+        int knob=track.w>=26?6:0;
+        if (knob>0) rounded(track.part(on?track.w-knob-2:2,(track.h-knob)/2,knob,knob),color);
         int space=knob>0?knob+3:0;
         Box label=track.part((on?0:space)+1,0,track.w-space-2,track.h);
-        label(font,label,on?"An":"Aus",color,0.70f,true);
+        label(font,label,on?"An":"Aus",color,CAPTION,true);
     }
     void mixHint(Box footer,String name,String help) {
-        rounded(footer,0xF7132025);
+        rounded(footer,PANEL);
         int cx=footer.x+footer.w/2;
         centeredLine(name,cx,footer.y+4,footer.w-10,0.95f,ACCENT);
         centeredLine(help,cx,footer.y+17,footer.w-10,0.75f,MUTED);
@@ -170,7 +172,11 @@ final class Ui {
         label(font,box,label,color,scale,false);
     }
     void heading(Box box,String label) {
-        fit(box,label,ACCENT,0.84f);
+        fit(box,label,TEXT,TITLE);
+    }
+    void title(Box b,Icon icon,String text) {
+        glyph(icon,b.x,b.y+(b.h-10)/2,10);
+        heading(b.part(14,0,b.w-14,b.h),text);
     }
     void badge(Box box,String label,boolean active) {
         rounded(box,active?0x3A91E4C9:0x15FFFFFF);
@@ -180,9 +186,21 @@ final class Ui {
     void logo(int x,int y) { symbol(ICEPHOENIX,x,y,20,false); }
 
     void fill(Box b, int color) { g.fill(b.x,b.y,b.x+b.w,b.y+b.h,theme.color(color)); }
-    void frame(Box b, int color) {
-        fill(b,color);
-        g.outline(b.x,b.y,b.w,b.h,BORDER);
+    void dialog(Box b,int footerY) {
+        rounded(b,PANEL);
+        fill(b.part(INSET,footerY,b.w-2*INSET,1),BORDER);
+    }
+    void listRow(Box b,boolean selected,boolean hot) {
+        if (hot) swatch(b,theme.rowHover());
+        else if (selected) rounded(b,ROW);
+        if (selected) fill(b.part(0,2,1,b.h-4),ACCENT);
+    }
+    void slider(Box bar,int start,int end,int value,boolean focused) {
+        int cy=bar.y+bar.h/2;
+        swatch(new Box(start,cy-1,end-start,2),theme.thumbTrack());
+        if (value>start) fill(new Box(start,cy-1,value-start,2),ACCENT);
+        if (focused || over(bar)) rounded(new Box(value-5,cy-5,10,10),0x4091E4C9);
+        rounded(new Box(value-3,cy-4,6,8),focused || over(bar)?HIGHLIGHT:TEXT);
     }
     void text(String label,int x,int y,int maxWidth,int color) {
         scaled(label,x,y,maxWidth,color,1);
@@ -216,36 +234,39 @@ final class Ui {
     void center(Box b,String label,int color) {
         label(font,b.part(2,0,b.w-4,b.h),clip(label,b.w-4),color,1,true);
     }
-    void button(Box b,String label,int color) {
-        button(b,label,color,true);
+    void caption(Box b,String text,int color) {
+        label(font,b.part(2,0,b.w-4,b.h),text,color,BODY,true);
     }
-    void button(Box b,String label,int color,boolean enabled) {
-        var style=theme.action(color,enabled,over(b));
+    void button(Box b,String label) {
+        button(b,label,true);
+    }
+    void button(Box b,String label,boolean enabled) {
+        var style=theme.action(enabled,over(b));
         swatch(b,style.fill());
-        label(font,b.part(2,0,b.w-4,b.h),label,style.text(),b.h<=16?0.85f:1f,true);
+        label(font,b.part(2,0,b.w-4,b.h),label,style.text(),BODY,true);
     }
     void choice(Box b,String label,boolean selected) {
-        button(b,label,selected?ACCENT:TEXT);
+        button(b,label);
         if (selected) fill(b.part(3,b.h-1,b.w-6,1),ACCENT);
     }
     void dialogInput(Box b,boolean focused) {
-        rounded(b,over(b)?HOVER:ROW);
-        if (focused) fill(b.part(3,b.h-1,b.w-6,1),ACCENT);
+        swatch(b,theme.field());
+        fill(b.part(2,b.h-1,b.w-4,1),focused?ACCENT:over(b)?MUTED:BORDER);
     }
     URI links(Links links,boolean enabled) {
         URI hover=enabled?links.at(mx,my):null;
         Box report=links.report;
-        if (Panel.ISSUES.equals(hover)) rounded(report,HOVER);
-        glyph(Icon.ALERT,report.x+4,report.y+(report.h-10)/2,10,Panel.ISSUES.equals(hover));
-        fit(report.part(18,0,report.w-20,report.h),report.w<62?"Fehler":"Fehler melden",MUTED,0.69f);
-        iconButton(links.themes,PALETTE,12,enabled && over(links.themes));
-        iconButton(links.repo,GITHUB,11,Panel.REPO.equals(hover));
-        iconButton(links.donate,BANKNOTE,11,Panel.DONATE.equals(hover));
+        swatch(report,theme.action(true,Panel.ISSUES.equals(hover)).fill());
+        glyph(Icon.ALERT,report.x+4,report.y+2,8,Panel.ISSUES.equals(hover));
+        fit(report.part(15,0,report.w-18,report.h),report.w<62?"Fehler":"Fehler melden",TEXT,BODY);
+        iconButton(links.themes,PALETTE,9,enabled && over(links.themes));
+        iconButton(links.repo,GITHUB,9,Panel.REPO.equals(hover));
+        iconButton(links.donate,BANKNOTE,9,Panel.DONATE.equals(hover));
         return hover;
     }
 
     private void iconButton(Box box,Identifier texture,int size,boolean highlighted) {
-        if (highlighted) rounded(box,HOVER);
+        swatch(box,theme.action(true,highlighted).fill());
         symbol(texture,box.x+(box.w-size)/2,box.y+(box.h-size)/2,size,highlighted);
     }
 
@@ -272,7 +293,7 @@ final class Ui {
         int height=10+lines.length*10+address.length*10;
         int top=bottom-height;
         g.nextStratum();
-        rounded(new Box(centerX-width/2,top,width,height),0xFF132025);
+        rounded(new Box(centerX-width/2,top,width,height),PANEL);
         int y=top+5;
         var heavy=MacroFonts.Face.ARIAL.loaded?MacroFonts.Face.ARIAL:MacroFonts.Face.ARCHIVO;
         Font caption=donate && heavy.loaded?heavy.select(Minecraft.getInstance().font):font;

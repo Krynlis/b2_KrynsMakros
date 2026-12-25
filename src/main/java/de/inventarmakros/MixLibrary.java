@@ -44,16 +44,16 @@ final class MixLibrary {
     String error() { return error; }
     void clearError() { error=""; }
     boolean dirty() { return !draft.equals(mod.settings.mixes.recipe(name)); }
-    private Box create() { return area.part(area.w()-77,7,69,18); }
-    private Box back() { return area.part(8,201,76,19); }
-    private Box page(int direction) { return area.part(area.w()-(direction<0?86:29),201,21,19); }
+    private Box create() { return area.control(area.w()-77,7,69); }
+    private Box back() { return area.control(8,207,76); }
+    private Box page(int direction) { return area.control(area.w()-(direction<0?86:29),207,21); }
     private Box row(int i) { return area.part(8,44+23*i,area.w()-20,21); }
-    private Box rename(int i) { return row(i).part(area.w()-140,2,68,17); }
-    private Box delete(int i) { return row(i).part(area.w()-70,2,48,17); }
+    private Box rename(int i) { return row(i).control(area.w()-140,4,68); }
+    private Box delete(int i) { return row(i).control(area.w()-70,4,48); }
     private Box input() { return dialog.part(10,27,268,22); }
-    private Box cancel() { return dialog.part(10,76,80,20); }
-    private Box discard() { return dialog.part(99,76,84,20); }
-    private Box confirm() { return dialog.part(192,76,86,20); }
+    private Box cancel() { return dialog.control(10,80,80); }
+    private Box discard() { return dialog.control(99,80,84); }
+    private Box confirm() { return dialog.control(192,80,86); }
 
     private void list() {
         releaseField();
@@ -200,35 +200,34 @@ final class MixLibrary {
 
     void draw(Ui ui,GuiGraphicsExtractor g,int mx,int my,float delta) {
         if (view==View.LIST) {
-            ui.rounded(area,0xFF192128);
-            ui.heading(area.part(10,6,180,20),"Mischungen · "+names.size());
-            ui.button(create(),"+ Neu",ACCENT);
+            ui.dialog(area,199);
+            ui.title(area.part(8,3,180,20),Icon.CUBE,"Mischungen · "+names.size());
+            ui.button(create(),"+ Neu");
             ui.fit(area.part(10,26,area.w()-20,15),"Name anklicken zum Wechseln · Der Hotbar-Slot bleibt gleich.",MUTED,0.76f);
             if (names.isEmpty()) ui.center(row(2),"Mit + Neu erstellst du deine erste Mischung.",MUTED);
             for (int i=0;i<ROWS && offset+i<names.size();i++) {
                 String label=names.get(offset+i);
                 boolean current=label.equals(mod.settings.mixes.selected());
                 Box b=row(i);
-                ui.rounded(b,ui.over(b)?HOVER:current?SELECTED:ROW);
-                if (current) ui.fill(b.part(1,4,2,13),ACCENT);
-                ui.fit(b.part(7,0,b.w()-173,21),label,current?HIGHLIGHT:TEXT,0.86f);
+                ui.listRow(b,current,ui.over(b) && mx<rename(i).x());
+                ui.fit(b.part(7,0,b.w()-173,21),label,TEXT,BODY);
                 int count=mod.settings.mixes.recipe(label).size();
                 ui.fit(b.part(b.w()-163,0,39,21),count+(count==1?" Block":" Blöcke"),MUTED,0.71f);
-                ui.button(rename(i),"Umbenennen",MUTED);
-                ui.button(delete(i),"Löschen",RED);
+                ui.button(rename(i),"Umbenennen");
+                ui.button(delete(i),"Löschen");
             }
             String info=error.isEmpty()?"Beim Wechsel schaltet sich der Baumix aus.":error;
             ui.fit(area.part(10,182,area.w()-20,16),info,error.isEmpty()?MUTED:RED,0.78f);
-            ui.button(back(),quick?"Schließen":"Zurück",MUTED);
+            ui.button(back(),quick?"Schließen":"Zurück");
             if (names.size()>ROWS) {
-                ui.center(area.part(88,201,area.w()-178,19),(offset+1)+"–"+Math.min(offset+ROWS,names.size())+" / "+names.size(),MUTED);
-                ui.button(page(-1),"<",TEXT,offset>0);
-                ui.button(page(1),">",TEXT,offset+ROWS<names.size());
+                ui.caption(area.control(88,207,area.w()-178),(offset+1)+"–"+Math.min(offset+ROWS,names.size())+" / "+names.size(),MUTED);
+                ui.button(page(-1),"‹",offset>0);
+                ui.button(page(1),"›",offset+ROWS<names.size());
             }
             return;
         }
         boolean deleting=view==View.DELETE,unsaved=view==View.UNSAVED;
-        ui.rounded(dialog,0xFF192128);
+        ui.dialog(dialog,71);
         ui.heading(dialog.part(10,3,267,21),switch (view) {
             case RENAME -> "Mischung umbenennen";
             case DELETE -> "Mischung löschen?";
@@ -248,8 +247,8 @@ final class MixLibrary {
             if (!allowed) note=draft.isEmpty()?"Zum Speichern zuerst Blöcke auswählen.":plan.error;
         }
         ui.fit(dialog.part(10,51,268,17),error.isEmpty()?note:error,error.isEmpty() && allowed?MUTED:RED,0.8f);
-        ui.button(cancel(),"Abbrechen",MUTED);
-        if (unsaved) ui.button(discard(),"Verwerfen",RED);
-        ui.button(confirm(),deleting?"Löschen":view==View.RENAME?"Umbenennen":"Speichern",deleting?RED:ACCENT,allowed);
+        ui.button(cancel(),"Abbrechen");
+        if (unsaved) ui.button(discard(),"Verwerfen");
+        ui.button(confirm(),deleting?"Löschen":view==View.RENAME?"Umbenennen":"Speichern",allowed);
     }
 }

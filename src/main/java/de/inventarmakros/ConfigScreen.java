@@ -69,38 +69,32 @@ final class ConfigScreen extends Screen {
     @Override protected void init() {
         card=new Box((width-304)/2,(height-222)/2,304,222);
         themes=null;
-        links=new Links(card.part(163,193,63,21),card.part(228,193,21,21),card.part(251,193,21,21),card.part(274,193,21,21));
+        links=new Links(card.control(163,201,63),card.control(228,201,21),card.control(251,201,21),card.control(274,201,21));
         stopEditing();
     }
 
-    private Box tab(int i) { return card.part(8+58*i,25,56,18); }
-    private Box hideHud() { return card.part(9,46,166,19); }
-    private Box allOn() { return card.part(177,46,57,19); }
-    private Box allOff() { return card.part(236,46,59,19); }
-    private Box inventory(int i) { return card.part(9+144*(i%2),68+17*(i/2),142,16); }
-    private Box previous() { return card.part(190,172,26,18); }
-    private Box next() { return card.part(269,172,26,18); }
+    private Box tab(int i) { return card.control(8+58*i,26,56); }
+    private Box hideHud() { return card.control(9,46,166); }
+    private Box allOn() { return card.control(177,46,57); }
+    private Box allOff() { return card.control(236,46,59); }
+    private Box inventory(int i) { return card.control(9+144*(i%2),68+17*(i/2),142); }
+    private Box previous() { return card.control(190,175,26); }
+    private Box next() { return card.control(269,175,26); }
     private void turnPage(int change) { page=Math.clamp(page+change,0,PAGES-1); }
     private void drawInventories(Ui ui) {
-        Box hud=hideHud();
-        ui.fill(hud,ui.over(hud)?HOVER:ROW);
-        ui.small("Spiel-HUD ausblenden (F1)",hud.x()+5,hud.y()+6,130,TEXT);
-        ui.center(hud.part(135,0,31,19),draft.hideHud?"An":"Aus",draft.hideHud?ACCENT:MUTED);
-        ui.button(allOn(),"Alle an",ACCENT);
-        ui.button(allOff(),"Alle aus",TEXT);
+        ui.setting(hideHud(),"Spiel-HUD ausblenden (F1)",draft.hideHud);
+        ui.fill(card.part(9,63,286,1),BORDER);
+        ui.button(allOn(),"Alle an");
+        ui.button(allOff(),"Alle aus");
         for (int i=0;i<PER_PAGE && page*PER_PAGE+i<InventoryKind.ALL.size();i++) {
             InventoryKind kind=InventoryKind.ALL.get(page*PER_PAGE+i);
-            Box b=inventory(i);
-            boolean on=draft.inventories.contains(kind);
-            ui.fill(b,ui.over(b)?HOVER:ROW);
-            ui.small(kind.label,b.x()+5,b.y()+5,106,on?TEXT:MUTED);
-            ui.center(b.part(112,0,30,16),on?"An":"Aus",on?ACCENT:MUTED);
+            ui.setting(inventory(i),kind.label,draft.inventories.contains(kind));
         }
         String status=draft.inventories.size()+" von "+InventoryKind.ALL.size()+" aktiv";
         ui.small(error.isEmpty()?status:error,card.x()+11,card.y()+178,176,error.isEmpty()?MUTED:RED);
-        ui.button(previous(),"<",TEXT,page>0);
-        ui.center(card.part(216,172,53,18),(page+1)+" / "+PAGES,TEXT);
-        ui.button(next(),">",TEXT,page+1<PAGES);
+        ui.button(previous(),"‹",page>0);
+        ui.caption(card.control(216,175,53),(page+1)+" / "+PAGES,TEXT);
+        ui.button(next(),"›",page+1<PAGES);
     }
 
     private void clickInventories(double x,double y) {
@@ -117,9 +111,9 @@ final class ConfigScreen extends Screen {
         }
     }
     private Box orderRow(Settings.Kind kind) { return card.part(9,74+32*kind.ordinal(),286,29); }
-    private Box reset(Settings.Kind kind) { return orderRow(kind).part(185,4,97,21); }
+    private Box reset(Settings.Kind kind) { return orderRow(kind).control(185,8,97); }
     private Box row(int i) { return card.part(8,51+20*i,274,19); }
-    private Box toggle(int i) { return card.part(9,45+i*14,286,13); }
+    private Box toggle(int i) { return card.control(9,45+i*(BUTTON_H+GAP),286); }
     private Box control(Slider s) { return card.part(9,115+s.ordinal()*15,286,14); }
     private Box track(Slider s) { return control(s).part(124,0,152,14); }
     private void adjust(double x) {
@@ -129,20 +123,17 @@ final class ConfigScreen extends Screen {
     private void drawSlider(Ui ui,Slider s) {
         Box row=control(s),bar=track(s);
         int value=s.value(draft);
-        ui.fill(row,ui.over(row)?HOVER:ROW);
-        ui.fit(row.part(6,0,70,row.h()),s.label,TEXT,0.93f);
-        ui.center(row.part(77,0,42,row.h()),s==Slider.LINES?Integer.toString(value):value+" %",focused==s?ACCENT:TEXT);
+        ui.fit(row.part(6,0,70,row.h()),s.label,TEXT,BODY);
+        ui.caption(row.part(77,0,42,row.h()),s==Slider.LINES?Integer.toString(value):value+" %",focused==s?ACCENT:TEXT);
         int position=(int)Math.round(s.ratio(value)*(bar.w()-1));
-        ui.fill(bar.part(0,6,bar.w(),2),BORDER);
-        ui.fill(bar.part(0,6,position,2),ACCENT);
         int normal=(int)Math.round((bar.w()-1)*s.ratio(s.normal));
         ui.fill(bar.part(normal,4,1,6),MUTED);
-        ui.fill(bar.part(position-2,2,5,10),focused==s||ui.over(row)?TEXT:ACCENT);
+        ui.slider(bar,bar.x(),bar.x()+bar.w()-1,bar.x()+position,focused==s || ui.over(row));
     }
-    private Box save() { return card.part(8,193,74,21); }
-    private Box cancel() { return card.part(85,193,74,21); }
-    private Box up() { return card.part(284,51,14,18); }
-    private Box down() { return card.part(284,152,14,18); }
+    private Box save() { return card.control(8,201,74); }
+    private Box cancel() { return card.control(85,201,74); }
+    private Box up() { return card.control(284,54,14); }
+    private Box down() { return card.control(284,155,14); }
     private Box input(int i) { return row(i).part(112,1,160,17); }
     private int count() { return tab==1?9:listedWarps.size(); }
     private String id(int i) { return tab==1?Integer.toString(i+1):listedWarps.get(i); }
@@ -172,25 +163,20 @@ final class ConfigScreen extends Screen {
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta) {
         Theme preview=themes==null?draft.theme:themes.palette(draft.theme);
         Ui ui=new Ui(g,draft.face.select(font),themes==null?mx:-1,themes==null?my:-1,PANEL,preview);
-        ui.frame(card,PANEL);
+        ui.dialog(card,194);
         ui.logo(card.x()+7,card.y()+2);
-        ui.text("Kryn´s Makros",card.x()+31,card.y()+9,185,TEXT);
-        ui.text("BlocksTal.de",card.x()+223,card.y()+9,78,MUTED);
+        ui.heading(card.part(31,2,185,20),"Kryn´s Makros");
+        ui.caption(card.part(224,2,76,20),"BlocksTal.de",MUTED);
         for (int i=0;i<TABS.length;i++) ui.choice(tab(i),TABS[i],i==tab);
         String info="Nur auf BlocksTal.de aktiv";
         if (tab==0) {
             boolean[] values={draft.enabled,draft.autoHomes,draft.autoPages,draft.hints};
-            for (int i=0;i<SWITCHES.length;i++) {
-                Box b=toggle(i);
-                ui.fill(b,ui.over(b)?HOVER:ROW);
-                ui.fit(b.part(6,0,225,b.h()),SWITCHES[i],TEXT,0.95f);
-                ui.center(b.part(232,0,54,b.h()),values[i]?"An":"Aus",values[i]?ACCENT:MUTED);
-            }
+            for (int i=0;i<SWITCHES.length;i++) ui.setting(toggle(i),SWITCHES[i],values[i]);
             Box choose=toggle(4);
-            ui.fill(choose,ui.over(choose)?HOVER:ROW);
-            ui.fit(choose.part(6,0,112,choose.h()),"Schriftart",TEXT,0.95f);
+            ui.buttonBase(choose);
+            ui.fit(choose.part(5,0,112,choose.h()),"Schriftart",TEXT,BODY);
             MacroFonts.Face active=draft.face.effective();
-            ui.center(choose.part(123,0,163,choose.h()),active.loaded?active.label:"Unicode",ACCENT);
+            ui.caption(choose.part(165,0,115,choose.h()),active.loaded?active.label:"Unicode",TEXT);
             Slider previewSlider=focused;
             for (Slider s:Slider.values()) {
                 drawSlider(ui,s);
@@ -209,8 +195,8 @@ final class ConfigScreen extends Screen {
                     : chat.rows()==1?"1 Chatzeile sichtbar":chat.rows()+" Chatzeilen sichtbar";
             }
             Box sample=card.part(9,175,69,17);
-            ui.fill(sample,0xFF77969B);
-            ui.fill(sample,draft.panelColor());
+            ui.rounded(sample,0xFF77969B);
+            ui.rounded(sample,draft.panelColor());
             ui.fit(sample.part(6,0,61,sample.h()),chatPreview?"Hallo!":"Basis",TEXT,scale);
             if (ui.over(choose)) info=draft.face.next()==active
                 ? "Keine weitere Schrift verfügbar" : "Weiter zu "+draft.face.next().label;
@@ -223,12 +209,12 @@ final class ConfigScreen extends Screen {
             for (Settings.Kind kind:Settings.Kind.values()) {
                 Box b=orderRow(kind);
                 boolean custom=draft.custom(kind);
-                ui.fill(b,ROW);
-                ui.text(kind.title,b.x()+6,b.y()+5,172,TEXT);
+                ui.rounded(b,ROW);
+                ui.heading(b.part(6,1,172,14),kind.title);
                 String original=kind==Settings.Kind.FILTERS?"Slot 1 bis 9":"Serverreihenfolge";
                 ui.small(custom?"Eigene Reihenfolge":original,b.x()+6,b.y()+17,172,custom?ACCENT:MUTED);
-                if (custom) ui.button(reset(kind),"Zurücksetzen",ACCENT);
-                else ui.center(reset(kind),"Standard",MUTED);
+                if (custom) ui.button(reset(kind),"Zurücksetzen");
+                else ui.caption(reset(kind),"Standard",MUTED);
             }
             info="Anzeigenamen bleiben erhalten.";
         } else {
@@ -241,18 +227,17 @@ final class ConfigScreen extends Screen {
                 for (int i=0;i<6 && offset+i<count();i++) {
                     Box r=row(i);
                     String id=id(offset+i);
-                    ui.fill(r,ui.over(r)?HOVER:ROW);
-                    ui.text(tab==1?"Slot "+id:"/warp "+id,r.x()+5,r.y()+6,103,MUTED);
+                    ui.listRow(r,i==editing,ui.over(r));
+                    ui.fit(r.part(5,0,103,r.h()),tab==1?"Slot "+id:"/warp "+id,MUTED,BODY);
                     Box input=input(i);
-                    ui.fill(input,INPUT);
+                    ui.dialogInput(input,i==editing);
                     if (i==editing) {
-                        g.outline(input.x(),input.y(),input.w(),input.h(),ACCENT);
                         field.extractRenderState(g,mx,my,delta);
-                    } else ui.text(draft.display(tab==1,id),input.x()+4,input.y()+5,152,TEXT);
+                    } else ui.fit(input.part(4,0,152,input.h()),draft.display(tab==1,id),TEXT,BODY);
                 }
                 if (count()>6) {
-                    ui.button(up(),"▲",TEXT,offset>0);
-                    ui.button(down(),"▼",TEXT,offset+6<count());
+                    ui.button(up(),"▲",offset>0);
+                    ui.button(down(),"▼",offset+6<count());
                     ui.fill(card.part(290,73,2,75),BORDER);
                     int size=Math.max(6,75*6/count());
                     ui.fill(card.part(289,73+offset*(75-size)/(count()-6),4,size),ACCENT);
@@ -262,9 +247,9 @@ final class ConfigScreen extends Screen {
                 }
             }
         }
-        if (tab!=0 && tab!=INVENTORIES) ui.center(card.part(9,174,286,15),error.isEmpty()?info:error,error.isEmpty()?MUTED:RED);
-        ui.button(save(),"Speichern",ACCENT);
-        ui.button(cancel(),"Abbrechen",TEXT);
+        if (tab!=0 && tab!=INVENTORIES) ui.caption(card.part(9,174,286,15),error.isEmpty()?info:error,error.isEmpty()?MUTED:RED);
+        ui.button(save(),"Speichern");
+        ui.button(cancel(),"Abbrechen");
         ui.linkHint(ui.links(links,true),card.x()+card.w()/2,links.report().y()-2,286);
         if (themes!=null) {
             g.nextStratum();
