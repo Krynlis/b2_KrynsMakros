@@ -2,21 +2,31 @@
 
 Client-Mod für Minecraft Java 26.3 mit Fabric. Die Makros erscheinen im normalen Spielerinventar auf **BlocksTal.de**. Im Einzelspieler und auf anderen Servern bleiben sie aus.
 
-[Mod herunterladen](https://github.com/Krynlis/Inventarmakros/releases/latest) · [Fehler melden](https://github.com/Krynlis/Inventarmakros/issues/new) · [GitHub Sponsors](https://github.com/sponsors/Krynlis)
+[Mod herunterladen](https://github.com/Krynlis/Inventarmakros/releases/latest) · [Alle benötigten Downloads](#installation) · [Fehler melden](https://github.com/Krynlis/Inventarmakros/issues/new) · [GitHub Sponsors](https://github.com/sponsors/Krynlis)
+
+## Installation
+
+| Download für Minecraft Java 26.3 | Wofür brauche ich das? |
+| --- | --- |
+| [Minecraft Launcher](https://www.minecraft.net/de-de/download) | Starte die Java Edition in Version **26.3**. |
+| [Fabric Installer](https://fabricmc.net/use/installer/) | Installiere **Fabric Loader ab 0.20.1** für Minecraft **26.3** im Reiter **Client**. |
+| [Fabric API 0.170.0+26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) | Erforderliche Bibliothek. Lege die JAR in den Ordner `mods`. |
+| [b2_Inventarmakros 1.1.0 herunterladen](https://github.com/Krynlis/Inventarmakros/releases/download/v1.1.0/b2_Inventarmakros-1.1.0%2Bmc26.3.jar) | Lege die Mod-JAR ebenfalls in `mods`. Ersetze eine frühere Version. Deine Einstellungen bleiben erhalten. |
+| [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) | **Optional, für die Einstellungen im Spiel.** Lege die JAR in `mods`. Öffne dann **Mods → b2_Inventarmakros → Einstellungen**. |
+
+Der [offizielle Launcher bringt Java mit](https://docs.fabricmc.net/players/installing-java/windows). Falls dein Launcher eine eigene Java-Installation verlangt, verwende [Java 25](https://adoptium.net/temurin/releases/?version=25).
+
+Unter Windows liegt der Standardordner bei `%APPDATA%\.minecraft\mods`. Bei einem eigenen Spielverzeichnis verwende den dortigen Ordner `mods`. Starte das Fabric-Profil für 26.3, verbinde dich mit `BlocksTal.de` und öffne das Spielerinventar bei geschlossenem Rezeptbuch. Gib einmal `/warps` ein oder klicke auf die beiden Pfeile neben **Warps**.
+
+Beim ersten Start wird die optionale Schrift Archivo Black von Google geladen. Hinweise zur lokalen Speicherung und zum Offline-Betrieb stehen unter [Schriften](#schriften).
+
+## Vorschau
 
 ![Vorschau der Makros am Bildschirmrand](docs/Vorschau.png)
 
 *Layoutvorschau mit Archivo Black bei 85 %, Beispielnamen und schematischem Inventar. Die Seitenleisten haben einen schwarzen Hintergrund mit 80 % Deckkraft.*
 
-## Installation
-
-1. Verwende Minecraft 26.3 mit Fabric Loader ab 0.20.1 und Fabric API für 26.3. Getestet wurde mit Fabric API 0.170.0+26.3.
-2. Lege die JAR aus den Releases in den Ordner `mods` deines Minecraft-Profils. Ersetze eine frühere Version vollständig. Die bisherigen Einstellungen bleiben erhalten. Für die Einstellungen kannst du zusätzlich Mod Menu 21.0.3 installieren.
-3. Starte das Spiel, verbinde dich über `BlocksTal.de` und öffne das Spielerinventar bei geschlossenem Rezeptbuch. Gib einmal `/warps` ein oder klicke auf die beiden Pfeile neben **Warps**.
-
 Die Spalten sind fest am Bildschirmrand verankert. Bei weniger als 442 GUI-Pixeln Breite können sie ins Inventar ragen. Verkleinere in diesem Fall die GUI-Skalierung. Die beiden linken Listen nutzen die verfügbare Höhe.
-
-Beim ersten Start wird die optionale Schrift Archivo Black von Google geladen. Hinweise zur lokalen Speicherung und zum Offline-Betrieb stehen unter **Schriften**.
 
 ## Bedienung
 
