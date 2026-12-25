@@ -34,10 +34,10 @@ Die **Fabric API** ist eine Bibliothek, die Kryn´s Makros zum Starten braucht. 
 | Was du anklickst | Welche Datei in Downloads liegen sollte |
 | --- | --- |
 | [Fabric API für 26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) → **Download** | `fabric-api-0.170.0+26.3.jar` |
-| [Kryn´s Makros direkt herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.10.0/b2_KrynsMakros-1.10.0%2Bmc26.3.jar) | `b2_KrynsMakros-1.10.0+mc26.3.jar` |
+| [Kryn´s Makros direkt herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.10.1/b2_KrynsMakros-1.10.1%2Bmc26.3.jar) | `b2_KrynsMakros-1.10.1+mc26.3.jar` |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) → **Download** | `modmenu-21.0.3.jar` (optional) |
 
-Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die [GitHub-Veröffentlichung](https://github.com/Krynlis/b2_KrynsMakros/releases/latest) kommst, lade unter **Assets** nur `b2_KrynsMakros-1.10.0+mc26.3.jar` herunter. Die **Source code**-Archive enthalten den Quellcode für Entwickler.
+Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die [GitHub-Veröffentlichung](https://github.com/Krynlis/b2_KrynsMakros/releases/latest) kommst, lade unter **Assets** nur `b2_KrynsMakros-1.10.1+mc26.3.jar` herunter. Die **Source code**-Archive enthalten den Quellcode für Entwickler.
 
 **Die JAR-Dateien bleiben geschlossen.** Auch wenn Windows ein Archivsymbol anzeigt, kannst du sie unverändert kopieren.
 
@@ -106,14 +106,14 @@ Klicke im Spielerinventar mit der mittleren Maustaste auf einen freien Hotbar-Sl
 
 - **Umbenennen** — Klicke im Inventar mit rechts auf einen Warp oder Filter. Gib deinen Anzeigenamen ein und bestätige mit **Enter**. Ein Rechtsklick auf ein Home öffnet die Löschbestätigung.
 - **Sortieren** — Drücke auf einem Listeneintrag das Mausrad herunter und halte es gedrückt. Ziehe den Eintrag an die neue Position in derselben Liste und lasse los. Die Linie zeigt die Zielposition. Am oberen und unteren Rand scrollt die Liste beim Ziehen weiter. Mit **Esc** brichst du ab.
-- **mcMMO** — Im Reiter **mcMMO** schaltest du Level, Abklingzeiten und automatische Abfragen einzeln ein oder aus. Aktiviere **Server-Sidebar ausblenden**, wenn du nur die kompakte Anzeige sehen möchtest. Klicke auf **Speichern** und schließe das Inventar. Mit `/mcstats` und `/mccooldown` kannst du die Anzeige manuell aktualisieren.
+- **mcMMO** — Im Reiter **mcMMO** schaltest du Level, Abklingzeiten und automatische Abfragen einzeln ein oder aus. Stelle **HUD-Größe** und **HUD-Deckkraft** mit den beiden Reglern ein. Die Vorschau zeigt sofort, wie sich die Anzeige im Spiel ändert. Aktiviere **Server-Sidebar ausblenden**, wenn du nur die kompakte Anzeige sehen möchtest. Klicke auf **Speichern** und schließe das Inventar. Mit `/mcstats` und `/mccooldown` kannst du die Anzeige manuell aktualisieren.
 - **Zurücksetzen** — Öffne in den Einstellungen **Sortierung**, wähle bei der gewünschten Liste **Zurücksetzen** und klicke auf **Speichern**. Deine Anzeigenamen und die anderen Listen bleiben erhalten.
 
 ## Update
 
 1. Beende Minecraft und öffne den Ordner `mods` wie in Schritt 4.
 2. Verschiebe die bisherige JAR von Kryn´s Makros aus diesem Ordner, beispielsweise in einen Sicherungsordner. Es darf nur eine Version dieser Mod in `mods` sein.
-3. Lege die [neue JAR](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.10.0/b2_KrynsMakros-1.10.0%2Bmc26.3.jar) hinein. **Behalte den Ordner `config/inventarmakros`**. Er enthält deine Einstellungen und Anzeigenamen.
+3. Lege die [neue JAR](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.10.1/b2_KrynsMakros-1.10.1%2Bmc26.3.jar) hinein. **Behalte den Ordner `config/inventarmakros`**. Er enthält deine Einstellungen und Anzeigenamen.
 4. Starte mit dem Fabric-Profil für 26.3. Bereits passende Versionen von Fabric API und Mod Menu kannst du weiterverwenden.
 
 ## Wenn etwas nicht klappt

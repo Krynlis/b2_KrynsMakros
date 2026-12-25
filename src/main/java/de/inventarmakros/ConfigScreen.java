@@ -27,7 +27,10 @@ final class ConfigScreen extends Screen {
     private double wheel;
     private enum Slider {
         LIST("Listenschrift",100), CHAT("Chatschrift",100),
-        LINES("Chatzeilen",Settings.DEFAULT_CHAT_LINES), OPACITY("Deckkraft",Settings.DEFAULT_OPACITY);
+        LINES("Chatzeilen",Settings.DEFAULT_CHAT_LINES), OPACITY("Deckkraft",Settings.DEFAULT_OPACITY),
+        MC_SIZE("HUD-Größe",100), MC_ALPHA("HUD-Deckkraft",Settings.DEFAULT_MC_OPACITY);
+        static final List<Slider> GENERAL=List.of(LIST,CHAT,LINES,OPACITY);
+        static final List<Slider> HUD=List.of(MC_SIZE,MC_ALPHA);
         final String label;
         final int normal;
         Slider(String label,int normal) { this.label=label; this.normal=normal; }
@@ -38,13 +41,15 @@ final class ConfigScreen extends Screen {
                 case CHAT -> cfg.chatScale;
                 case LINES -> cfg.chatLines;
                 case OPACITY -> cfg.opacity;
+                case MC_SIZE -> cfg.mcScale;
+                case MC_ALPHA -> cfg.mcOpacity;
             };
         }
         double ratio(int value) {
             return switch (this) {
-                case LIST, CHAT -> (value-50)/100.0;
+                case LIST, CHAT, MC_SIZE -> (value-50)/100.0;
                 case LINES -> (value-1.0)/(Settings.MAX_CHAT_LINES-1);
-                case OPACITY -> (value-20)/80.0;
+                case OPACITY, MC_ALPHA -> (value-20)/80.0;
             };
         }
         void set(Settings cfg,double ratio) {
@@ -53,6 +58,8 @@ final class ConfigScreen extends Screen {
                 case CHAT -> cfg.chatScale=Settings.slider(ratio);
                 case LINES -> cfg.chatLines=Settings.lineSlider(ratio);
                 case OPACITY -> cfg.opacity=Settings.opacitySlider(ratio);
+                case MC_SIZE -> cfg.mcScale=Settings.slider(ratio);
+                case MC_ALPHA -> cfg.mcOpacity=Settings.opacitySlider(ratio);
             }
         }
         void step(Settings cfg,int direction) { set(cfg,ratio(value(cfg)+direction*(this==LINES?1:5))); }
@@ -75,16 +82,20 @@ final class ConfigScreen extends Screen {
 
     private Box tab(int i) { return card.control(9+48*i,26,46); }
     private Box mmo(int index) { return card.control(9,47+17*index,286); }
-    private void drawMmo(Ui ui) {
+    private void drawMmo(GuiGraphicsExtractor g,Ui ui) {
         ui.setting(mmo(0),"Skill-Level im Spiel",draft.mcLevels);
         ui.setting(mmo(1),"Abklingzeiten im Spiel",draft.mcCooldowns);
         ui.setting(mmo(2),"mcMMO automatisch abfragen",draft.mcAuto);
         ui.setting(mmo(3),"Server-Sidebar ausblenden",draft.hideSidebar);
-        ui.fill(card.part(9,117,286,1),BORDER);
-        ui.fit(card.part(13,122,278,12),"Oben rechts im Spiel",ACCENT,TITLE);
-        ui.fit(card.part(13,136,278,12),"Level und Restzeiten aktualisieren sich über Servermeldungen.",TEXT,BODY);
-        ui.fit(card.part(13,149,278,12),"Neu laden mit /mcstats und /mccooldown.",TEXT,BODY);
-        ui.fit(card.part(13,162,278,12),"Die Sidebar lässt sich unabhängig davon ausblenden.",MUTED,BODY);
+        ui.fill(card.part(9,113,286,1),BORDER);
+        for (Slider slider:sliders()) drawSlider(ui,slider);
+        McMmoHud.preview(g,ui,draft,card.part(132,146,163,45));
+        ui.fit(card.part(14,147,113,13),"Vorschau",ACCENT,TITLE);
+        if (!error.isEmpty()) ui.fit(card.part(14,161,113,26),error,RED,BODY);
+        else {
+            ui.fit(card.part(14,161,113,12),"Nur für das mcMMO-HUD",TEXT,BODY);
+            ui.fit(card.part(14,174,113,12),"Text bleibt gut sichtbar.",MUTED,BODY);
+        }
     }
     private Box hideHud() { return card.control(9,46,166); }
     private Box allOn() { return card.control(177,46,57); }
@@ -126,7 +137,14 @@ final class ConfigScreen extends Screen {
     private Box reset(Settings.Kind kind) { return orderRow(kind).control(185,8,97); }
     private Box row(int i) { return card.part(8,51+20*i,274,19); }
     private Box toggle(int i) { return card.control(9,45+i*(BUTTON_H+GAP),286); }
-    private Box control(Slider s) { return card.part(9,115+s.ordinal()*15,286,14); }
+    private List<Slider> sliders() {
+        return switch (tab) {
+            case 0 -> Slider.GENERAL;
+            case MCMMO -> Slider.HUD;
+            default -> List.of();
+        };
+    }
+    private Box control(Slider s) { return card.part(9,115+sliders().indexOf(s)*15,286,14); }
     private Box track(Slider s) { return control(s).part(124,0,152,14); }
     private void adjust(double x) {
         Box bar=track(dragging);
@@ -190,7 +208,7 @@ final class ConfigScreen extends Screen {
             MacroFonts.Face active=draft.face.effective();
             ui.caption(choose.part(165,0,115,choose.h()),active.loaded?active.label:"Unicode",TEXT);
             Slider previewSlider=focused;
-            for (Slider s:Slider.values()) {
+            for (Slider s:sliders()) {
                 drawSlider(ui,s);
                 if (ui.over(control(s))) previewSlider=s;
             }
@@ -217,8 +235,7 @@ final class ConfigScreen extends Screen {
         } else if (tab==INVENTORIES) {
             drawInventories(ui);
         } else if (tab==MCMMO) {
-            drawMmo(ui);
-            info=draft.mcAuto?"Beim Verbinden und nach Einsatz einer Fähigkeit":"Nur eigene Befehle und Servermeldungen";
+            drawMmo(g,ui);
         } else if (tab==3) {
             ui.small("Im Inventar mit gedrücktem Mausrad verschieben.",card.x()+11,card.y()+55,282,TEXT);
             for (Settings.Kind kind:Settings.Kind.values()) {
@@ -262,7 +279,7 @@ final class ConfigScreen extends Screen {
                 }
             }
         }
-        if (tab!=0 && tab!=INVENTORIES) ui.caption(card.part(9,174,286,15),error.isEmpty()?info:error,error.isEmpty()?MUTED:RED);
+        if (tab!=0 && tab!=INVENTORIES && tab!=MCMMO) ui.caption(card.part(9,174,286,15),error.isEmpty()?info:error,error.isEmpty()?MUTED:RED);
         ui.button(save(),"Speichern");
         ui.button(cancel(),"Abbrechen");
         ui.linkHint(ui.links(links,true),card.x()+card.w()/2,links.report().y()-2,286);
@@ -289,7 +306,7 @@ final class ConfigScreen extends Screen {
             themes=new ThemeMenu(width,height,draft.theme,theme->{ draft.theme=theme; return true; });
             return true;
         }
-        if (tab==0) for (Slider s:Slider.values()) if (control(s).has(x,y)) {
+        for (Slider s:sliders()) if (control(s).has(x,y)) {
             focused=s;
             if (track(s).has(x,y)) { dragging=s; adjust(x); }
             return true;
@@ -344,7 +361,7 @@ final class ConfigScreen extends Screen {
     }
     @Override public boolean mouseScrolled(double x,double y,double dx,double dy) {
         if (themes!=null) return true;
-        if (tab==0) for (Slider s:Slider.values()) if (control(s).has(x,y)) {
+        for (Slider s:sliders()) if (control(s).has(x,y)) {
             focused=s;
             s.step(draft,(int)Math.signum(dy));
             return true;

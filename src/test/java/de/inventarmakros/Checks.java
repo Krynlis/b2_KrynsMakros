@@ -946,6 +946,42 @@ public final class Checks {
         System.out.println("Block catalog: "+catalog);
     }
 
+    private static void mcMmoScaling() {
+        var cfg=new Settings();
+        cfg.opacity=25;
+        cfg.scale=55;
+        cfg.chatScale=120;
+        eq(100,cfg.mcScale);
+        eq(80,cfg.mcOpacity);
+        eq(0xCC192128,cfg.mcPanelColor());
+        for (int percent=50;percent<=150;percent+=5) {
+            var normal=McMmoHud.Layout.of(854,431,13,2,percent);
+            eq(percent/100f,normal.scale());
+            eq(102,normal.width());
+            eq(180,normal.height(2));
+            for (int[] screen:List.of(new int[]{320,158},new int[]{320,209},new int[]{660,338},new int[]{854,431})) {
+                for (int count:List.of(0,1,13,McMmo.ORDER.size())) {
+                    for (int clocks:List.of(0,1,3,10)) {
+                        var layout=McMmoHud.Layout.of(screen[0],screen[1],count,clocks,percent);
+                        eq(true,layout.scale()>=0.5f && layout.scale()<=percent/100f);
+                        eq(true,layout.height(clocks)*layout.scale()<=screen[1]+0.001f);
+                        eq(true,layout.width()*layout.scale()<=screen[0]/2-7+0.001f);
+                        eq(true,layout.rows()*layout.columns()>=count && layout.cell()>=72);
+                        eq(true,layout.line()>=8 && layout.clockLine()>=10);
+                    }
+                }
+            }
+        }
+        cfg.mcScale=145;
+        cfg.mcOpacity=20;
+        eq(0x33192128,cfg.mcPanelColor());
+        cfg.mcOpacity=100;
+        eq(0xFF192128,cfg.mcPanelColor());
+        eq(0x40232E37,cfg.panelColor());
+        eq(55,cfg.scale);
+        eq(120,cfg.chatScale);
+    }
+
     private static void mcMmo() {
         var cfg=new Settings();
         var data=new McMmo();
@@ -1055,6 +1091,7 @@ public final class Checks {
 
     public static void main(String[] args) throws Exception {
         mcMmo();
+        mcMmoScaling();
         minecraftInventory();
         mixSearch();
         mixSliders();
@@ -1257,6 +1294,18 @@ public final class Checks {
             Files.writeString(file,"{\"scale\":85,\"face\":\"PACK\"}");
             Settings old=Settings.load(file);
             eq(100,old.chatScale);
+            eq(100,old.mcScale);
+            eq(80,old.mcOpacity);
+            Files.writeString(file,"{\"mcScale\":-20,\"mcOpacity\":145}");
+            eq(50,Settings.load(file).mcScale);
+            eq(100,Settings.load(file).mcOpacity);
+            Files.writeString(file,"{\"mcScale\":200,\"mcOpacity\":-10}");
+            eq(150,Settings.load(file).mcScale);
+            eq(20,Settings.load(file).mcOpacity);
+            old.mcScale=115;
+            old.mcOpacity=35;
+            eq(115,old.copy().mcScale);
+            eq(35,old.copy().mcOpacity);
             eq(11,old.chatLines);
             old.chatLines=17;
             old.chatScale=135;
@@ -1277,6 +1326,8 @@ public final class Checks {
             eq(7,Settings.load(file).mixSlot);
             eq(old.mixes.current(),Settings.load(file).mixes.current());
             eq(80,Settings.load(file).opacity);
+            eq(115,Settings.load(file).mcScale);
+            eq(35,Settings.load(file).mcOpacity);
             eq(135,Settings.load(file).chatScale);
             eq(17,Settings.load(file).chatLines);
             eq(85,Settings.load(file).scale);

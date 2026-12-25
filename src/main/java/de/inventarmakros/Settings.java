@@ -20,6 +20,8 @@ final class Settings {
     int opacity=DEFAULT_OPACITY;
     boolean hideHud=true;
     boolean mcLevels=true,mcCooldowns=true,mcAuto=true,hideSidebar=false;
+    static final int DEFAULT_MC_OPACITY=80;
+    int mcScale=100,mcOpacity=DEFAULT_MC_OPACITY;
     Map<String,Integer> skillLevels=new LinkedHashMap<>();
     int mixSlot=-1;
     MixProfiles mixes=new MixProfiles();
@@ -36,6 +38,7 @@ final class Settings {
         return 1+(int)Math.round((MAX_CHAT_LINES-1)*Math.clamp(ratio,0.0,1.0));
     }
     static int opacitySlider(double ratio) { return 20+5*(int)Math.round(16*Math.clamp(ratio,0.0,1.0)); }
+    int mcPanelColor() { return Math.round(255*mcOpacity/100f)<<24 | 0x192128; }
     int panelColor() { return Math.round(255*opacity/100f)<<24 | 0x232E37; }
     List<String> homes = new ArrayList<>(), warps = new ArrayList<>();
     Map<String,String> warpNames = new LinkedHashMap<>(), filterNames = new LinkedHashMap<>();
@@ -101,6 +104,8 @@ final class Settings {
         s.chatScale=slider((s.chatScale-50.0)/100);
         s.chatLines=Math.clamp(s.chatLines,1,MAX_CHAT_LINES);
         s.opacity=opacitySlider((s.opacity-20.0)/80);
+        s.mcScale=slider((s.mcScale-50.0)/100);
+        s.mcOpacity=opacitySlider((s.mcOpacity-20.0)/80);
         if (s.mixSlot<0 || s.mixSlot>8) s.mixSlot=-1;
         if (s.mixes==null) s.mixes=new MixProfiles();
         s.mixes.restore(s.materials);

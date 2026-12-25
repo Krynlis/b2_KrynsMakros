@@ -113,54 +113,104 @@ final class McMmoHud {
         if (data.quiet(kind,now)) automaticBoard=objective;
     }
 
+    // Layout in unscaled GUI units. Reserve the right margin, effect icons and hotbar
+    // in screen units, so zooming the HUD never moves its anchor or covers those areas.
+    record Layout(float scale,int columns,int rows,int cell,int line,int clockLine) {
+        int width() { return columns*cell+6; }
+        int height(int clocks) { return fixed(rows,clocks)+rows*line+clocks*clockLine; }
+        private static int fixed(int rows,int clocks) {
+            return (rows>0?17:0)+(clocks>0?5:0)+(rows>0 && clocks>0?2:0);
+        }
+        static Layout of(int screenWidth,int height,int count,int clocks,int percent) {
+            int room=screenWidth/2-7;
+            int fixed=fixed(count,clocks);
+            float requested=percent/100f;
+            float one=Math.min(room/102f,height/(float)Math.max(1,fixed+8*count+10*clocks));
+            int half=Math.ceilDiv(count,2);
+            float two=Math.min(room/150f,height/(float)Math.max(1,fixed+8*half+10*clocks));
+            boolean split=count>1 && (fixed+count*10+clocks*13)*requested>height
+                && two>=Math.min(one,requested);
+            int rows=split?half:count, columns=split?2:1;
+            float scale=Math.min(requested,split?two:one);
+            int cell=Math.min(96,((int)(room/scale+0.0001f)-6)/columns);
+            int space=(int)(height/scale+0.0001f)-fixed;
+            int line=rows==0?10:Math.min(10,(space-10*clocks)/rows);
+            int clockLine=clocks==0?13:Math.min(13,(space-line*rows)/clocks);
+            return new Layout(scale,columns,rows,cell,line,clockLine);
+        }
+    }
+
+    private static void timer(Ui ui,Box row,String name,String value) {
+        ui.glyph(Icon.CLOCK,row.x()+4,row.y()+(row.h()-7)/2,7);
+        ui.fit(row.part(14,0,58,row.h()),name,TEXT,BODY);
+        ui.right(row.part(72,0,24,row.h()),value,ACCENT,BODY);
+    }
+
+    private static void skill(Ui ui,Box row,String skill,String value,boolean bright) {
+        if (bright) {
+            ui.fill(row,0x3828524B);
+            ui.fill(row.part(0,0,1,row.h()),ACCENT);
+        }
+        ui.fit(row.part(3,0,row.w()-29,row.h()),skill,bright?HIGHLIGHT:TEXT,CAPTION);
+        ui.right(row.part(row.w()-26,0,23,row.h()),value,ACCENT,BODY);
+    }
+
+    static void preview(GuiGraphicsExtractor g,Ui ui,Settings cfg,Box area) {
+        ui.rounded(area,0xFF77969B);
+        float zoom=cfg.mcScale/100f;
+        var pose=g.pose();
+        pose.pushMatrix();
+        try {
+            pose.translate(area.x()+(area.w()-102*zoom)/2,area.y()+(area.h()-27*zoom)/2).scale(zoom);
+            ui.rounded(new Box(0,0,102,27),cfg.mcPanelColor());
+            timer(ui,new Box(0,2,102,13),"Baumfäller","2:32");
+            skill(ui,new Box(3,15,96,10),"Holzfällen","96",false);
+        } finally { pose.popMatrix(); }
+    }
+
     static void draw(GuiGraphicsExtractor g,Settings cfg,McMmo data,int top,long now) {
         int count=cfg.mcLevels?data.levels.size()-(data.levels.containsKey(McMmo.POWER)?1:0):0;
         int clocks=cfg.mcCooldowns?data.timers.size():0;
         if (count==0 && clocks==0) return;
+        Layout layout=Layout.of(g.guiWidth(),g.guiHeight()-top-26,count,clocks,cfg.mcScale);
         g.nextStratum();
         Ui ui=new Ui(g,cfg.face.select(Minecraft.getInstance().font),-1,-1,PANEL,cfg.theme);
-        int height=g.guiHeight()-top-26;
-        int y=top;
-        int columns=count>0 && 16+count*10+clocks*13>height?2:1;
-        int rows=Math.ceilDiv(count,columns);
-        int line=Math.clamp((height-21)/Math.max(1,rows+clocks),7,10);
-        int cell=Math.min(96,(g.guiWidth()/2-18)/columns);
-        int w=columns*cell+6,x=g.guiWidth()-w-5;
-        int backdrop=0xCE192128;
+        var pose=g.pose();
+        pose.pushMatrix();
+        try {
+            pose.translate(g.guiWidth()-5,top).scale(layout.scale());
+            drawPanels(ui,layout,data,clocks,cfg.mcPanelColor(),now);
+        } finally { pose.popMatrix(); }
+    }
+
+    private static void drawPanels(Ui ui,Layout layout,McMmo data,int clocks,int backdrop,long now) {
+        int y=0;
         if (clocks>0) {
-            int clockH=Math.min(13,Math.max(line,(height-rows*line-23)/clocks));
-            Box card=new Box(g.guiWidth()-107,y,102,clocks*clockH+5);
+            int clockH=layout.clockLine();
+            Box card=new Box(-102,0,102,clocks*clockH+5);
             ui.rounded(card,backdrop);
             int i=0;
             for (var entry:data.timers.entrySet()) {
-                int dy=2+(i++)*clockH;
-                var timer=entry.getValue();
-                ui.glyph(Icon.CLOCK,card.x()+4,y+dy+(clockH-7)/2,7);
-                ui.fit(card.part(14,dy,58,clockH),entry.getKey(),TEXT,BODY);
-                ui.right(card.part(72,dy,24,clockH),timer.text(now),ACCENT,BODY);
+                timer(ui,card.part(0,2+(i++)*clockH,102,clockH),entry.getKey(),entry.getValue().text(now));
             }
-            y+=card.h()+2;
+            y=card.h()+2;
         }
-        if (count==0) return;
-        Box panel=new Box(x,y,w,rows*line+17);
+        int rows=layout.rows();
+        if (rows==0) return;
+        int w=layout.width(),cell=layout.cell(),line=layout.line();
+        Box panel=new Box(-w,y,w,rows*line+17);
         ui.rounded(panel,backdrop);
         ui.fit(panel.part(6,1,44,12),"mcMMO",ACCENT,BODY);
         Integer total=data.levels.get(McMmo.POWER);
         ui.right(panel.part(w-52,1,46,12),total==null?"Level":"Σ "+total,TEXT,BODY);
         ui.fill(panel.part(5,13,w-10,1),BORDER);
-        if (columns==2) ui.fill(panel.part(w/2,16,1,rows*line-1),BORDER);
+        if (layout.columns()==2) ui.fill(panel.part(w/2,16,1,rows*line-1),BORDER);
         int i=0;
-        for (String skill:McMmo.ORDER) {
-            Integer level=data.levels.get(skill);
+        for (String name:McMmo.ORDER) {
+            Integer level=data.levels.get(name);
             if (level==null) continue;
-            int dx=3+i/rows*cell,dy=15+i%rows*line;
-            boolean bright=data.highlight(skill,now);
-            if (bright) {
-                ui.fill(panel.part(dx,dy,cell,line),0x3828524B);
-                ui.fill(panel.part(dx,dy,1,line),ACCENT);
-            }
-            ui.fit(panel.part(dx+3,dy,cell-29,line),skill,bright?HIGHLIGHT:TEXT,CAPTION);
-            ui.right(panel.part(dx+cell-26,dy,23,line),level.toString(),ACCENT,BODY);
+            Box row=panel.part(3+i/rows*cell,15+i%rows*line,cell,line);
+            skill(ui,row,name,level.toString(),data.highlight(name,now));
             i++;
         }
     }
