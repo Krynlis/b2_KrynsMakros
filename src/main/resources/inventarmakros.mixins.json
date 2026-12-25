@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "de.inventarmakros.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["EffectsMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

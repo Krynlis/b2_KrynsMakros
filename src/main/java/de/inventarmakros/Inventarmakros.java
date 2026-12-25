@@ -1,0 +1,235 @@
+package de.inventarmakros;
+
+import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.suggestion.Suggestion;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.message.v1.*;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.network.chat.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import java.nio.file.*;
+import java.util.*;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
+
+public final class Inventarmakros implements ClientModInitializer {
+    static final Logger LOG=LoggerFactory.getLogger("Inventarmakros");
+    static Inventarmakros instance;
+    Settings settings;
+    final WarpReader warps = new WarpReader();
+    private HomeReader homes = new HomeReader();
+    private Path file;
+    private ClientPacketListener connection;
+    private long nextHomeCheck, lastLookup=-10000, lookupId;
+    private boolean readOnly, deletingLast;
+    private String notification="";
+    private long expires;
+    static long now() { return System.nanoTime()/1_000_000L; }
+
+    @Override public void onInitializeClient() {
+        instance=this;
+        // The game profile is available after Minecraft has initialized.
+        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+            clearSession();
+            if (handler.getServerData()!=null && Rules.server(handler.getServerData().ip)) {
+                config();
+                connection=handler;
+            }
+        });
+        ClientPlayConnectionEvents.DISCONNECT.register((handler,client) -> clearSession());
+        ClientSendMessageEvents.COMMAND.register(this::outgoing);
+        ClientReceiveMessageEvents.GAME.register((message,overlay) -> {
+            if (!overlay && active()) incoming(message);
+        });
+        ClientTickEvents.END_CLIENT_TICK.register(this::tick);
+        ScreenEvents.AFTER_INIT.register((client,screen,width,height) -> {
+            if (screen instanceof InventoryScreen inv && active()) {
+                new Panel(this,inv).attach();
+                if (settings.autoHomes && nextHomeCheck==0 && now()-lastLookup>4500) nextHomeCheck=now();
+            }
+        });
+    }
+
+    Settings config() {
+        if (settings!=null) return settings;
+        file=FabricLoader.getInstance().getConfigDir().resolve("inventarmakros")
+            .resolve(Minecraft.getInstance().getUser().getProfileId()+".json");
+        try {
+            settings=Settings.load(file);
+        } catch (Exception ex) {
+            LOG.error("Konfiguration konnte nicht gelesen werden. Original bleibt erhalten.",ex);
+            settings=new Settings();
+            readOnly=true;
+        }
+        return settings;
+    }
+
+    boolean save(Settings changed) {
+        try {
+            if (readOnly) throw new java.io.IOException("Konfiguration konnte nicht geladen werden.");
+            changed.save(file);
+            settings=changed;
+            if (!changed.enabled) clearRequests();
+            return true;
+        } catch (Exception ex) {
+            LOG.error("Einstellungen konnten nicht gespeichert werden",ex);
+            notifyUser("Speichern fehlgeschlagen. Prüfe die Konfigurationsdatei.");
+            return false;
+        }
+    }
+
+    private void clearRequests() {
+        warps.reset();
+        homes=new HomeReader();
+        nextHomeCheck=0;
+        deletingLast=false;
+        lastLookup=-10000;
+        lookupId++;
+    }
+
+    private void clearSession() {
+        clearRequests();
+        connection=null;
+        expires=0;
+    }
+
+    boolean active() {
+        return connection!=null && settings!=null && settings.enabled
+            && Minecraft.getInstance().getConnection()==connection
+            && connection.getServerData()!=null && Rules.server(connection.getServerData().ip);
+    }
+
+    public static boolean visible(Screen screen) {
+        if (!(screen instanceof InventoryScreen) || instance==null || !instance.active()) return false;
+        for (var child:screen.children()) if (child instanceof RecipeBookComponent<?> book && book.isVisible()) return false;
+        return true;
+    }
+
+    void notifyUser(String text) {
+        notification=text;
+        expires=now()+3600;
+    }
+    String status() { return now()<expires ? notification : ""; }
+
+    void send(String command, boolean close) {
+        if (!active()) return;
+        Minecraft mc=Minecraft.getInstance();
+        if (close && mc.gui.screen() instanceof InventoryScreen inv) inv.onClose();
+        if (active()) connection.sendCommand(command);
+    }
+
+    private void outgoing(String raw) {
+        if (!active()) return;
+        long time=now();
+        String command=raw.strip().replaceFirst("^/","");
+        warps.request(command,time);
+        if (command.equalsIgnoreCase("homes")) {
+            homes.start(time);
+            deletingLast=false;
+            lookupId++;
+            nextHomeCheck=0;
+        }
+        String[] parts=command.split("\\s+");
+        if (parts.length!=2 || !Rules.name(parts[1])) return;
+        if ("sethome".equalsIgnoreCase(parts[0]) || "delhome".equalsIgnoreCase(parts[0])) {
+            lookupId++;
+            homes=new HomeReader();
+            deletingLast="delhome".equalsIgnoreCase(parts[0]) && settings.homes.size()==1
+                && settings.homes.getFirst().equalsIgnoreCase(parts[1]);
+            if (settings.autoHomes) nextHomeCheck=time+850;
+            notifyUser("Befehl gesendet   /"+command);
+        }
+    }
+
+    private void incoming(Component msg) {
+        long time=now();
+        if (warps.busy()) warps.message(msg.getString(),time);
+        if (homes.active()) {
+            List<String> links=new ArrayList<>();
+            msg.visit((style,word) -> {
+                String value=switch (style.getClickEvent()) {
+                    case ClickEvent.RunCommand run -> run.command();
+                    case ClickEvent.SuggestCommand suggest -> suggest.command();
+                    case null, default -> "";
+                };
+                if (value.matches("(?i)^/?home\\s+\\S+$")) links.add(value);
+                return Optional.empty();
+            },Style.EMPTY);
+            homes.message(msg.getString(),links,time);
+        }
+    }
+
+    private void updateHomes(List<String> fresh) {
+        if (!settings.homes.equals(fresh)) {
+            settings.homes=new ArrayList<>(fresh);
+            save(settings);
+        }
+    }
+
+    private void lookup() {
+        long id=++lookupId;
+        lastLookup=now();
+        ClientPacketListener handler=connection;
+        // The leading slash must remain part of the suggestion packet, but not the command root.
+        StringReader reader=new StringReader("/home ");
+        reader.skip();
+        var provider=handler.getSuggestionsProvider();
+        var context=handler.getCommands().parse(reader,provider).getContext().build(reader.getString());
+        provider.customSuggestion(context).orTimeout(5,TimeUnit.SECONDS).whenComplete((result,err) ->
+            Minecraft.getInstance().execute(() -> {
+                if (id!=lookupId || !active() || connection!=handler || err!=null || result==null) return;
+                var online=handler.getOnlinePlayers().stream()
+                    .map(p -> Rules.key(p.getProfile().name())).collect(Collectors.toSet());
+                var all=result.getList().stream().map(Suggestion::getText).toList();
+                var fresh=Rules.suggestions(all,online);
+                if (!fresh.isEmpty() || (deletingLast && all.isEmpty())) updateHomes(fresh);
+                // Empty tab replies can mean either zero homes or disabled completions.
+                else if (all.isEmpty() && !settings.homes.isEmpty())
+                    notifyUser("Keine Tab-Vorschläge. Mit /homes prüfen.");
+                deletingLast=false;
+            }));
+    }
+
+    private void tick(Minecraft mc) {
+        if (!active()) return;
+        long time=now();
+        if (nextHomeCheck!=0 && time>=nextHomeCheck && mc.gui.screen() instanceof InventoryScreen) {
+            nextHomeCheck=0;
+            if (settings.autoHomes && !homes.active()) lookup();
+        }
+        if (homes.active()) {
+            List<String> result=homes.finish(time);
+            if (result!=null) {
+                updateHomes(result);
+                notifyUser(result.size()+" Homes eingelesen");
+            } else if (!homes.active()) {
+                if (settings.autoHomes) nextHomeCheck=time;
+                notifyUser("Keine lesbare Liste von /homes erhalten.");
+            }
+        }
+        if (warps.busy()) {
+            List<String> result=warps.finish(time);
+            if (result!=null) {
+                settings.warps=result;
+                if (save(settings)) notifyUser(result.size()+" Warps eingelesen");
+            } else {
+                int next=warps.next(time,settings.autoPages);
+                if (next>0) send("warps "+next,false);
+            }
+        }
+        String error=warps.takeError();
+        if (error!=null) {
+            notifyUser(error);
+            mc.gui.hud.getChat().addClientSystemMessage(Component.literal("[Inventarmakros] "+error));
+        }
+    }
+}

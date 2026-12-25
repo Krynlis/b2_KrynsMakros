@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "inventarmakros",
+  "version": "1.0.0+mc26.3",
+  "name": "Inventarmakros",
+  "authors": ["Krynlis"],
+  "contact": {
+    "homepage": "https://github.com/Krynlis/Inventarmakros",
+    "sources": "https://github.com/Krynlis/Inventarmakros",
+    "issues": "https://github.com/Krynlis/Inventarmakros/issues"
+  },
+  "description": "Homes, Warps, Inventarfilter und Schnellzugriffe im Spielerinventar auf BlocksTal.de.",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["de.inventarmakros.Inventarmakros"],
+    "modmenu": ["de.inventarmakros.ModMenuIntegration"]
+  },
+  "mixins": ["inventarmakros.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "suggests": { "modmenu": ">=21.0.0" }
+}

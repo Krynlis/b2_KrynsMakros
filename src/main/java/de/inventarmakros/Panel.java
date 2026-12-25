@@ -1,0 +1,326 @@
+package de.inventarmakros;
+
+import java.net.URI;
+import java.util.*;
+import net.fabricmc.fabric.api.client.screen.v1.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.input.*;
+import static de.inventarmakros.Ui.*;
+
+final class Panel {
+    static final URI DONATE=URI.create("https://github.com/sponsors/Krynlis");
+    private static final List<String> SLOTS=List.of("1","2","3","4","5","6","7","8","9");
+    private static final String[] LABELS={"Spawn","Rucksack","Enderchest","Filter an/aus","Autotool","Angenomme Quests"};
+    private static final String[] ACTIONS={"spawn","pv","ec","invfilter toggle","autotool","quests tagebuch"};
+    private final Minecraft mc=Minecraft.getInstance();
+    private final InventoryScreen screen;
+    private final Inventarmakros mod;
+    private final Box[] actions;
+    private final Box donate,footer;
+    private final Section homes,warps,filters;
+    private final List<Section> sections;
+    private Section drag;
+    private int dragOffset,held=-1;
+    private Editor editor;
+    private String hint="";
+
+    Panel(Inventarmakros mod, InventoryScreen screen) {
+        this.screen=screen;
+        this.mod=mod;
+        int center=screen.width/2, right=screen.width-104, bottom=screen.height;
+        actions=new Box[]{new Box(0,0,152,19),new Box(center-88,0,86,19),
+                          new Box(center+2,0,86,19),new Box(right,0,104,19),
+                          new Box(right,bottom-16,53,16),new Box(right,168,104,19)};
+        int rows=Math.max(1,(bottom-44)/12);
+        homes=new Section("Homes","home",new Box(0,23,75,bottom-23),rows,12);
+        warps=new Section("Warps","warp",new Box(77,23,75,bottom-23),rows,12);
+        filters=new Section("Inventarfilter","filter",new Box(right,23,104,141),8,15);
+        sections=List.of(homes,warps,filters);
+        donate=new Box(right+56,bottom-16,48,16);
+        footer=new Box(center-88,bottom-30,176,30);
+    }
+
+    void attach() {
+        ScreenEvents.afterExtract(screen).register((s,g,x,y,t) -> draw(g,x,y,t));
+        ScreenMouseEvents.allowMouseClick(screen).register((s,e) -> {
+            if (!Inventarmakros.visible(s)) return true;
+            if (!hit(e.x(),e.y()) && editor==null) return true;
+            held=e.button();
+            if (!screen.getMenu().getCarried().isEmpty()) {
+                mod.notifyUser("Lege zuerst den Gegenstand ab.");
+                return false;
+            }
+            click(e);
+            return false;
+        });
+        ScreenMouseEvents.allowMouseDrag(screen).register((s,e,dx,dy) -> {
+            if (held!=e.button()) return true;
+            if (drag!=null) drag.move(e.y()-dragOffset);
+            else if (editor!=null && editor.field!=null) editor.field.mouseDragged(e,dx,dy);
+            return false;
+        });
+        ScreenMouseEvents.allowMouseRelease(screen).register((s,e) -> {
+            if (e.button()!=held) return true;
+            held=-1;
+            drag=null;
+            if (editor!=null && editor.field!=null) editor.field.mouseReleased(e);
+            return false;
+        });
+        ScreenMouseEvents.allowMouseScroll(screen).register((s,x,y,dx,dy) -> {
+            if (!Inventarmakros.visible(s)) return true;
+            if (editor!=null) return false;
+            for (Section section:sections) if (section.box.has(x,y)) {
+                section.scroll(dy);
+                return false;
+            }
+            return !hit(x,y);
+        });
+        ScreenKeyboardEvents.allowKeyPress(screen).register((s,e) -> {
+            if (editor==null || !Inventarmakros.visible(s)) return true;
+            if (e.isEscape()) editor=null;
+            else if (e.isConfirmation()) {
+                if (editor.field!=null) editor.apply();
+            } else if (editor.field!=null) editor.field.keyPressed(e);
+            return false;
+        });
+        ScreenKeyboardEvents.allowCharType(screen).register((s,e) -> {
+            if (editor==null || !Inventarmakros.visible(s)) return true;
+            if (editor.field!=null) editor.field.charTyped(e);
+            return false;
+        });
+    }
+
+    private boolean hit(double x,double y) {
+        if (donate.has(x,y)) return true;
+        for (Box b:actions) if (b.has(x,y)) return true;
+        for (Section section:sections) if (section.box.has(x,y)) return true;
+        return false;
+    }
+
+    private void draw(GuiGraphicsExtractor g,int mx,int my,float delta) {
+        if (!Inventarmakros.visible(screen)) return;
+        g.nextStratum();
+        Ui ui=new Ui(g,mc.font,mx,my);
+        hint="";
+        for (int i=0;i<actions.length;i++)
+            if (ui.button(actions[i],LABELS[i],TEXT)) hint="/"+ACTIONS[i];
+        for (Section section:sections) section.draw(ui);
+        if (ui.button(donate,"Spenden",MUTED)) hint="GitHub Sponsors   /   Krynlis";
+        if (editor!=null) editor.draw(ui,g,mx,my,delta);
+        String info=editor==null && !mod.status().isEmpty() ? mod.status() :
+            (mod.settings.hints || editor!=null ? hint : "");
+        if (!info.isEmpty()) {
+            ui.fill(footer,PANEL);
+            int cut=info.indexOf("   ");
+            if (cut<0 && mc.font.width(info)>166) {
+                int n=mc.font.plainSubstrByWidth(info,166).length();
+                cut=info.lastIndexOf(' ',n);
+            }
+            if (cut>0) {
+                ui.center(footer.part(0,2,176,12),info.substring(0,cut),TEXT);
+                ui.center(footer.part(0,15,176,12),info.substring(cut).strip(),MUTED);
+            } else ui.center(footer,info,MUTED);
+        }
+    }
+
+    private void click(MouseButtonEvent e) {
+        if (editor!=null) { editor.click(e); return; }
+        if (e.button()==0) {
+            if (donate.has(e.x(),e.y())) {
+                ConfirmLinkScreen.confirmLinkNow(screen,DONATE,false);
+                return;
+            }
+            for (int i=0;i<actions.length;i++) if (actions[i].has(e.x(),e.y())) {
+                mod.send(ACTIONS[i],i<3 || i==5);
+                return;
+            }
+        }
+        for (Section section:sections) if (section.box.has(e.x(),e.y())) {
+            section.click(e);
+            return;
+        }
+    }
+
+    private final class Section {
+        final String title,verb;
+        final Box box,reload,add,track;
+        final int visible,rowH;
+        int offset;
+        double wheel;
+
+        Section(String title,String verb,Box box,int visible,int rowH) {
+            this.title=title; this.verb=verb; this.box=box;
+            this.visible=visible; this.rowH=rowH;
+            reload=box.part(box.w()-18,2,16,16);
+            add=box.part(box.w()-34,2,16,16);
+            track=box.part(box.w()-7,20,6,rowH*visible);
+        }
+        List<String> items() {
+            if (this==homes) return mod.settings.homes;
+            return this==warps ? mod.settings.warps : SLOTS;
+        }
+        int limit() { return Math.max(0,items().size()-visible); }
+        void scroll(double dy) {
+            wheel+=dy;
+            int steps=(int)wheel;
+            wheel-=steps;
+            offset=Math.clamp(offset-steps,0,limit());
+        }
+        Box thumb() {
+            int length=Math.max(9,track.h()*visible/Math.max(visible,items().size()));
+            int top=(track.h()-length)*offset/Math.max(1,limit());
+            return track.part(1,top,3,length);
+        }
+        void move(double top) {
+            int range=track.h()-thumb().h();
+            if (range>0) offset=Math.clamp(Math.round((top-track.y())*limit()/range),0,limit());
+        }
+        Box row(int i) { return box.part(2,20+i*rowH,box.w()-9,rowH); }
+        String titleFor(String id) { return this==homes ? id : mod.settings.display(this==filters,id); }
+        void draw(Ui ui) {
+            ui.frame(box,PANEL);
+            ui.small(title,box.x()+5,box.y()+6,this==filters?94:36,ACCENT);
+            if (this!=filters) {
+                ui.refresh(reload);
+                if (ui.over(reload)) hint=this==homes?"/homes   Liste aktualisieren":"/warps   Liste aktualisieren";
+                if (this==homes) {
+                    if (ui.over(add)) { ui.fill(add,HOVER); hint="Home am aktuellen Standort setzen"; }
+                    ui.center(add,"+",TEXT);
+                } else if (mod.warps.busy()) {
+                    ui.text("...",box.x()+41,box.y()+5,15,ACCENT);
+                    if (ui.over(box)) hint=mod.warps.progress();
+                }
+            }
+            ui.fill(box.part(1,18,box.w()-2,1),BORDER);
+            List<String> entries=items();
+            offset=Math.clamp(offset,0,limit());
+            if (entries.isEmpty()) {
+                ui.center(box.part(2,29,box.w()-4,14),this==homes?"Keine Homes":"Keine Warps",MUTED);
+                ui.center(box.part(2,43,box.w()-4,14),this==homes?"/homes":"/warps",ACCENT);
+            }
+            for (int i=0;i<visible && offset+i<entries.size();i++) {
+                String id=entries.get(i+offset);
+                Box r=row(i);
+                boolean hot=ui.over(r) && editor==null;
+                if (hot) {
+                    ui.fill(r,HOVER);
+                    String cmd="/"+Rules.command(verb,id);
+                    String label=titleFor(id);
+                    hint=(label.equals(id)?"":ui.clip(label,70)+"  ")+cmd+
+                        (this==homes?"   Rechtsklick zum Löschen":"   Rechtsklick zum Umbenennen");
+                }
+                int y=r.y()+(rowH-7)/2;
+                boolean slot=this==filters;
+                if (slot) ui.small(id,r.x()+4,y,10,ACCENT);
+                ui.small(titleFor(id),r.x()+(slot?16:3),y,r.w()-(slot?18:5),hot?ACCENT:TEXT);
+            }
+            if (limit()>0) {
+                ui.fill(track.part(2,0,1,track.h()),BORDER);
+                ui.fill(thumb(),ui.over(track)||drag==this?ACCENT:MUTED);
+            }
+        }
+
+        void click(MouseButtonEvent e) {
+            double x=e.x(),y=e.y();
+            offset=Math.min(offset,limit());
+            if (e.button()==0) {
+                if (this==homes && add.has(x,y)) { editor=new Editor(this,""); return; }
+                if (this!=filters && reload.has(x,y)) {
+                    if (this==warps && mod.warps.busy()) return;
+                    mod.send(this==homes?"homes":"warps",false);
+                    return;
+                }
+                if (limit()>0 && track.has(x,y)) {
+                    drag=this;
+                    Box thumb=thumb();
+                    dragOffset=y>=thumb.y() && y<thumb.y()+thumb.h() ? (int)y-thumb.y() : thumb.h()/2;
+                    move(y-dragOffset);
+                    return;
+                }
+                if (items().isEmpty() && y>=box.y()+20) {
+                    if (this!=warps || !mod.warps.busy()) mod.send(this==homes?"homes":"warps",false);
+                    return;
+                }
+            }
+            for (int i=0;i<visible && i+offset<items().size();i++) if (row(i).has(x,y)) {
+                String id=items().get(i+offset);
+                if (e.button()==0) mod.send(Rules.command(verb,id),this!=filters);
+                else if (e.button()==1) editor=new Editor(this,id);
+                return;
+            }
+        }
+    }
+
+    private final class Editor {
+        final Section section;
+        final String id;
+        final Box area,input,cancel,ok;
+        EditBox field;
+        boolean replace;
+        String target;
+
+        Editor(Section section,String id) {
+            this.section=section;
+            this.id=id;
+            target=id;
+            area=section==filters ? section.box.part(0,0,104,81) : new Box(24,23,104,81);
+            input=area.part(5,25,94,20);
+            cancel=area.part(5,54,30,20);
+            ok=area.part(38,54,61,20);
+            if (section!=homes || id.isEmpty()) {
+                field=Ui.input(mc.font,input,id.isEmpty()?"":section.titleFor(id),"Name");
+            }
+        }
+
+        void draw(Ui ui,GuiGraphicsExtractor g,int x,int y,float t) {
+            boolean home=section==homes;
+            String title=home?(field==null?(replace?"Hier ersetzen?":"Home löschen?"):"Home setzen"):
+                (section==filters?"Slot "+id:"Warp-Name");
+            ui.frame(area,ROW);
+            ui.text(title,area.x()+6,area.y()+8,95,ACCENT);
+            if (field==null) {
+                ui.center(input,target,TEXT);
+                hint="/"+Rules.command(replace?"sethome":"delhome",target);
+            } else {
+                ui.fill(input,INPUT);
+                field.extractRenderState(g,x,y,t);
+                hint=home?"Name ohne Leerzeichen   /   Esc zum Abbrechen":
+                    "/"+Rules.command(section.verb,id)+"   Leeren setzt den Namen zurück";
+                if (home && !field.getValue().isBlank() && !Rules.name(field.getValue().strip()))
+                    hint="Erlaubt sind Buchstaben, Ziffern und _ . + -";
+            }
+            ui.button(cancel,"Esc",MUTED);
+            ui.button(ok,field==null?(replace?"Ersetzen":"Löschen"):(home?"Setzen":"Speichern"),field==null?RED:TEXT);
+        }
+
+        void click(MouseButtonEvent e) {
+            if (e.button()!=0) return;
+            if (cancel.has(e.x(),e.y())) { editor=null; return; }
+            if (ok.has(e.x(),e.y())) { apply(); return; }
+            if (field!=null && input.has(e.x(),e.y())) field.mouseClicked(e,false);
+        }
+
+        void apply() {
+            if (field==null) mod.send(Rules.command(replace?"sethome":"delhome",target),false);
+            else if (section==homes) {
+                target=field.getValue().strip();
+                if (!Rules.name(target)) return;
+                if (mod.settings.homes.stream().anyMatch(target::equalsIgnoreCase)) {
+                    field=null;
+                    replace=true;
+                    return;
+                }
+                mod.send(Rules.command("sethome",target),false);
+            } else {
+                Settings changed=mod.config().copy();
+                changed.rename(section==filters,id,field.getValue());
+                mod.save(changed);
+            }
+            editor=null;
+        }
+    }
+}
