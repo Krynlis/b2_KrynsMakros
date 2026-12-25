@@ -224,6 +224,80 @@ public final class Checks {
         eq(true,new MixSearch().terms("mod:demo_block","Testblock","block.mod.demo").contains("testblock"));
     }
 
+    private static void cornerMasks() throws Exception {
+        try (var stream=Ui.class.getResourceAsStream("/assets/inventarmakros/textures/gui/corners.png")) {
+            var image=javax.imageio.ImageIO.read(Objects.requireNonNull(stream));
+            eq(256,image.getWidth());
+            eq(256,image.getHeight());
+            for (int i=0;i<16;i++) {
+                int u=i%4*64,v=i/4*64,r=2*(i+1);
+                eq(255,image.getRGB(u+r,v+r)>>>24);
+                for (int corner=0;corner<4;corner++) {
+                    int edges=0;
+                    for (int y=0;y<r;y++) for (int x=0;x<r;x++) {
+                        int pixel=image.getRGB(u+corner%2*r+x,v+corner/2*r+y);
+                        int alpha=pixel>>>24;
+                        if (alpha>0 && alpha<255) edges++;
+                    }
+                    eq(true,edges>0);
+                }
+            }
+        }
+    }
+
+    private static void mixes() throws Exception {
+        Path file=Files.createTempFile("mixes",".json");
+        try {
+            Files.writeString(file,"{\"mixSlot\":4,\"opacity\":65,\"materials\":{\"minecraft:gravel\":5900,\"minecraft:stone\":-1}}");
+            Settings cfg=Settings.load(file);
+            MixProfiles mixes=cfg.mixes;
+            eq("Standard",mixes.selected());
+            eq(Map.of("minecraft:gravel",5900,"minecraft:stone",-1),mixes.current());
+            mixes.rename("Standard","  Wege  ");
+            var draft=new LinkedHashMap<>(mixes.current());
+            draft.put("minecraft:stone",2000);
+            draft.put("minecraft:andesite",-1);
+            draft.put("minecraft:cobblestone",-1);
+            mixes.create("Wege im Dorf",draft);
+            draft.clear();
+            eq(4,mixes.current().size());
+            eq("10,5",new MixPlan(mixes.current()).autoPercent());
+            mixes.create("Mauern",Map.of("minecraft:stone",10000));
+            rejects(()->mixes.create(" WEGE ",mixes.current()));
+            rejects(()->mixes.rename("Mauern","wege"));
+            rejects(()->mixes.create("   ",mixes.current()));
+            rejects(()->mixes.create("Leer",Map.of()));
+            rejects(()->mixes.update(Map.of("minecraft:gravel",9000)));
+            rejects(()->mixes.select("Test"));
+            eq("Mauern",mixes.selected());
+            eq(List.of("Wege","Wege im Dorf","Mauern"),mixes.names());
+            mixes.select("Wege");
+            eq(2,mixes.current().size());
+            mixes.rename("Wege","WEGE");
+            eq("WEGE",mixes.selected());
+            mixes.update(Map.of("minecraft:gravel",6175,"minecraft:stone",MixPlan.AUTO));
+            eq(5900,mixes.recipe("Wege im Dorf").get("minecraft:gravel"));
+            var copy=cfg.copy();
+            copy.mixes.delete("WEGE");
+            eq("Wege im Dorf",copy.mixes.selected());
+            eq("WEGE",mixes.selected());
+            for (int i=0;i<55;i++) mixes.create("Mauer "+i,Map.of("minecraft:stone",-1));
+            mixes.select("WEGE");
+            cfg.save(file);
+            Settings saved=Settings.load(file);
+            eq(mixes.names(),saved.mixes.names());
+            eq("WEGE",saved.mixes.selected());
+            eq(6175,saved.mixes.current().get("minecraft:gravel"));
+            eq(4,saved.mixSlot);
+            eq(65,saved.opacity);
+            for (String id:saved.mixes.names()) saved.mixes.delete(id);
+            saved.save(file);
+            eq("",Settings.load(file).mixes.selected());
+            eq(Map.of(),Settings.load(file).mixes.current());
+            eq(false,Files.readString(file).contains("\"materials\""));
+        } finally { Files.deleteIfExists(file); }
+    }
+
     private static void enderCursor() {
         var saved=new InventoryDetector.Cursor(1985.5,870,2560,1417);
         eq(true,saved.recentered(1280,708.5,2560,1417));
@@ -421,6 +495,8 @@ public final class Checks {
         minecraftInventory();
         mixSearch();
         mixSliders();
+        mixes();
+        cornerMasks();
         enderCursor();
         buildingMix();
         shortcuts();
@@ -601,10 +677,9 @@ public final class Checks {
             eq(MacroFonts.Face.REGULAR,old.face);
             eq(50,old.opacity);
             eq(-1,old.mixSlot);
-            eq(Map.of(),old.materials);
+            eq(Map.of(),old.mixes.current());
             old.mixSlot=7;
-            old.materials.put("minecraft:gravel",5900);
-            old.materials.put("minecraft:stone",MixPlan.AUTO);
+            old.mixes.create("Wege",Map.of("minecraft:gravel",5900,"minecraft:stone",MixPlan.AUTO));
             eq(Set.of(InventoryKind.PLAYER),old.inventories);
             eq(true,old.hideHud);
             old.inventories.clear();
@@ -612,7 +687,7 @@ public final class Checks {
             old.hideHud=false;
             old.save(file);
             eq(7,Settings.load(file).mixSlot);
-            eq(old.materials,Settings.load(file).materials);
+            eq(old.mixes.current(),Settings.load(file).mixes.current());
             eq(80,Settings.load(file).opacity);
             eq(false,Settings.load(file).hideHud);
             eq(Set.of(),Settings.load(file).inventories);

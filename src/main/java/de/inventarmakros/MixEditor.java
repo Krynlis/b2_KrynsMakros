@@ -10,7 +10,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.*;
 import static de.inventarmakros.Ui.*;
 
-/** A modal layer on the open inventory. Only the draft changes until Save. */
+/** Material editor and profile picker on the open inventory. */
 final class MixEditor {
     private static final String[] TABS={"Vorrat","Auswahl","Alle"};
     private record Entry(String id,String name,ItemStack icon,int count,String terms) {}
@@ -19,28 +19,30 @@ final class MixEditor {
     private final MixLayout layout;
     private final Box area;
     private final List<Entry> all=new ArrayList<>();
-    private final Map<String,Integer> draft;
+    private final Map<String,Integer> draft=new LinkedHashMap<>();
+    private final MixLibrary library;
+    private final int initialTab;
     private final Map<String,String> typed=new HashMap<>();
     private List<Entry> shown;
     private MixPlan plan;
     private int tab,offset;
     private double wheel;
-    private String query="",editing,error="";
+    private String query="",editing;
     private EditBox field;
     private String focusedSlider;
     private record Drag(String id,Box bar,double start,double grabOffset,boolean onThumb) {}
     private Drag dragging;
 
-    MixEditor(Inventarmakros mod,Screen screen) {
+    MixEditor(Inventarmakros mod,Screen screen,boolean quick) {
         this.mod=mod;
         this.screen=screen;
         layout=MixLayout.of(screen.width,screen.height);
         area=layout.area();
-        draft=new LinkedHashMap<>(mod.settings.materials);
-        plan=new MixPlan(draft);
+        library=new MixLibrary(mod,screen,area,draft,this::loadDraft,quick);
         var player=Minecraft.getInstance().player;
         var stock=BuildingMix.inventory(player.getInventory(),mod.settings.mixSlot,true);
-        var remaining=new LinkedHashSet<>(draft.keySet());
+        var remaining=new LinkedHashSet<String>();
+        for (String name:mod.settings.mixes.names()) remaining.addAll(mod.settings.mixes.recipe(name).keySet());
         var search=MixSearch.current();
         for (Item item:BuiltInRegistries.ITEM) if (item instanceof BlockItem) {
             String id=BuildingMix.id(item);
@@ -51,10 +53,27 @@ final class MixEditor {
         }
         for (String id:remaining) all.add(new Entry(id,id,ItemStack.EMPTY,0,MixSearch.normalize(id)));
         all.sort(Comparator.comparing((Entry e)->e.count==0).thenComparing(e->e.name,String.CASE_INSENSITIVE_ORDER));
-        tab=draft.isEmpty()?(stock.isEmpty()?2:0):1;
+        initialTab=stock.isEmpty()?2:0;
+        loadDraft(mod.settings.mixes.current());
+    }
+
+    private void loadDraft(Map<String,Integer> recipe) {
+        closeField();
+        draft.clear();
+        draft.putAll(recipe);
+        typed.clear();
+        query="";
+        offset=0;
+        wheel=0;
+        dragging=null;
+        focusedSlider=null;
+        plan=new MixPlan(draft);
+        tab=draft.isEmpty()?initialTab:1;
         filter();
     }
 
+    private Box picker() { return area.part(53,3,area.w()-151,18); }
+    private Box saveAs() { return area.part(area.w()-95,3,87,18); }
     private Box search() { return area.part(8,24,area.w()-171,18); }
     private Box tab(int i) { return area.part(area.w()-160+51*i,24,49,18); }
     private Box close() { return area.part(8,201,76,19); }
@@ -66,7 +85,11 @@ final class MixEditor {
             .filter(e -> e.terms.contains(term)).toList();
         offset=Math.clamp(offset,0,Math.max(0,shown.size()-layout.rows()));
     }
-    void closeField() {
+    void dispose() {
+        closeField();
+        library.releaseField();
+    }
+    private void closeField() {
         Ui.releaseInput(screen,field);
         field=null; editing=null;
     }
@@ -79,7 +102,7 @@ final class MixEditor {
         field.setCursorPosition(value.length());
         field.setHighlightPos(0);
         field.setResponder(s -> {
-            error="";
+            library.clearError();
             if (id.isEmpty()) { query=s; offset=0; filter(); }
             else {
                 typed.put(id,s);
@@ -97,7 +120,7 @@ final class MixEditor {
         typed.remove(id);
         draft.put(id,next);
         plan=new MixPlan(draft);
-        error="";
+        library.clearError();
     }
     private void move(double x) {
         // Clicking an existing thumb must not round a typed value or turn Rest into a fixed share.
@@ -108,16 +131,19 @@ final class MixEditor {
         adjust(dragging.id,MixLayout.percentAt(dragging.bar,x-dragging.grabOffset));
     }
     void drag(MouseButtonEvent e,double dx,double dy) {
+        if (library.open()) { library.drag(e,dx,dy); return; }
         if (dragging!=null && MacroInput.left(e)) move(e.x());
         else if (field!=null) field.mouseDragged(e,dx,dy);
     }
     void release(MouseButtonEvent e) {
+        if (library.open()) { library.release(e); return; }
         if (dragging!=null && MacroInput.left(e)) {
             move(e.x());
             dragging=null;
         } else if (field!=null) field.mouseReleased(e);
     }
     void scroll(double delta) {
+        if (library.open()) { library.scroll(delta); return; }
         if (dragging!=null) return;
         wheel+=delta;
         int n=(int)wheel;
@@ -129,12 +155,14 @@ final class MixEditor {
         }
     }
     void character(CharacterEvent event) {
+        if (library.open()) { library.character(event); return; }
         if (field==null) return;
         if (editing.isEmpty() || "0123456789.,".contains(event.codepointAsString())) field.charTyped(event);
     }
     boolean key(KeyEvent event) {
+        if (library.open()) return library.key(event);
         if (event.isEscape()) {
-            if (field==null) return true;
+            if (field==null) { dragging=null; return library.leave(false); }
             closeField();
         } else if (event.isConfirmation()) closeField();
         else if (field!=null) field.keyPressed(event);
@@ -146,24 +174,22 @@ final class MixEditor {
 
     boolean click(MouseButtonEvent e) {
         if (!MacroInput.left(e)) return false;
+        if (library.open()) return library.click(e);
         focusedSlider=null;
         dragging=null;
         double x=e.x(),y=e.y();
-        if (close().has(x,y)) return true;
+        if (close().has(x,y) || picker().has(x,y)) {
+            closeField();
+            return library.leave(picker().has(x,y));
+        }
         if (search().has(x,y)) {
             if ("".equals(editing)) field.mouseClicked(e,false);
             else edit(search(),"",query);
             return false;
         }
-        if (save().has(x,y)) {
+        if (save().has(x,y) || saveAs().has(x,y)) {
             closeField();
-            if (!plan.error.isEmpty()) return false;
-            if (mod.settings.materials.equals(draft)) return true;
-            Settings changed=mod.settings.copy();
-            changed.materials=new LinkedHashMap<>(draft);
-            if (mod.save(changed)) { mod.mix.changedRecipe(); return true; }
-            error="Speichern fehlgeschlagen.";
-            return false;
+            return plan.ready() && library.save(saveAs().has(x,y));
         }
         for (int i=0;i<layout.rows() && i+offset<shown.size();i++) {
             if (!layout.row(i).has(x,y)) continue;
@@ -189,7 +215,7 @@ final class MixEditor {
             else return false;
             typed.remove(id);
             plan=new MixPlan(draft);
-            error="";
+            library.clearError();
             filter();
             return false;
         }
@@ -218,11 +244,15 @@ final class MixEditor {
     void draw(Ui ui,GuiGraphicsExtractor g,int mx,int my,float delta) {
         g.nextStratum();
         ui.fill(new Box(0,0,screen.width,screen.height),0x80090E14);
+        if (library.open()) { library.draw(ui,g,mx,my,delta); return; }
         ui.rounded(area,0xFF192128);
-        ui.heading(area.part(9,2,145,20),"Baumix · "+draft.size()+" ausgewählt");
-        int slot=mod.settings.mixSlot;
-        ui.fit(area.part(area.w()-150,2,142,20),slot<0?"Slot im Inventar mittelklicken":"Hotbar-Slot "+(slot+1)+
-            (mod.mix.active()?"   ·   an":"   ·   aus"),MUTED,0.78f);
+        ui.heading(area.part(9,2,42,20),"Baumix");
+        Box picker=picker();
+        String label=library.name().isEmpty()?"Mischungen":"Mischungen · "+library.name();
+        ui.rounded(picker,ui.over(picker)?HOVER:SELECTED);
+        ui.fit(picker.part(5,0,picker.w()-21,18),ui.clip(label+(library.dirty()?" *":""),picker.w()-12),HIGHLIGHT,0.85f);
+        for (int i=0;i<3;i++) ui.fill(picker.part(picker.w()-11+i,8+i,5-2*i,1),ACCENT);
+        ui.button(saveAs(),"Speichern als",plan.ready()?TEXT:MUTED);
         ui.rounded(search(),INPUT);
         if (!"".equals(editing)) ui.text(query.isEmpty()?"Block suchen (DE/EN)":query,search().x()+5,search().y()+5,search().w()-10,query.isEmpty()?MUTED:TEXT);
         for (int i=0;i<TABS.length;i++) {
@@ -258,16 +288,21 @@ final class MixEditor {
             ui.fill(area.part(area.w()-10,58,1,119),BORDER);
             ui.fill(area.part(area.w()-10,58+(119-length)*offset/(shown.size()-rows),1,length),ACCENT);
         }
+        String error=library.error();
         String info=!error.isBlank()?error:!plan.error.isEmpty()?plan.error:
             draft.isEmpty()?"Wähle Blöcke aus. Leere Prozentfelder teilen den Rest.":
             plan.autos>0?MixPlan.number(plan.rest)+" % Rest auf "+plan.autos+" · je "+plan.autoPercent()+" %":"100 % verteilt";
-        ui.fit(area.part(10,180,area.w()-20,17),info,plan.error.isEmpty()&&error.isEmpty()?ACCENT:RED,0.82f);
+        int slot=mod.settings.mixSlot;
+        String status=draft.size()+" gewählt · "+(slot<0?"Slot markieren":"Slot "+(slot+1))+
+            (mod.mix.active()?" · an":" · aus");
+        ui.fit(area.part(10,180,area.w()-126,17),info,plan.error.isEmpty()&&error.isEmpty()?ACCENT:RED,0.82f);
+        ui.fit(area.part(area.w()-112,180,104,17),status,MUTED,0.75f);
         ui.button(close(),"Schließen",MUTED);
         ui.button(page(-1),"<",offset>0?TEXT:MUTED);
         ui.center(area.part(area.w()/2-39,201,71,19),shown.isEmpty()?"0 / 0":(offset+1)+"–"+Math.min(shown.size(),offset+rows)+" / "+shown.size(),MUTED);
         ui.button(page(1),">",offset+rows<shown.size()?TEXT:MUTED);
-        ui.rounded(save(),!plan.error.isEmpty()?ROW:ui.over(save())?HOVER:SELECTED);
-        ui.center(save(),"Speichern",plan.error.isEmpty()?HIGHLIGHT:MUTED);
+        ui.rounded(save(),!plan.ready()?ROW:ui.over(save())?HOVER:SELECTED);
+        ui.center(save(),"Speichern",plan.ready()?HIGHLIGHT:MUTED);
         if (field!=null) field.extractRenderState(g,mx,my,delta);
     }
 }

@@ -16,7 +16,8 @@ final class Settings {
     int opacity=DEFAULT_OPACITY;
     boolean hideHud=true;
     int mixSlot=-1;
-    Map<String,Integer> materials=new LinkedHashMap<>();
+    MixProfiles mixes=new MixProfiles();
+    private Map<String,Integer> materials; // Single mix in versions through 1.7.2, read once on upgrade.
     Set<InventoryKind> inventories=new LinkedHashSet<>(List.of(InventoryKind.PLAYER));
 
     int rowHeight(int normal) { return Math.max(1,Math.round(normal*scale/100f)); }
@@ -88,8 +89,9 @@ final class Settings {
         s.scale=Math.clamp(s.scale,50,150);
         s.opacity=opacitySlider((s.opacity-20.0)/80);
         if (s.mixSlot<0 || s.mixSlot>8) s.mixSlot=-1;
-        if (s.materials==null) s.materials=new LinkedHashMap<>();
-        s.materials.entrySet().removeIf(e -> e.getKey()==null || e.getValue()==null);
+        if (s.mixes==null) s.mixes=new MixProfiles();
+        s.mixes.restore(s.materials);
+        s.materials=null;
         if (s.inventories==null) s.inventories=new LinkedHashSet<>(List.of(InventoryKind.PLAYER));
         s.inventories.remove(null);
         s.homes = Rules.names(s.homes);

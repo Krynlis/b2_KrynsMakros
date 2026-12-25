@@ -85,9 +85,10 @@ final class BuildingMix {
             notice("Hotbar-Slot "+(index+1)+" markiert",active()?"Baumix an":"Baumix aus",false);
         }
     }
-    void changedRecipe() {
+    void changedRecipe(String message) {
         reset();
-        notice("Mischung gespeichert","Baumix aus",false);
+        String name=mod.settings.mixes.selected();
+        notice(message,name.isEmpty()?"Baumix aus":name+" · Baumix aus",false);
     }
     private void stop(String why) {
         session.stop();
@@ -102,13 +103,13 @@ final class BuildingMix {
         var p=Minecraft.getInstance().player;
         if (p==null || p.gameMode()!=GameType.SURVIVAL) { stop("Nur im Survival-Modus verfügbar."); return; }
         var cfg=mod.settings;
-        var plan=new MixPlan(cfg.materials);
+        var plan=new MixPlan(cfg.mixes.current());
         if (!plan.ready()) { stop("Zuerst Materialien im Menü auswählen."); return; }
         if (cfg.mixSlot<0) { stop("Hotbar-Slot mit Mittelklick markieren."); return; }
         session.start(plan);
         // Validate even while the GUI is open, but do not move anything yet.
         check(p,-1);
-        if (active()) notice("Baumix an","Hotbar-Slot "+(cfg.mixSlot+1),false);
+        if (active()) notice("Baumix an",cfg.mixes.selected()+" · Slot "+(cfg.mixSlot+1),false);
     }
 
     void placed(BlockPlaceContext ctx) {

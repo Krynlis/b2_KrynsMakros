@@ -159,7 +159,7 @@ final class Panel {
     }
 
     private void closeMix() {
-        if (mixEditor!=null) mixEditor.closeField();
+        if (mixEditor!=null) mixEditor.dispose();
         mixEditor=null;
     }
 
@@ -192,9 +192,12 @@ final class Panel {
             ui.fill(menu.part(menu.w()/2-5,y,10,1),MUTED);
             ui.fill(menu.part(menu.w()/2+(i==1?1:-3),y-1,2,3),ACCENT);
         }
-        if (ui.over(toggle)) hint=(on?"Baumix ausschalten":"Baumix einschalten")+"   "+
-            (marked<0?"Mittelklick auf einen Hotbar-Slot":"Hotbar-Slot "+(marked+1));
-        if (ui.over(menu)) hint="Baumix einstellen   Materialien und Prozente";
+        if (ui.over(toggle)) {
+            String name=mod.settings.mixes.selected();
+            hint=(on?"Baumix ausschalten":"Baumix einschalten")+(name.isEmpty()?"":" · "+name)+"   "+
+                (marked<0?"Mittelklick auf einen Hotbar-Slot":"Rechtsklick für Mischungen");
+        }
+        if (ui.over(menu)) hint="Baumix einstellen   Materialien, Anteile und Mischungen";
         if (screen instanceof InventoryScreen && mc.player!=null) {
             if (marked>=0) {
                 Box b=hotbar(marked);
@@ -275,9 +278,13 @@ final class Panel {
 
     private void click(MouseButtonEvent e) {
         if (editor!=null) { editor.click(e); return; }
+        if (MacroInput.right(e) && controls.mixSwitch().has(e.x(),e.y())) {
+            mixEditor=new MixEditor(mod,screen,true);
+            return;
+        }
         if (MacroInput.left(e)) {
             if (controls.mixMenu().has(e.x(),e.y())) {
-                mixEditor=new MixEditor(mod,screen);
+                mixEditor=new MixEditor(mod,screen,false);
                 return;
             }
             if (controls.mixSwitch().has(e.x(),e.y())) { mod.mix.toggle(); return; }

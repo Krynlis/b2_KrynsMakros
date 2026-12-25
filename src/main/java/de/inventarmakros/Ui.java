@@ -1,6 +1,8 @@
 package de.inventarmakros;
 
 import java.net.URI;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
@@ -13,6 +15,7 @@ final class Ui {
     private static final Identifier BANKNOTE=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/banknote.png");
     private static final Identifier ICEPHOENIX=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/icephoenix.png");
     private static final Identifier OVERLAY=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/overlay.png");
+    private static final Identifier CORNERS=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/corners.png");
     // Five columns of 32 px glyphs with a 2 px transparent gutter on every side.
     enum Icon {
         MAGNET,PICK,FILTER,BOOK,FLAG,
@@ -39,6 +42,7 @@ final class Ui {
     private final Font font;
     private final int mx,my;
     private final int background;
+    private final int cornerU,cornerV,radius;
 
     Ui(GuiGraphicsExtractor graphics, Font font, int mx, int my, int background) {
         this.g=graphics;
@@ -46,6 +50,10 @@ final class Ui {
         this.font=font;
         this.mx=mx;
         this.my=my;
+        int scale=Math.clamp(Minecraft.getInstance().getWindow().getGuiScale(),1,16);
+        radius=scale*2;
+        cornerU=(scale-1)%4*64;
+        cornerV=(scale-1)/4*64;
     }
 
     boolean over(Box b) { return b.has(mx,my); }
@@ -63,21 +71,20 @@ final class Ui {
         g.fillGradient(b.x,b.y,b.x+b.w,split,shade(0x293840),background);
         g.fillGradient(b.x,split,b.x+b.w,b.y+b.h,background,shade(0x18232B));
     }
-    // Half-unit corner steps keep the silhouette soft at Minecraft's integer GUI scales.
+    // Sample alpha coverage at screen resolution. No overlap, even with translucent panels.
     void rounded(Box b,int color) {
         if (b.h<5 || b.w<6) { fill(b,color); return; }
-        var matrix=g.pose();
-        matrix.pushMatrix();
-        try {
-            matrix.translate(b.x,b.y).scale(0.5f);
-            int w=b.w*2,h=b.h*2;
-            g.fill(0,4,w,h-4,color);
-            for (int i=0;i<3;i++) {
-                int inset=4>>i, y=i==2?4:i+1;
-                g.fill(inset,i,w-inset,y,color);
-                g.fill(inset,h-y,w-inset,h-i,color);
-            }
-        } finally { matrix.popMatrix(); }
+        int right=b.x+b.w, bottom=b.y+b.h;
+        g.fill(b.x,b.y+2,right,bottom-2,color);
+        g.fill(b.x+2,b.y,right-2,b.y+2,color);
+        g.fill(b.x+2,bottom-2,right-2,bottom,color);
+        corner(b.x,b.y,cornerU,cornerV,color);
+        corner(right-2,b.y,cornerU+radius,cornerV,color);
+        corner(b.x,bottom-2,cornerU,cornerV+radius,color);
+        corner(right-2,bottom-2,cornerU+radius,cornerV+radius,color);
+    }
+    private void corner(int x,int y,int u,int v,int color) {
+        g.blit(RenderPipelines.GUI_TEXTURED,CORNERS,x,y,u,v,2,2,radius,radius,256,256,color);
     }
     void key(OverlayLayout.Action action) {
         Box b=action.box();
