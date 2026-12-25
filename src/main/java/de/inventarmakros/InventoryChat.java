@@ -22,13 +22,12 @@ import static de.inventarmakros.Ui.*;
 
 /** A screen-local view of Minecraft's chat. No second message history or saved drafts. */
 final class InventoryChat {
-    private static final float SCALE=0.75f;
     private final Minecraft mc=Minecraft.getInstance();
     private final Inventarmakros mod;
     private final Screen screen;
     private final Box history,input,send;
     private final OverlayLayout.Chat layout;
-    private final int rows,shift;
+    private final int rows;
     private final Map<GuiMessage,List<FormattedCharSequence>> cache=new IdentityHashMap<>();
     private final Map<Style,Style> palette=new HashMap<>();
     private Font wrappedFont;
@@ -50,8 +49,6 @@ final class InventoryChat {
         send=layout.send();
         history=layout.history();
         rows=layout.rows();
-        // Vanilla anchors completions at height-15. Translate rendering and mouse hits together.
-        shift=layout.suggestionShift(screen.height);
     }
 
     int width() { return history.w(); }
@@ -75,8 +72,9 @@ final class InventoryChat {
         if (field==null) {
             Font font=mod.settings.face.select(mc.font);
             field=Ui.input(font,input,"","Chat");
+            field.setWidth(layout.fieldWidth());
             field.setMaxLength(256);
-            int limit=Math.clamp(history.h()/12,1,10);
+            int limit=Math.clamp((int)(history.h()/(12*layout.zoom())),1,10);
             suggestions=new CommandSuggestions(mc,screen,field,font,false,false,1,limit,true,0xF0000000);
             suggestions.setAllowHiding(false);
             field.setResponder(text -> {
@@ -106,9 +104,12 @@ final class InventoryChat {
         openingKey=-1;
         error="";
     }
+    private MouseButtonEvent widgetEvent(MouseButtonEvent e,boolean completions) {
+        return new MouseButtonEvent(layout.widgetX(e.x()),layout.widgetY(e.y(),completions,screen.height),e.buttonInfo());
+    }
     boolean clickSuggestion(MouseButtonEvent e) {
         return focused && enabled() && MacroInput.left(e) && history.has(e.x(),e.y())
-            && suggestions.isVisible() && suggestions.mouseClicked(new MouseButtonEvent(e.x(),e.y()+shift,e.buttonInfo()));
+            && suggestions.isVisible() && suggestions.mouseClicked(widgetEvent(e,true));
     }
     void click(MouseButtonEvent e) {
         if (!MacroInput.left(e)) return;
@@ -116,15 +117,21 @@ final class InventoryChat {
             if (focused) submit();
         } else if (input.has(e.x(),e.y())) {
             focus();
-            if (focused) field.mouseClicked(e,false);
+            if (focused) {
+                var click=widgetEvent(e,false);
+                // The input padding also belongs to the field, including at the smallest scale.
+                field.mouseClicked(new MouseButtonEvent(
+                    Math.clamp(click.x(),field.getX(),field.getX()+field.getWidth()-1),
+                    field.getY()+4,click.buttonInfo()),false);
+            }
         }
     }
     void focusFromMouse() { focus(); }
     void drag(MouseButtonEvent e,double dx,double dy) {
-        if (focused) field.mouseDragged(e,dx,dy);
+        if (focused) field.mouseDragged(widgetEvent(e,false),dx/layout.zoom(),dy/layout.zoom());
     }
     void release(MouseButtonEvent e) {
-        if (focused) field.mouseReleased(e);
+        if (focused) field.mouseReleased(widgetEvent(e,false));
     }
 
     // True means that Minecraft must not also handle this key as an inventory action.
@@ -236,9 +243,29 @@ final class InventoryChat {
     private List<FormattedCharSequence> wrap(Font font,GuiMessage message) {
         int width=history.w()-16;
         var result=SharpText.wrap(font,tinted(sink ->
-            StringDecomposer.iterateFormatted(message.content(),Style.EMPTY,sink)),width,SCALE);
+            StringDecomposer.iterateFormatted(message.content(),Style.EMPTY,sink)),width,layout.textScale());
         if (result!=null) return result;
-        return font.split(message.content(),(int)(width/SCALE)).stream().map(this::tinted).toList();
+        return font.split(message.content(),(int)(width/layout.textScale())).stream().map(this::tinted).toList();
+    }
+
+    // Keep the text cursor, selection, Tab completions and mouse coordinates in the same units.
+    private void drawWidget(GuiGraphicsExtractor g,int mx,int my,float delta,boolean completions) {
+        Box clip=completions?history:input;
+        int x=layout.anchorX(),y=layout.anchorY(completions);
+        int shift=completions?layout.suggestionShift(screen.height):0;
+        int mouseX=(int)Math.floor(layout.widgetX(mx));
+        int mouseY=(int)Math.floor(layout.widgetY(my,completions,screen.height));
+        g.enableScissor(clip.x(),clip.y(),clip.x()+clip.w(),clip.y()+clip.h());
+        var pose=g.pose();
+        pose.pushMatrix();
+        try {
+            pose.translate(x,y).scale(layout.zoom()).translate(-x,-y-shift);
+            if (completions) suggestions.extractRenderState(g,mouseX,mouseY);
+            else field.extractRenderState(g,mouseX,mouseY,delta);
+        } finally {
+            pose.popMatrix();
+            g.disableScissor();
+        }
     }
 
     void draw(Ui ui,GuiGraphicsExtractor g,Font font,int mx,int my,float delta) {
@@ -286,10 +313,10 @@ final class InventoryChat {
             for (var line:lines) {
                 var box=new Box(7,y,history.w()-16,layout.lineHeight());
                 y-=layout.lineHeight();
-                if (line instanceof RichLine rich && SharpText.chat(g,font,box,rich,SCALE)) continue;
+                if (line instanceof RichLine rich && SharpText.chat(g,font,box,rich,layout.textScale())) continue;
                 pose.pushMatrix();
                 try {
-                    pose.translate(box.x(),box.y()).scale(SCALE);
+                    pose.translate(box.x(),box.y()).scale(layout.textScale());
                     g.text(font,line,0,0,0xFFDEE5E8,false);
                 } finally { pose.popMatrix(); }
             }
@@ -298,14 +325,14 @@ final class InventoryChat {
         ui.rounded(input,focused?INPUT:ui.over(input)?HOVER:ui.shade(0x0F1519));
         if (focused) {
             ui.fill(input.part(2,input.h()-1,input.w()-4,1),ACCENT);
-            field.extractRenderState(g,mx,my,delta);
+            drawWidget(g,mx,my,delta,false);
         } else if (field!=null && !field.getValue().isBlank()) {
-            ui.text(field.getValue(),input.x()+4,input.y()+(input.h()-8)/2,input.w()-8,MUTED);
+            ui.fit(input.part(4,0,input.w()-8,input.h()),ui.clip(field.getValue(),layout.fieldWidth()),MUTED,0.91f*layout.zoom());
         } else {
             boolean badge=shortcutsAllowed() && input.w()>=70;
             if (badge) ui.badge(input.part(input.w()-25,(input.h()-11)/2,20,11),"Tab",false);
             ui.fit(input.part(5,0,input.w()-(badge?32:10),input.h()),
-                input.w()>=114?"Nachricht schreiben …":"Chat",MUTED,0.72f);
+                input.w()>=114*layout.zoom()?"Nachricht schreiben …":"Chat",MUTED,0.72f*layout.zoom());
         }
         boolean ready=focused && !field.getValue().isBlank();
         ui.rounded(send,ui.over(send)||ready?0xF0356E5E:0xDF28534B);
@@ -320,15 +347,7 @@ final class InventoryChat {
         } else if (focused) {
             // Keep long usage hints and server-provided names out of the item slots.
             g.nextStratum();
-            g.enableScissor(history.x(),history.y(),history.w(),input.y());
-            g.pose().pushMatrix();
-            try {
-                g.pose().translate(0,-shift);
-                suggestions.extractRenderState(g,mx,my+shift);
-            } finally {
-                g.pose().popMatrix();
-                g.disableScissor();
-            }
+            drawWidget(g,mx,my,delta,true);
         }
     }
 }

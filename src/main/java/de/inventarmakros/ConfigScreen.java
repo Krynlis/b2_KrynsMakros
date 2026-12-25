@@ -25,7 +25,28 @@ final class ConfigScreen extends Screen {
     private EditBox field;
     private String error="";
     private double wheel;
-    private enum Slider { SIZE, OPACITY }
+    private enum Slider {
+        LIST("Listenschrift"), CHAT("Chatschrift"), OPACITY("Deckkraft");
+        final String label;
+        Slider(String label) { this.label=label; }
+
+        int value(Settings cfg) {
+            return switch (this) {
+                case LIST -> cfg.scale;
+                case CHAT -> cfg.chatScale;
+                case OPACITY -> cfg.opacity;
+            };
+        }
+        double ratio(int value) { return this==OPACITY?(value-20)/80.0:(value-50)/100.0; }
+        void set(Settings cfg,double ratio) {
+            switch (this) {
+                case LIST -> cfg.scale=Settings.slider(ratio);
+                case CHAT -> cfg.chatScale=Settings.slider(ratio);
+                case OPACITY -> cfg.opacity=Settings.opacitySlider(ratio);
+            }
+        }
+        void step(Settings cfg,int delta) { set(cfg,ratio(value(cfg)+delta)); }
+    }
     private Slider focused,dragging;
 
     ConfigScreen(Screen parent) {
@@ -88,32 +109,25 @@ final class ConfigScreen extends Screen {
     private Box orderRow(Settings.Kind kind) { return card.part(9,74+32*kind.ordinal(),286,29); }
     private Box reset(Settings.Kind kind) { return orderRow(kind).part(185,4,97,21); }
     private Box row(int i) { return card.part(8,51+20*i,274,19); }
-    private Box toggle(int i) { return card.part(9,46+i*18,286,17); }
-    private Box control(Slider s) { return card.part(9,s==Slider.SIZE?136:156,286,19); }
-    private Box track(Slider s) { return control(s).part(124,0,152,19); }
+    private Box toggle(int i) { return card.part(9,46+i*16,286,15); }
+    private Box control(Slider s) { return card.part(9,126+s.ordinal()*16,286,15); }
+    private Box track(Slider s) { return control(s).part(124,0,152,15); }
     private void adjust(double x) {
         Box bar=track(dragging);
-        double ratio=(x-bar.x())/(bar.w()-1);
-        if (dragging==Slider.SIZE) draft.scale=Settings.slider(ratio);
-        else draft.opacity=Settings.opacitySlider(ratio);
-    }
-    private void step(Slider s,int delta) {
-        if (s==Slider.SIZE) draft.scale=Math.clamp(draft.scale+delta,50,150);
-        else draft.opacity=Math.clamp(draft.opacity+delta,20,100);
+        dragging.set(draft,(x-bar.x())/(bar.w()-1));
     }
     private void drawSlider(Ui ui,Slider s) {
         Box row=control(s),bar=track(s);
-        boolean size=s==Slider.SIZE;
-        int value=size?draft.scale:draft.opacity;
+        int value=s.value(draft);
         ui.fill(row,ui.over(row)?HOVER:ROW);
-        ui.text((size?"Textgröße  ":"Deckkraft  ")+value+" %",row.x()+6,row.y()+5,115,TEXT);
-        double ratio=size?(value-50)/100.0:(value-20)/80.0;
-        int position=(int)Math.round(ratio*(bar.w()-1));
-        ui.fill(bar.part(0,9,bar.w(),2),BORDER);
-        ui.fill(bar.part(0,9,position,2),ACCENT);
-        int normal=(int)Math.round((bar.w()-1)*(size?0.5:(Settings.DEFAULT_OPACITY-20)/80.0));
-        ui.fill(bar.part(normal,7,1,6),MUTED);
-        ui.fill(bar.part(position-2,3,5,14),focused==s||ui.over(row)?TEXT:ACCENT);
+        ui.fit(row.part(6,0,70,row.h()),s.label,TEXT,0.93f);
+        ui.center(row.part(77,0,42,row.h()),value+" %",focused==s?ACCENT:TEXT);
+        int position=(int)Math.round(s.ratio(value)*(bar.w()-1));
+        ui.fill(bar.part(0,7,bar.w(),2),BORDER);
+        ui.fill(bar.part(0,7,position,2),ACCENT);
+        int normal=(int)Math.round((bar.w()-1)*s.ratio(s==Slider.OPACITY?Settings.DEFAULT_OPACITY:100));
+        ui.fill(bar.part(normal,5,1,6),MUTED);
+        ui.fill(bar.part(position-2,2,5,11),focused==s||ui.over(row)?TEXT:ACCENT);
     }
     private Box save() { return card.part(8,193,74,21); }
     private Box cancel() { return card.part(85,193,74,21); }
@@ -162,28 +176,37 @@ final class ConfigScreen extends Screen {
             for (int i=0;i<SWITCHES.length;i++) {
                 Box b=toggle(i);
                 ui.fill(b,ui.over(b)?HOVER:ROW);
-                ui.text(SWITCHES[i],b.x()+6,b.y()+5,225,TEXT);
+                ui.fit(b.part(6,0,225,b.h()),SWITCHES[i],TEXT,0.95f);
                 ui.center(b.part(232,0,54,b.h()),values[i]?"An":"Aus",values[i]?ACCENT:MUTED);
             }
             Box choose=toggle(4);
             ui.fill(choose,ui.over(choose)?HOVER:ROW);
-            ui.text("Schriftart",choose.x()+6,choose.y()+5,112,TEXT);
+            ui.fit(choose.part(6,0,112,choose.h()),"Schriftart",TEXT,0.95f);
             MacroFonts.Face active=draft.face.effective();
-            ui.center(choose.part(123,0,163,17),active.loaded?active.label:"Unicode",ACCENT);
-            drawSlider(ui,Slider.SIZE);
-            drawSlider(ui,Slider.OPACITY);
-            float scale=draft.scale*0.0095f;
-            Box sample=card.part(9,176,69,15);
+            ui.center(choose.part(123,0,163,choose.h()),active.loaded?active.label:"Unicode",ACCENT);
+            Slider previewSlider=focused;
+            for (Slider s:Slider.values()) {
+                drawSlider(ui,s);
+                if (ui.over(control(s))) previewSlider=s;
+            }
+            if (dragging!=null) previewSlider=dragging;
+            boolean chatPreview=previewSlider==Slider.CHAT;
+            float scale=draft.scale*0.01f;
+            info=draft.travelRows(height)+" Warps sichtbar";
+            if (chatPreview) {
+                var layout=OverlayLayout.of(width,176);
+                var chat=layout.chat(height,layout.controls(width,height,draft).chatTop(),draft);
+                scale=chat.textScale();
+                info=chat.rows()+" Chatzeilen sichtbar";
+            }
+            Box sample=card.part(9,174,69,18);
             ui.fill(sample,0xFF77969B);
             ui.fill(sample,draft.panelColor());
-            ui.scaled("Basis",sample.x()+6,sample.y()+7-Math.round(4*scale),61,TEXT,scale);
-            info=draft.travelRows(height)+" Warps sichtbar";
+            ui.fit(sample.part(6,0,61,sample.h()),chatPreview?"Hallo!":"Basis",TEXT,scale);
             if (ui.over(choose)) info=draft.face.next()==active
                 ? "Keine weitere Schrift verfügbar" : "Weiter zu "+draft.face.next().label;
             if (ui.over(control(Slider.OPACITY))) info="100 % = deckend";
-            if (error.isEmpty() && (ui.over(choose) || ui.over(control(Slider.OPACITY)))) {
-                ui.center(card.part(79,176,146,15),info,MUTED);
-            } else ui.text(error.isEmpty()?info:error,card.x()+86,card.y()+179,209,error.isEmpty()?MUTED:RED);
+            ui.fit(card.part(86,174,209,18),error.isEmpty()?info:error,error.isEmpty()?MUTED:RED,0.9f);
         } else if (tab==INVENTORIES) {
             drawInventories(ui);
         } else if (tab==3) {
@@ -307,7 +330,8 @@ final class ConfigScreen extends Screen {
     @Override public boolean mouseScrolled(double x,double y,double dx,double dy) {
         if (themes!=null) return true;
         if (tab==0) for (Slider s:Slider.values()) if (control(s).has(x,y)) {
-            step(s,5*(int)Math.signum(dy));
+            focused=s;
+            s.step(draft,5*(int)Math.signum(dy));
             return true;
         }
         if (tab==0 || tab==3 || !card.has(x,y)) return false;
@@ -330,7 +354,7 @@ final class ConfigScreen extends Screen {
             return true;
         }
         if (focused!=null && (key.isLeft() || key.isRight())) {
-            step(focused,key.isLeft()?-5:5);
+            focused.step(draft,key.isLeft()?-5:5);
             return true;
         }
         if (field==null) return super.keyPressed(key);

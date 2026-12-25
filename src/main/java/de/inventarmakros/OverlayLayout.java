@@ -103,22 +103,38 @@ record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
             links,grouped()?storageY:-1,quests,stations);
     }
 
-    record Chat(Box panel,Box history,Box input,Box send,int rows,int lineHeight,int heading) {
+    Chat chat(int height,int top,Settings settings) {
+        return Chat.of(chatWidth,height,top,settings.chatScale);
+    }
+
+    record Chat(Box panel,Box history,Box input,Box send,int rows,int lineHeight,int heading,float zoom) {
         static final int MIN_HEIGHT=59;
-        static Chat of(int width,int height,int top) {
+        static Chat of(int width,int height,int top,int percent) {
+            float zoom=percent/100f;
             int available=height-top;
             boolean compact=available<125;
-            int pad=compact?2:6, inputHeight=compact?15:19;
+            int pad=compact?2:6, inputHeight=Math.max(compact?15:19,(int)Math.ceil(12*zoom)+2);
             int heading=available<82?0:compact?17:21;
-            int line=compact?10:12, space=compact?2:4;
+            int normal=compact?10:12, space=compact?2:4;
+            int line=Math.max(1,Math.round(normal*zoom));
             int y=height-pad-inputHeight;
-            int rows=Math.clamp((y-top-heading-space)/line,1,11);
+            // Reserve the same space as eleven standard lines. Smaller text shows more history.
+            int rows=Math.max(1,Math.min(11*normal,y-top-heading-space)/line);
             int start=y-rows*line-space;
             int sendWidth=width<118?Math.min(36,width/3):50;
             Box input=new Box(pad,y,width-2*pad-sendWidth-3,inputHeight);
             Box send=new Box(width-pad-sendWidth,y,sendWidth,inputHeight);
             return new Chat(new Box(0,start-heading,width,height-start+heading),
-                new Box(0,start,width,y-start),input,send,rows,line,heading);
+                new Box(0,start,width,y-start),input,send,rows,line,heading,zoom);
+        }
+        float textScale() { return 0.75f*zoom; }
+        int fieldWidth() { return Math.max(1,(int)Math.floor((input.w()-8)/zoom)); }
+        int anchorX() { return input.x()+4; }
+        int anchorY(boolean suggestions) { return input.y()+(suggestions?0:input.h()/2); }
+        double widgetX(double x) { return anchorX()+(x-anchorX())/zoom; }
+        double widgetY(double y,boolean suggestions,int height) {
+            int origin=anchorY(suggestions);
+            return origin+(y-origin)/zoom+(suggestions?suggestionShift(height):0);
         }
         int suggestionShift(int height) { return height-15-input.y(); }
     }

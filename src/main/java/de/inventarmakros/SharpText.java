@@ -79,9 +79,10 @@ final class SharpText {
         if (unavailable) return false;
         try {
             var client=Minecraft.getInstance();
-            int scale=client.getWindow().getGuiScale();
+            // Zoomed chat widgets need their final pixel density, even though EditBox uses logical units.
+            float scale=client.getWindow().getGuiScale()*(mode==Mode.FIELD?g.pose().m00():1f);
             if (scale<=0 || (long)b.w()*b.h()*scale*scale>400000) return false;
-            int width=b.w()*scale,height=b.h()*scale;
+            int width=Math.max(1,Math.round(b.w()*scale)),height=Math.max(2,Math.round(b.h()*scale));
             boolean rich=mode==Mode.CHAT || mode==Mode.FIELD;
             var label=new Label(font,line,width,height,size*scale*11.6f,mode,rich?color & 0xFFFFFF:0xFFFFFF);
             var entry=CACHE.get(label);

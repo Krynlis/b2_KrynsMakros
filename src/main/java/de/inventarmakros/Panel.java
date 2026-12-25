@@ -43,7 +43,7 @@ final class Panel {
         int center=screen.width/2, bottom=screen.height;
         Settings cfg=mod.settings;
         controls=layout.controls(screen.width,bottom,cfg);
-        chat=new InventoryChat(mod,screen,OverlayLayout.Chat.of(layout.chatWidth(),bottom,controls.chatTop()));
+        chat=new InventoryChat(mod,screen,layout.chat(bottom,controls.chatTop(),cfg));
         homes=new Section(Settings.Kind.HOMES,"home",controls.homes(),cfg.rowHeight(18));
         warps=new Section(Settings.Kind.WARPS,"warp",controls.warps(),cfg.warpHeight());
         filters=new Section(Settings.Kind.FILTERS,"filter",controls.filters(),controls.filterHeight());

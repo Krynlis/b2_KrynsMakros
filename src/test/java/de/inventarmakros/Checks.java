@@ -387,6 +387,38 @@ public final class Checks {
         }
     }
 
+    private static void chatScale() {
+        Settings cfg=new Settings();
+        eq(100,cfg.chatScale);
+        eq(0.75f,OverlayLayout.Chat.of(232,462,0,cfg.chatScale).textScale());
+        eq(22,OverlayLayout.Chat.of(232,462,0,50).rows());
+        eq(11,OverlayLayout.Chat.of(232,462,0,100).rows());
+        eq(7,OverlayLayout.Chat.of(232,462,0,150).rows());
+        for (int[] screen:new int[][]{{320,240},{448,278},{576,240},{854,462}}) {
+            int width=screen[0],height=screen[1];
+            var layout=OverlayLayout.of(width,176);
+            for (int lists:new int[]{50,100,150}) {
+                cfg.scale=lists;
+                var controls=layout.controls(width,height,cfg);
+                int previous=Integer.MAX_VALUE;
+                for (int chat=50;chat<=150;chat+=5) {
+                    cfg.chatScale=chat;
+                    var box=layout.chat(height,controls.chatTop(),cfg);
+                    eq(controls,layout.controls(width,height,cfg));
+                    eq(true,box.panel().y()>=controls.chatTop() && box.rows()>0 && box.rows()<=previous);
+                    previous=box.rows();
+                    eq(true,box.rows()*box.lineHeight()<=box.history().h());
+                    eq(false,overlap(box.history(),box.input()));
+                    eq(false,overlap(box.send(),box.input()));
+                    eq(true,box.fieldWidth()*box.zoom()<=box.input().w()-8+0.001);
+                    eq(true,Math.abs(box.widgetX(box.anchorX()+10*box.zoom())-box.anchorX()-10)<0.001);
+                    eq(true,Math.abs(box.widgetY(box.input().y()-12*box.zoom(),true,height)-(height-27))<0.001);
+                    eq(true,Math.abs(box.widgetY(box.anchorY(false)+3*box.zoom(),false,height)-box.anchorY(false)-3)<0.001);
+                }
+            }
+        }
+    }
+
     private static void shortcuts() {
         Settings cfg=new Settings();
         Map<String,String> commands=Map.of("Werkbank","wb","Stonecutter","sc",
@@ -400,7 +432,7 @@ public final class Checks {
                 var controls=layout.controls(width,height,cfg);
                 var boxes=new ArrayList<Ui.Box>();
                 boxes.add(controls.filters());
-                var chat=OverlayLayout.Chat.of(layout.chatWidth(),height,controls.chatTop());
+                var chat=layout.chat(height,controls.chatTop(),cfg);
                 boxes.add(controls.homes());
                 boxes.add(controls.warps());
                 boxes.add(controls.links().report());
@@ -782,6 +814,7 @@ public final class Checks {
         radiusMenu();
         appearances();
         typography();
+        chatScale();
         iconMasks();
         shortcuts();
         chatHistory();
@@ -927,7 +960,7 @@ public final class Checks {
         eq(238,full.rail().w());
         eq(9,full.filterRows());
         eq(29,s.travelRows(462));
-        eq(new Ui.Box(0,280,232,182),OverlayLayout.Chat.of(232,462,0).panel());
+        eq(new Ui.Box(0,280,232,182),OverlayLayout.Chat.of(232,462,0,s.chatScale).panel());
         s.scale=50;
         eq(2*rows,s.travelRows(373));
         eq(7,OverlayLayout.of(640,176).controls(640,324,s).filterRows());
@@ -959,8 +992,15 @@ public final class Checks {
             eq(5,Settings.load(file).warps.size());
             migrated.warps=List.of("spawn","farm","nether");
             eq(List.of(),migrated.ordered(warpsKind));
+            Files.writeString(file,"{\"chatScale\":1000}");
+            eq(150,Settings.load(file).chatScale);
+            Files.writeString(file,"{\"chatScale\":-20}");
+            eq(50,Settings.load(file).chatScale);
             Files.writeString(file,"{\"scale\":85,\"face\":\"PACK\"}");
             Settings old=Settings.load(file);
+            eq(100,old.chatScale);
+            old.chatScale=135;
+            eq(135,old.copy().chatScale);
             eq(MacroFonts.Face.REGULAR,old.face);
             eq(50,old.opacity);
             eq(-1,old.mixSlot);
@@ -976,6 +1016,8 @@ public final class Checks {
             eq(7,Settings.load(file).mixSlot);
             eq(old.mixes.current(),Settings.load(file).mixes.current());
             eq(80,Settings.load(file).opacity);
+            eq(135,Settings.load(file).chatScale);
+            eq(85,Settings.load(file).scale);
             eq(false,Settings.load(file).hideHud);
             eq(Set.of(),Settings.load(file).inventories);
             for (InventoryKind selected:InventoryKind.ALL) {

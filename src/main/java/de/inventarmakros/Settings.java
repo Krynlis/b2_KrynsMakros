@@ -13,6 +13,7 @@ final class Settings {
     MacroFonts.Face face=MacroFonts.Face.REGULAR;
     Theme theme=Theme.CLASSIC;
     int scale=100;
+    int chatScale=100;
     static final int DEFAULT_OPACITY=50;
     int opacity=DEFAULT_OPACITY;
     boolean hideHud=true;
@@ -89,6 +90,7 @@ final class Settings {
         if (s.face==null) s.face=MacroFonts.Face.REGULAR;
         if (s.theme==null) s.theme=Theme.CLASSIC;
         s.scale=Math.clamp(s.scale,50,150);
+        s.chatScale=slider((s.chatScale-50.0)/100);
         s.opacity=opacitySlider((s.opacity-20.0)/80);
         if (s.mixSlot<0 || s.mixSlot>8) s.mixSlot=-1;
         if (s.mixes==null) s.mixes=new MixProfiles();
