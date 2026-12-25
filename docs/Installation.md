@@ -38,10 +38,10 @@ Die **Fabric API** ist eine Bibliothek, die Kryn´s Makros zum Starten braucht. 
 | Was du anklickst | Welche Datei in Downloads liegen sollte |
 | --- | --- |
 | [Fabric API für 26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) → **Download** | `fabric-api-0.170.0+26.3.jar` |
-| [Kryn´s Makros 1.4.0 direkt herunterladen](https://github.com/Krynlis/Inventarmakros/releases/download/v1.4.0/b2_KrynsMakros-1.4.0%2Bmc26.3.jar) | `b2_KrynsMakros-1.4.0+mc26.3.jar` |
+| [Kryn´s Makros 1.5.0 direkt herunterladen](https://github.com/Krynlis/Inventarmakros/releases/download/v1.5.0/b2_KrynsMakros-1.5.0%2Bmc26.3.jar) | `b2_KrynsMakros-1.5.0+mc26.3.jar` |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) → **Download** | `modmenu-21.0.3.jar` (optional) |
 
-Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die [GitHub-Veröffentlichung](https://github.com/Krynlis/Inventarmakros/releases/tag/v1.4.0) kommst, steht die JAR unter **Assets**. Die **Source code**-Archive enthalten den Quellcode für Entwickler.
+Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die [GitHub-Veröffentlichung](https://github.com/Krynlis/Inventarmakros/releases/tag/v1.5.0) kommst, steht die JAR unter **Assets**. Die **Source code**-Archive enthalten den Quellcode für Entwickler.
 
 **Die JAR-Dateien bleiben geschlossen.** Auch wenn Windows ein Archivsymbol anzeigt, kannst du sie unverändert kopieren.
 
@@ -80,6 +80,14 @@ Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die
 
 *Die Vorschau zeigt Beispielnamen und Beispielnachrichten. Spawn, Farmwelt und Nether haben eigene Buttons. Von 31 Warps inklusive dieser drei Ziele stehen daher 28 in der Liste. Bei wenig Platz findest du die Filter über dem Chat und Rucksack und Enderchest oben mittig.*
 
+**Den Inventarchat ausprobieren**
+
+1. Öffne dein Inventar und klicke unten links ins Chatfeld. Tippe ein paar Wörter. Mit **↑** holst du die letzte gesendete Nachricht oder den letzten Befehl. Mit **↓** kommst du zurück zu deinem Entwurf.
+2. Leere die Eingabe, tippe `/home` und danach ein Leerzeichen. Falls sich keine Liste öffnet, drücke **Tab**. Die Vorschläge kommen vom Server.
+3. Wähle ein Home mit **↑** oder **↓** und übernimm es mit **Tab**. Weiteres Drücken von **Tab** wechselt zum nächsten Vorschlag, **Umschalt + Tab** zum vorherigen. Mit **Esc** kannst du den Test ohne Teleport beenden.
+
+![Beispiel mit den Vorschlägen Basis und Burg im Inventarchat](Inventarchat.png)
+
 **Im Amboss** klickst du zum Chatten unten links in das Eingabefeld. So kannst du beim Umbenennen alle Tasten wie gewohnt nutzen. [Mehr zur Bedienung des Chats](../README.md#inventarchat)
 
 ## 7. Inventare und Spielanzeigen auswählen
@@ -110,7 +118,7 @@ Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die
 
 1. Beende Minecraft und öffne den Ordner `mods` wie in Schritt 4.
 2. Verschiebe die bisherige Datei `b2_Inventarmakros-….jar` oder `b2_KrynsMakros-….jar` aus diesem Ordner, beispielsweise in einen Sicherungsordner. Es darf nur eine Version dieser Mod in `mods` sein.
-3. Lege die [neue JAR](https://github.com/Krynlis/Inventarmakros/releases/download/v1.4.0/b2_KrynsMakros-1.4.0%2Bmc26.3.jar) hinein. **Behalte den Ordner `config/inventarmakros`**. Er enthält deine Einstellungen und Anzeigenamen.
+3. Lege die [neue JAR](https://github.com/Krynlis/Inventarmakros/releases/download/v1.5.0/b2_KrynsMakros-1.5.0%2Bmc26.3.jar) hinein. **Behalte den Ordner `config/inventarmakros`**. Er enthält deine Einstellungen und Anzeigenamen.
 4. Starte mit dem Fabric-Profil für 26.3. Bereits passende Versionen von Fabric API und Mod Menu kannst du weiterverwenden.
 
 ## Wenn etwas nicht klappt

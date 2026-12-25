@@ -79,6 +79,10 @@ final class Panel {
         ScreenMouseEvents.allowMouseClick(screen).register((s,e) -> {
             if (!Inventarmakros.visible(s)) return true;
             if (sorting!=null || drag!=null) return false;
+            if (editor==null && chat.clickSuggestion(e)) {
+                held=e.button();
+                return false;
+            }
             boolean chatTarget=editor==null && chat.hit(e.x(),e.y());
             boolean chatShortcut=editor==null && !chatTarget && chat.mouseShortcut(e);
             if (!chatTarget) chat.blur();

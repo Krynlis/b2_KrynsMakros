@@ -120,7 +120,32 @@ public final class Checks {
         eq(List.of(),Rules.suggestions(List.of("Alice","Bob"),Set.of("alice","bob")));
     }
 
+    private static void chatHistory() {
+        ChatHistory history=new ChatHistory();
+        List<String> sent=List.of("Hallo","/home Basis","Bis morgen");
+        eq(null,history.move(List.of(),"Entwurf",1));
+        eq(null,history.move(sent,"Entwurf",-1));
+        eq(false,history.browsing());
+        eq("Bis morgen",history.move(sent,"Entwurf",1));
+        eq(true,history.browsing());
+        eq("/home Basis",history.move(sent,"Bis morgen",1));
+        eq("Hallo",history.move(sent,"/home Basis",1));
+        eq(null,history.move(sent,"Hallo",1));
+        eq("/home Basis",history.move(sent,"Hallo",-1));
+        eq("Bis morgen",history.move(sent,"/home Basis",-1));
+        eq("Entwurf",history.move(sent,"Bearbeitet",-1));
+        eq(false,history.browsing());
+        eq(null,history.move(sent,"Entwurf",-1));
+        eq("Bis morgen",history.move(sent,"Neu",1));
+        eq("Neu",history.move(List.of(),"Bis morgen",-1));
+        history.move(sent,"",1);
+        history.reset();
+        eq(false,history.browsing());
+        eq(null,history.move(sent,"",-1));
+    }
+
     public static void main(String[] args) throws Exception {
+        chatHistory();
         var left=new MouseButtonEvent(10,10,new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT,0));
         var right=new MouseButtonEvent(10,10,new MouseButtonInfo(InputConstants.MOUSE_BUTTON_RIGHT,0));
         var middle=new MouseButtonEvent(10,10,new MouseButtonInfo(InputConstants.MOUSE_BUTTON_MIDDLE,0));

@@ -6,6 +6,7 @@ import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AnvilScreen;
@@ -29,6 +30,9 @@ final class InventoryChat {
     private final Map<GuiMessage,List<FormattedCharSequence>> cache=new IdentityHashMap<>();
     private Font wrappedFont;
     private EditBox field;
+    private CommandSuggestions suggestions;
+    private final ChatHistory sentHistory=new ChatHistory();
+    private boolean recalling;
     private boolean focused,escapeHeld;
     private int openingKey=-1,offset;
     private double wheel;
@@ -38,9 +42,10 @@ final class InventoryChat {
         this.mod=mod;
         this.screen=screen;
         int w=Inventarmakros.layout(screen).chatWidth();
-        int y=screen.height-17;
-        input=new Box(0,y,w-41,17);
-        send=new Box(w-40,y,40,17);
+        // Vanilla's bottom-anchored completion menu ends 15 pixels above the screen edge.
+        int y=screen.height-15;
+        input=new Box(0,y,w-41,15);
+        send=new Box(w-40,y,40,15);
         rows=Math.clamp((y-top-2)/LINE_HEIGHT,1,16);
         history=new Box(0,y-rows*LINE_HEIGHT-2,w,rows*LINE_HEIGHT+1);
     }
@@ -62,18 +67,44 @@ final class InventoryChat {
         return enabled() && !focused && shortcutsAllowed() && mc.options.keyChat.matchesMouse(e);
     }
     private void focus() {
+        if (focused || mc.player==null) return;
         if (field==null) {
-            field=Ui.input(mod.settings.face.select(mc.font),input,"","Chat");
+            Font font=mod.settings.face.select(mc.font);
+            field=Ui.input(font,input,"","Chat");
             field.setMaxLength(256);
-        } else if (!focused) field.setFocused(true);
+            int limit=Math.clamp(history.h()/12,1,10);
+            suggestions=new CommandSuggestions(mc,screen,field,font,false,false,1,limit,true,0xF0000000);
+            suggestions.setAllowHiding(false);
+            field.setResponder(text -> {
+                if (!focused) return;
+                error="";
+                suggestions.setAllowSuggestions(!recalling);
+                suggestions.updateCommandInfo();
+            });
+        } else field.setFocused(true);
         focused=true;
+        mod.inventoryChatFocused=true;
+        sentHistory.reset();
+        var abilities=mc.player.chatAbilities();
+        suggestions.setRestrictions(abilities.canSendMessages() && mc.options.chatVisibility().get()==ChatVisiblity.FULL,
+            abilities.canSendCommands());
+        suggestions.setAllowSuggestions(false);
+        suggestions.updateCommandInfo();
         error="";
     }
     void blur() {
-        if (focused) Ui.releaseInput(screen,field);
+        if (!focused) return;
         focused=false;
+        mod.inventoryChatFocused=false;
+        suggestions.setAllowSuggestions(false);
+        field.setSuggestion(null);
+        Ui.releaseInput(screen,field);
         openingKey=-1;
         error="";
+    }
+    boolean clickSuggestion(MouseButtonEvent e) {
+        return focused && enabled() && MacroInput.left(e) && history.has(e.x(),e.y())
+            && suggestions.isVisible() && suggestions.mouseClicked(e);
     }
     void click(MouseButtonEvent e) {
         if (!MacroInput.left(e)) return;
@@ -81,7 +112,7 @@ final class InventoryChat {
             if (focused) submit();
         } else if (input.has(e.x(),e.y())) {
             focus();
-            field.mouseClicked(e,false);
+            if (focused) field.mouseClicked(e,false);
         }
     }
     void focusFromMouse() { focus(); }
@@ -109,8 +140,24 @@ final class InventoryChat {
         if (e.isEscape()) {
             escapeHeld=true;
             blur();
+        } else if (suggestions.keyPressed(e)) {
+            // Vanilla selects/cycles an open completion list before history navigation.
+            return true;
+        } else if (e.isCycleFocus()) {
+            // The overlay deliberately does not own Screen.getFocused() (e.g. at an anvil).
+            suggestions.showSuggestions(true);
+        } else if (e.isUp() || e.isDown()) {
+            String value=sentHistory.move(mc.gui.hud.getChat().getRecentChat(),field.getValue(),e.isUp()?1:-1);
+            if (value!=null) {
+                recalling=sentHistory.browsing();
+                try { field.setValue(value); }
+                finally { recalling=false; }
+            }
         } else if (e.isConfirmation()) submit();
-        else if (e.key()!=InputConstants.KEY_TAB) field.keyPressed(e);
+        else if (e.key()==InputConstants.KEY_PAGEUP || e.key()==InputConstants.KEY_PAGEDOWN) {
+            int page=Math.max(1,rows-1);
+            offset=Math.clamp(offset+(e.key()==InputConstants.KEY_PAGEUP?page:-page),0,10000);
+        } else field.keyPressed(e);
         return true;
     }
     boolean keyReleased(KeyEvent e) {
@@ -132,15 +179,19 @@ final class InventoryChat {
         if (line.isBlank()) { blur(); return; }
         boolean command=line.startsWith("/");
         var abilities=mc.player.chatAbilities();
+        if (!suggestions.hasAllowedInput()) {
+            error=command?"Befehl gesperrt":"Chat gesperrt";
+            return;
+        }
         if (command? !abilities.canSendCommands() : !abilities.canSendMessages() ||
                 mc.options.chatVisibility().get()!=ChatVisiblity.FULL) {
             error=command?"Befehle gesperrt":"Chat gesperrt";
             return;
         }
         if (command && line.length()==1) { error="Befehl fehlt"; return; }
-        field.setValue("");
         offset=0;
         blur();
+        field.setValue("");
         mc.gui.hud.getChat().addRecentChat(line);
         if (command) mc.getConnection().sendCommand(line.substring(1));
         else mc.getConnection().sendChat(line);
@@ -148,6 +199,7 @@ final class InventoryChat {
 
     boolean scroll(double x,double y,double dy) {
         if (!enabled() || !history.has(x,y)) return false;
+        if (focused && suggestions.isVisible() && suggestions.mouseScrolled(Math.clamp(dy,-1.0,1.0))) return true;
         wheel+=dy;
         int steps=(int)wheel;
         wheel-=steps;
@@ -193,7 +245,7 @@ final class InventoryChat {
         if (focused || ui.over(input)) ui.fill(input,focused?INPUT:HOVER);
         else ui.panel(input);
         if (focused) {
-            ui.fill(input.part(0,16,input.w(),1),ACCENT);
+            ui.fill(input.part(0,input.h()-1,input.w(),1),ACCENT);
             field.extractRenderState(g,mx,my,delta);
         } else if (field!=null && !field.getValue().isBlank()) {
             ui.text(field.getValue(),4,input.y()+4,input.w()-8,MUTED);
@@ -206,6 +258,12 @@ final class InventoryChat {
             Box note=history.part(0,history.h()-13,history.w(),13);
             ui.fill(note,INPUT);
             ui.center(note,error,RED);
+        } else if (focused) {
+            // Keep long usage hints and server-provided names out of the item slots.
+            g.nextStratum();
+            g.enableScissor(history.x(),history.y(),history.w(),input.y());
+            try { suggestions.extractRenderState(g,mx,my); }
+            finally { g.disableScissor(); }
         }
     }
 }

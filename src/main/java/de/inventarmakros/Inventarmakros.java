@@ -39,6 +39,7 @@ public final class Inventarmakros implements ClientModInitializer {
     private ClientPacketListener connection;
     private long nextHomeCheck, lastLookup=-10000, lookupId;
     private boolean readOnly, deletingLast;
+    boolean inventoryChatFocused;
     private String notification="";
     private long expires;
     static long now() { return System.nanoTime()/1_000_000L; }
@@ -63,6 +64,7 @@ public final class Inventarmakros implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         ScreenEvents.AFTER_INIT.register((client,screen,width,height) -> {
             if (selected(screen)) {
+                inventoryChatFocused=false;
                 new Panel(this,screen).attach();
                 if (settings.autoHomes && nextHomeCheck==0 && now()-lastLookup>4500) nextHomeCheck=now();
             }
@@ -109,6 +111,7 @@ public final class Inventarmakros implements ClientModInitializer {
 
     private void clearSession() {
         clearRequests();
+        inventoryChatFocused=false;
         connection=null;
         expires=0;
     }
@@ -233,7 +236,8 @@ public final class Inventarmakros implements ClientModInitializer {
     private void tick(Minecraft mc) {
         if (!active()) return;
         long time=now();
-        if (nextHomeCheck!=0 && time>=nextHomeCheck && selected(mc.gui.screen())) {
+        // Home discovery and interactive completions share the same server suggestion provider.
+        if (!inventoryChatFocused && nextHomeCheck!=0 && time>=nextHomeCheck && selected(mc.gui.screen())) {
             nextHomeCheck=0;
             if (settings.autoHomes && !homes.active()) lookup();
         }
