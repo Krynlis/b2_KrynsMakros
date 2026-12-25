@@ -16,6 +16,7 @@ final class Ui {
     private static final Identifier GITHUB=mask("github"), BANKNOTE=mask("banknote"), ICEPHOENIX=mask("icephoenix");
     private static final Identifier OVERLAY=mask("overlay"), PALETTE=mask("palette");
     private static final Identifier SMITHING=mask("smithing"), CUBE=mask("cube");
+    private static final Identifier WING=mask("wing"), CLOCK=mask("clock");
     private static final Identifier CORNERS=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/corners.png");
     // Five columns of 32 px glyphs with a 2 px transparent gutter on every side.
     enum Icon {
@@ -23,7 +24,7 @@ final class Ui {
         PLANT,FIRE,UNDO,BAG,CHEST,
         BENCH,SAW,SMITHING,BED,HOME,
         ADD,REFRESH,BUBBLE,SEND,ALERT,
-        CUBE
+        CUBE,WING,CLOCK
     }
     static final int BUTTON_H=12, GAP=2, INSET=8;
     static final float TITLE=0.88f, BODY=0.76f, CAPTION=0.68f;
@@ -72,8 +73,15 @@ final class Ui {
         glyph(glyph,x,y,size,false);
     }
     private void glyph(Icon glyph,int x,int y,int size,boolean hot) {
-        if (glyph==Icon.CUBE || glyph==Icon.SMITHING) {
-            symbol(glyph==Icon.CUBE?CUBE:SMITHING,x,y,size,hot);
+        Identifier separate=switch (glyph) {
+            case CUBE -> CUBE;
+            case SMITHING -> SMITHING;
+            case WING -> WING;
+            case CLOCK -> CLOCK;
+            default -> null;
+        };
+        if (separate!=null) {
+            symbol(separate,x,y,size,hot);
             return;
         }
         int u=glyph.ordinal()%5*36+2, v=glyph.ordinal()/5*36+2;
@@ -110,12 +118,17 @@ final class Ui {
     void buttonBase(Box b) {
         swatch(b,theme.action(true,over(b)).fill());
     }
-    void key(OverlayLayout.Action action) {
+    void key(OverlayLayout.Action action,String value) {
         Box b=action.box();
         buttonBase(b);
         int pad=keyPadding(b), textX=8+2*pad;
         glyph(action.icon(),b.x+pad,b.y+(b.h-8)/2,8,over(b));
         int room=b.w-textX-pad;
+        if (!value.isEmpty()) {
+            int width=Math.min(room/2,Math.max(36,value.length()*4+5));
+            caption(b.part(b.w-pad-width,0,width,b.h),value,TEXT);
+            room-=width+GAP;
+        }
         String label=action.label();
         if (action.icon()==Icon.BOOK && font.width(label)*0.58f>room) label="Quests";
         fit(b.part(textX,0,room,b.h),label,TEXT,BODY);

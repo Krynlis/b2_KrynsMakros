@@ -47,9 +47,15 @@ Unter **Allgemein → Schriftart** wählst du die Schrift für die gesamte Mod. 
 
 ## Schalter und Menüs
 
-Oben stehen die vier Schalter **Magnet**, **Autotool**, **Filter** und **Baumix**. Daneben findest du die Reiseziele. Unter der scrollbaren Filterliste stehen **Rucksack und Enderchest** als Paar, **Angenommene Quests** in einer eigenen Zeile zwischen zwei Trennlinien und die drei **Werkstationen** als Gruppe. Auf schmalen Bildschirmen stehen Rucksack und Enderchest oben mittig. Die Schalter, Filter, Quests und Werkstationen wechseln dann nach links über den Chat.
+Oben stehen die fünf Schalter **Magnet**, **Autotool**, **Filter**, **Baumix** und **Fliegen**. Daneben findest du die Reiseziele. Unter der scrollbaren Filterliste stehen **Rucksack und Enderchest** als Paar, **Angenommene Quests** in einer eigenen Zeile zwischen zwei Trennlinien und die drei **Werkstationen** als Gruppe. Auf schmalen Bildschirmen stehen Rucksack und Enderchest oben mittig. Die Schalter, Filter, Quests und Werkstationen wechseln dann nach links über den Chat.
 
-Bei **Magnet**, **Autotool** und **Filter** zeigt **An** oder **Aus** die letzte Bestätigung des Servers für diesen Schalter. Das funktioniert auch bei selbst eingegebenen Befehlen und bei geschlossenem Inventar. Ein Strich bedeutet, dass der Server seit dem Verbinden noch keinen Status für diese Funktion gemeldet hat. Ein Klick allein ändert die Anzeige nicht. Der **Baumix** zeigt seinen lokalen Zustand und die gewählte Mischung direkt an.
+Bei **Magnet**, **Autotool**, **Filter** und **Fliegen** zeigt **An** oder **Aus** die letzte Bestätigung des Servers für diesen Schalter. Das funktioniert auch bei selbst eingegebenen Befehlen und bei geschlossenem Inventar. Ein Strich bedeutet, dass der Server seit dem Verbinden noch keinen Status für diese Funktion gemeldet hat. Ein Klick allein ändert die Anzeige nicht. Der **Baumix** zeigt seinen lokalen Zustand und die gewählte Mischung direkt an.
+
+### Fliegen und Flugzeit
+
+Mit **Fliegen** schaltest du den Flugmodus über `/fly` um. **Flugzeit** fragt dein Guthaben mit `/tempfly bal` ab. Sobald der Server alle drei Werte für deinen Spielernamen gemeldet hat, steht die Zeit auf dem Button. `1:38:32` bedeutet eine Stunde, 38 Minuten und 32 Sekunden.
+
+Die Anzeige bleibt auf dem Stand der letzten Abfrage. Klicke für einen aktuellen Wert erneut auf **Flugzeit**. Beim Verlassen des Servers werden Flugzeit und Schalterstatus zurückgesetzt.
 
 ### Magnetradius
 
@@ -155,6 +161,8 @@ Ein **Linksklick** sendet den Befehl sofort und trägt ihn in den Chatverlauf ei
 | Magnet | `/invmag toggle` | Rechtsklick öffnet den [Radiusregler](#magnetradius). |
 | Autotool | `/autotool` | |
 | Filter | `/invfilter toggle` | |
+| Fliegen | `/fly` | Zeigt den vom Server bestätigten Flugmodus. |
+| Flugzeit | `/tempfly bal` | Zeigt das zuletzt abgefragte Guthaben in Stunden, Minuten und Sekunden. |
 | Baumix | Schaltet den [Baumix](#baumix) um | Rechtsklick öffnet die Einstellungen. Umschalt + Rechtsklick öffnet die [Schnellauswahl](#mischungen-speichern-und-wechseln). |
 | Inventarfilter | `/invfilter Select-Slot 1` bis `9` | Rechtsklick ändert den lokalen Anzeigenamen. Filterregeln werden über die Serverbefehle verwaltet. |
 | Rucksack | `/pv` | |

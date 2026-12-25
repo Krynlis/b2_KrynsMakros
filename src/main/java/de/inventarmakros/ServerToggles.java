@@ -5,6 +5,7 @@ import java.util.regex.Pattern;
 /** Last confirmed state for each switch in this connection. Never infer it from a click. */
 final class ServerToggles {
     static final String MAGNET="invmag toggle", TOOL="autotool", FILTER="invfilter toggle";
+    static final String FLY="fly";
     enum State { NOT_TOGGLE, UNKNOWN, ON, OFF }
 
     private static final Pattern MAGNET_REPLY=Pattern.compile(
@@ -14,14 +15,16 @@ final class ServerToggles {
         "(?iu)\\[AutoTool\\] *Die automatische Werkzeugauswahl wurde (aktiviert|deaktiviert)[.!]?");
     private static final Pattern FILTER_REPLY=Pattern.compile(
         "(?iu)\\[InvFilter\\] *Der Inventarfilter ist nun (ein|aus)geschalt(?:en|et)(?: \\(Filterslot ([1-9])(?:, Filter .+)?\\))?[.!]?");
+    private static final Pattern FLY_REPLY=Pattern.compile(
+        "(?iu)\\[Fly\\] *Dein Flugmodus wurde (aktiviert|deaktiviert)[.!]?");
     private static final Pattern SPACES=Pattern.compile("\\h+");
-    private State magnet,tool,filter;
+    private State magnet,tool,filter,fly;
     private String slot;
     private int radius;
 
     ServerToggles() { reset(); }
     void reset() {
-        magnet=tool=filter=State.UNKNOWN;
+        magnet=tool=filter=fly=State.UNKNOWN;
         slot=null;
         radius=-1;
     }
@@ -31,6 +34,7 @@ final class ServerToggles {
             case MAGNET -> magnet;
             case TOOL -> tool;
             case FILTER -> filter;
+            case FLY -> fly;
             default -> State.NOT_TOGGLE;
         };
     }
@@ -57,6 +61,11 @@ final class ServerToggles {
             m=TOOL_REPLY.matcher(s);
             if (m.matches()) {
                 tool=m.group(1).equalsIgnoreCase("aktiviert")?State.ON:State.OFF;
+                continue;
+            }
+            m=FLY_REPLY.matcher(s);
+            if (m.matches()) {
+                fly=m.group(1).equalsIgnoreCase("aktiviert")?State.ON:State.OFF;
                 continue;
             }
             m=FILTER_REPLY.matcher(s);

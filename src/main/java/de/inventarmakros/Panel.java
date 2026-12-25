@@ -254,7 +254,8 @@ final class Panel {
         ui.fill(new Box(layout.toolsX()+gap,controls.stationsY()-gap,layout.toolsWidth()-2*gap,1),BORDER);
         for (var action:controls.actions()) {
             var state=mod.toggles.state(action.command());
-            if (state==ServerToggles.State.NOT_TOGGLE) ui.key(action);
+            String balance=action.command().equals(FlightBalance.COMMAND)?mod.flightBalance.value():"";
+            if (state==ServerToggles.State.NOT_TOGGLE) ui.key(action,balance);
             else ui.switchKey(action.box(),action.icon(),action.label(),"",state);
             if (ui.over(action.box())) {
                 String help=action.icon()==Icon.MAGNET?"   Rechtsklick für Radius":switch (state) {
@@ -263,6 +264,7 @@ final class Panel {
                     case OFF -> "   Zuletzt deaktiviert";
                     case NOT_TOGGLE -> "";
                 };
+                if (!balance.isEmpty()) help="   Letzte Abfrage · "+balance;
                 hint="/"+action.command()+help;
             }
         }

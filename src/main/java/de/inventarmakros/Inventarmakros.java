@@ -46,6 +46,7 @@ public final class Inventarmakros implements ClientModInitializer {
     private boolean readOnly, deletingLast;
     boolean inventoryChatFocused;
     final ServerToggles toggles=new ServerToggles();
+    final FlightBalance flightBalance=new FlightBalance();
     private String notification="";
     private long expires;
     static long now() { return System.nanoTime()/1_000_000L; }
@@ -110,6 +111,7 @@ public final class Inventarmakros implements ClientModInitializer {
     private void clearRequests() {
         inventories.clear();
         toggles.reset();
+        flightBalance.reset();
         radiusLookup=null;
         warps.reset();
         homes=new HomeReader();
@@ -201,6 +203,7 @@ public final class Inventarmakros implements ClientModInitializer {
         long time=now();
         String text=msg.getString();
         toggles.message(text);
+        flightBalance.message(text,Minecraft.getInstance().getUser().getName(),time);
         if (warps.busy()) warps.message(text,time);
         if (homes.active()) {
             List<String> links=new ArrayList<>();

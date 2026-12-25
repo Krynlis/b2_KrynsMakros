@@ -27,7 +27,7 @@ record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
     record Metrics(int pad,int gap) {
         int step() { return BUTTON_H+gap; }
         int footer() { return BUTTON_H+2*pad; }
-        int top() { return pad+4*step()+GAP; }
+        int top() { return pad+5*step()+GAP; }
         int listHeight(int h) { return h-top()-footer(); }
     }
     static Metrics metrics(int height) {
@@ -81,6 +81,7 @@ record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
             new Action(new Box(tx,pad,tw,bh),Icon.MAGNET,"Magnet",ServerToggles.MAGNET),
             new Action(new Box(tx,pad+step,tw,bh),Icon.PICK,"Autotool",ServerToggles.TOOL),
             new Action(new Box(tx,pad+2*step,tw,bh),Icon.FILTER,"Filter",ServerToggles.FILTER),
+            new Action(new Box(tx,pad+4*step,tw,bh),Icon.WING,"Fliegen",ServerToggles.FLY),
             new Action(backpack,Icon.BAG,"Rucksack","pv"),
             new Action(ender,Icon.CHEST,"Enderchest","ec"),
             new Action(new Box(tx,quests,belowWidth,bh),Icon.BOOK,"Angenommene Quests","quests tagebuch"),
@@ -90,7 +91,8 @@ record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
             new Action(new Box(rx,pad,rw,bh),Icon.FLAG,"Spawn","spawn"),
             new Action(new Box(rx,pad+step,rw,bh),Icon.PLANT,"Farmwelt","warp farm"),
             new Action(new Box(rx,pad+2*step,rw,bh),Icon.FIRE,"Nether","warp nether"),
-            new Action(new Box(rx,pad+3*step,rw,bh),Icon.UNDO,"Zurück","back"));
+            new Action(new Box(rx,pad+3*step,rw,bh),Icon.UNDO,"Zurück","back"),
+            new Action(new Box(rx,pad+4*step,rw,bh),Icon.CLOCK,"Flugzeit",FlightBalance.COMMAND));
 
         int linkY=height-m.footer()+pad;
         int icons=width-pad-3*18-2*GAP;

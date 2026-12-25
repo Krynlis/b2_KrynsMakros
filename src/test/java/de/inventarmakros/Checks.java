@@ -156,11 +156,47 @@ public final class Checks {
     private static void serverToggles() {
         var t=new ServerToggles();
         String filter="invfilter toggle",tool="autotool",magnet="invmag toggle";
-        for (String command:List.of(filter,tool,magnet)) {
+        for (String command:List.of(filter,tool,magnet,"fly")) {
             t.outgoing(command);
             eq(UNKNOWN,t.state(command));
         }
         eq(NOT_TOGGLE,t.state("quests tagebuch"));
+        eq(NOT_TOGGLE,t.state("tempfly bal"));
+        String flying="[Fly] Dein Flugmodus wurde aktiviert.";
+        String landed="[Fly] Dein Flugmodus wurde deaktiviert.";
+        t.message("§7[§bFly§7] Dein Flugmodus wurde §aaktiviert§7.");
+        eq(ON,t.state("fly"));
+        t.outgoing("fly");
+        t.message("Spieler: "+landed);
+        eq(ON,t.state("fly"));
+        t.message(flying+"\n"+landed);
+        eq(OFF,t.state("fly"));
+        t.message(flying);
+        eq(ON,t.state("fly"));
+        var balance=new FlightBalance();
+        String name="Krynlis", header="Flugzeit von Krynlis:";
+        String reply="\n> Stunden: 1\n> Minuten: 38\n> Sekunden: 32";
+        balance.message("────[Fly]────\n"+header+reply+"\n────[Fly]────",name,1000);
+        eq("1:38:32",balance.value());
+        balance.message("Flugzeit von Alex:\n> Stunden: 2\n> Minuten: 0\n> Sekunden: 0",name,1200);
+        eq("1:38:32",balance.value());
+        balance.message("Flugzeit von §bKrynlis§7:",name,1500);
+        balance.message("> Stunden: 103",name,1520);
+        balance.message(">\u00a0Minuten: 4",name,1530);
+        eq("1:38:32",balance.value());
+        balance.message("> Sekunden: 0",name,1540);
+        eq("103:04:00",balance.value());
+        balance.message(header+reply.replace("38","61"),name,1550);
+        balance.message(header+reply.replace("> Minuten: 38","\n"),name,1560);
+        balance.message(header,name,1600);
+        balance.message(reply,name,7000);
+        eq("103:04:00",balance.value());
+        balance.message(header+"\r\n> Stunde: 0\r\n> Minute: 0\r\n> Sekunde: 1",name,7200);
+        eq("0:00:01",balance.value());
+        balance.message(header,name,7500);
+        balance.reset();
+        balance.message(reply,name,7600);
+        eq("",balance.value());
         t.outgoing("invfilter Select-Slot 3");
         eq("3",t.filterSlot());
         eq(UNKNOWN,t.state(filter));
@@ -214,7 +250,7 @@ public final class Checks {
         eq(ON,t.state(filter));
         t.reset();
         eq(-1,t.lastRadius());
-        for (String command:List.of(filter,tool,magnet)) eq(UNKNOWN,t.state(command));
+        for (String command:List.of(filter,tool,magnet,"fly")) eq(UNKNOWN,t.state(command));
         eq(null,t.filterSlot());
     }
 
@@ -272,7 +308,7 @@ public final class Checks {
 
     private static void iconMasks() throws Exception {
         String path="/assets/inventarmakros/textures/gui/";
-        for (String id:List.of("overlay","cube","smithing","banknote","palette","github","icephoenix")) {
+        for (String id:List.of("overlay","cube","smithing","banknote","palette","github","icephoenix","wing","clock")) {
             try (var source=Ui.class.getResourceAsStream(path+id+".png");
                  var tint=Ui.class.getResourceAsStream(path+id+"_mask.png")) {
                 var art=javax.imageio.ImageIO.read(Objects.requireNonNull(source));
@@ -487,7 +523,7 @@ public final class Checks {
     private static void shortcuts() {
         Settings cfg=new Settings();
         Map<String,String> commands=Map.of("Werkbank","wb","Stonecutter","sc",
-            "Smithingtable","st","Zurück","back");
+            "Smithingtable","st","Zurück","back","Fliegen","fly","Flugzeit","tempfly bal");
         for (int[] size:new int[][]{{320,240},{422,240},{574,270},{576,240},{640,360},{854,462},
                 {426,299},{550,300},{640,379},{640,380},{800,450},{980,540}}) {
             int width=size[0],height=size[1];
@@ -522,8 +558,8 @@ public final class Checks {
                 eq(height-15,chat.input().y()+chat.suggestionShift(height));
                 eq(cfg.travelRows(height),(controls.warps().h()-OverlayLayout.HEADER)/cfg.warpHeight());
                 eq(true,controls.filterRows()>=1 && controls.filterRows()<=9);
-                eq(13,controls.actions().size());
-                eq(13L,controls.actions().stream().map(OverlayLayout.Action::icon).distinct().count());
+                eq(15,controls.actions().size());
+                eq(15L,controls.actions().stream().map(OverlayLayout.Action::icon).distinct().count());
                 var metrics=OverlayLayout.metrics(height);
                 var switches=controls.actions().stream().filter(a->a.box().x()==controls.mixSwitch().x()
                     && a.box().y()<controls.mixSwitch().y()).map(OverlayLayout.Action::command).toList();
@@ -561,7 +597,10 @@ public final class Checks {
                     if (commands.containsKey(hit.label())) found.put(hit.label(),hit.command());
                 }
                 eq(commands,found);
-                eq("back",controls.at(width-10,controls.warps().y()-10).command());
+                int flightY=controls.mixSwitch().y()+metrics.step()+1;
+                eq("fly",controls.at(x,flightY).command());
+                eq("tempfly bal",controls.at(width-10,flightY).command());
+                eq("back",controls.at(width-10,flightY-metrics.step()).command());
                 eq(null,controls.at(width-10,controls.warps().y()));
                 eq(null,controls.at(layout.toolsX()+5,controls.filters().y()));
             }
@@ -1009,8 +1048,8 @@ public final class Checks {
         eq("9",Rules.selectedSlot("INVFILTER   select-slot  9"));
         for (String invalid:List.of("invfilter toggle","invfilter Select-Slot 0","invfilter Select-Slot 10","warp 1"))
             eq(null,Rules.selectedSlot(invalid));
-        eq(68,OverlayLayout.metrics(462).top());
-        eq(5,OverlayLayout.of(640,176).controls(640,324,s).filterRows());
+        eq(83,OverlayLayout.metrics(462).top());
+        eq(4,OverlayLayout.of(640,176).controls(640,324,s).filterRows());
         eq(1,OverlayLayout.of(640,176).controls(640,240,s).filterRows());
         eq(1,OverlayLayout.of(422,176).controls(422,240,s).filterRows());
         eq(true,OverlayLayout.of(576,176).grouped());
@@ -1028,13 +1067,13 @@ public final class Checks {
             if (layout.grouped()) eq(width,layout.toolsX()+layout.rightWidth());
         }
         int rows=s.travelRows(373);
-        eq(19,rows);
-        eq(15,s.travelRows(324));
+        eq(18,rows);
+        eq(14,s.travelRows(324));
         s.scale=75;
         var full=OverlayLayout.of(854,176).controls(854,462,s);
         eq(238,full.rail().w());
         eq(9,full.filterRows());
-        eq(31,s.travelRows(462));
+        eq(30,s.travelRows(462));
         eq(new Ui.Box(0,280,232,182),OverlayLayout.Chat.of(232,462,0,s.chatScale,s.chatLines).panel());
         s.scale=50;
         eq(2*rows,s.travelRows(373));
