@@ -30,15 +30,19 @@ final class Panel {
     private Editor editor;
     private String hint="";
 
+    private static Box travelButton(int row) {
+        return new Box(0,row*Settings.TRAVEL_STEP,133,Settings.TRAVEL_STEP-1);
+    }
+
     Panel(Inventarmakros mod, InventoryScreen screen) {
         this.screen=screen;
         this.mod=mod;
         int rightWidth=Inventarmakros.FILTER_WIDTH;
         int center=screen.width/2, right=screen.width-rightWidth, bottom=screen.height;
-        actions=new Box[]{new Box(0,0,133,16),new Box(center-73,0,72,16),
+        actions=new Box[]{travelButton(0),new Box(center-73,0,72,16),
                           new Box(center+1,0,72,16),new Box(right,0,rightWidth,16),
                           new Box(right,176,rightWidth,16),new Box(right,159,rightWidth,16),
-                          new Box(0,17,66,16),new Box(67,17,66,16)};
+                          travelButton(1),travelButton(2)};
         Settings cfg=mod.settings;
         int rows=cfg.travelRows(bottom);
         int top=Settings.TRAVEL_TOP;

@@ -15,7 +15,7 @@ final class Settings {
     int opacity=80;
 
     int rowHeight(int normal) { return Math.max(1,Math.round(normal*scale/100f)); }
-    static final int TRAVEL_TOP=34;
+    static final int TRAVEL_STEP=17, TRAVEL_TOP=3*TRAVEL_STEP;
     int travelRows(int height) { return Math.max(1,(height-TRAVEL_TOP-21)/rowHeight(12)); }
     int filterRows() { return Math.max(1,Math.min(9,120/rowHeight(15))); }
     static int slider(double ratio) { return 50+5*(int)Math.round(20*Math.clamp(ratio,0.0,1.0)); }

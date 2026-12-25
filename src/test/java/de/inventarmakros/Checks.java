@@ -181,11 +181,12 @@ public final class Checks {
         for (int i=0;i<=16;i++) eq(20+5*i,Settings.opacitySlider(i/16.0));
         eq(20,Settings.opacitySlider(-1));
         eq(100,Settings.opacitySlider(2));
-        int rows=s.travelRows(343);
+        eq(51,Settings.TRAVEL_TOP);
+        int rows=s.travelRows(360);
         eq(24,rows);
-        eq(22,s.travelRows(324));
+        eq(21,s.travelRows(324));
         s.scale=50;
-        eq(2*rows,s.travelRows(343));
+        eq(2*rows,s.travelRows(360));
         eq(9,s.filterRows());
         s.face=MacroFonts.Face.ARCHIVO;
         s.warps.add("Farm");
