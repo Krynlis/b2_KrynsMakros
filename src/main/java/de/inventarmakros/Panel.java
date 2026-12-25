@@ -15,8 +15,8 @@ final class Panel {
     static final URI DONATE=URI.create("https://github.com/sponsors/Krynlis");
     static final URI REPO=URI.create("https://github.com/Krynlis/Inventarmakros");
     static final URI ISSUES=URI.create("https://github.com/Krynlis/Inventarmakros/issues/new");
-    private static final String[] LABELS={"Spawn","Rucksack","Enderchest","Filter an/aus","Autotool","Angenomme Quests"};
-    private static final String[] ACTIONS={"spawn","pv","ec","invfilter toggle","autotool","quests tagebuch"};
+    private static final String[] LABELS={"Spawn","Rucksack","Enderchest","Filter an/aus","Autotool","Angenomme Quests","Farmwelt","Nether"};
+    private static final String[] ACTIONS={"spawn","pv","ec","invfilter toggle","autotool","quests tagebuch","warp farm","warp nether"};
     private final Minecraft mc=Minecraft.getInstance();
     private final InventoryScreen screen;
     private final Inventarmakros mod;
@@ -37,11 +37,13 @@ final class Panel {
         int center=screen.width/2, right=screen.width-rightWidth, bottom=screen.height;
         actions=new Box[]{new Box(0,0,133,16),new Box(center-73,0,72,16),
                           new Box(center+1,0,72,16),new Box(right,0,rightWidth,16),
-                          new Box(right,176,rightWidth,16),new Box(right,159,rightWidth,16)};
+                          new Box(right,176,rightWidth,16),new Box(right,159,rightWidth,16),
+                          new Box(0,17,66,16),new Box(67,17,66,16)};
         Settings cfg=mod.settings;
         int rows=cfg.travelRows(bottom);
-        homes=new Section(Settings.Kind.HOMES,"home",new Box(0,17,66,bottom-17),rows,cfg.rowHeight(12));
-        warps=new Section(Settings.Kind.WARPS,"warp",new Box(67,17,66,bottom-17),rows,cfg.rowHeight(12));
+        int top=Settings.TRAVEL_TOP;
+        homes=new Section(Settings.Kind.HOMES,"home",new Box(0,top,66,bottom-top),rows,cfg.rowHeight(12));
+        warps=new Section(Settings.Kind.WARPS,"warp",new Box(67,top,66,bottom-top),rows,cfg.rowHeight(12));
         filters=new Section(Settings.Kind.FILTERS,"filter",new Box(right,17,rightWidth,141),cfg.filterRows(),cfg.rowHeight(15));
         sections=List.of(homes,warps,filters);
         report=new Box(screen.width-109,bottom-17,67,17);
@@ -342,7 +344,7 @@ final class Panel {
             this.section=section;
             this.id=id;
             target=id;
-            area=section==filters ? new Box(screen.width-104,17,104,81) : new Box(14,17,104,81);
+            area=section==filters ? new Box(screen.width-104,17,104,81) : new Box(14,Settings.TRAVEL_TOP,104,81);
             input=area.part(5,25,94,20);
             cancel=area.part(5,54,30,20);
             ok=area.part(38,54,61,20);
