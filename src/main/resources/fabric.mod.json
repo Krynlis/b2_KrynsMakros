@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "id": "inventarmakros",
-  "version": "1.5.0+mc26.3",
+  "version": "1.5.1+mc26.3",
   "name": "Kryn´s Makros",
   "icon": "assets/inventarmakros/textures/gui/icephoenix.png",
   "authors": ["Krynlis"],
   "contact": {
-    "homepage": "https://github.com/Krynlis/Inventarmakros",
-    "sources": "https://github.com/Krynlis/Inventarmakros",
-    "issues": "https://github.com/Krynlis/Inventarmakros/issues"
+    "homepage": "https://github.com/Krynlis/b2_KrynsMakros",
+    "sources": "https://github.com/Krynlis/b2_KrynsMakros",
+    "issues": "https://github.com/Krynlis/b2_KrynsMakros/issues"
   },
   "description": "Chat, Homes, Warps, Magnet und Filter im Inventar auf BlocksTal.de. Wähle die Inventare für deine Makros in Mod Menu aus.",
   "environment": "client",

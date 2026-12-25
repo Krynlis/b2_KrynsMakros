@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   cleanup:
-    if: github.repository == 'Krynlis/Inventarmakros' && github.event.release.prerelease != true
+    if: github.repository == 'Krynlis/b2_KrynsMakros' && github.event.release.prerelease != true
     runs-on: ubuntu-latest
     steps:
       - name: Ältere Veröffentlichungen entfernen und Git-Tags behalten

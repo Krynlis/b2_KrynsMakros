@@ -14,8 +14,8 @@ import static de.inventarmakros.Ui.*;
 
 final class Panel {
     static final URI DONATE=URI.create("https://github.com/sponsors/Krynlis");
-    static final URI REPO=URI.create("https://github.com/Krynlis/Inventarmakros");
-    static final URI ISSUES=URI.create("https://github.com/Krynlis/Inventarmakros/issues/new");
+    static final URI REPO=URI.create("https://github.com/Krynlis/b2_KrynsMakros");
+    static final URI ISSUES=URI.create(REPO+"/issues/new");
     private record Action(Box box,String label,String command) {}
     private final Minecraft mc=Minecraft.getInstance();
     private final Screen screen;

@@ -1,25 +1,23 @@
-# <img src="src/main/resources/assets/inventarmakros/textures/gui/icephoenix.png" width="56" alt="IcePhoenix"> Kryn´s Makros
+# Kryn´s Makros
 
 Client-Mod für Minecraft Java 26.3 mit Fabric. Die Makros erscheinen auf **BlocksTal.de** zunächst im Spielerinventar. Unter [Inventare](#inventare) kannst du sie auch für Truhen, Werkbänke und weitere Menüs einzeln einschalten. Im Einzelspieler und auf anderen Servern bleiben sie aus.
 
-**[Schritt für Schritt mit Bildern installieren](docs/Installation.md)** · [JAR herunterladen](https://github.com/Krynlis/Inventarmakros/releases/download/v1.5.0/b2_KrynsMakros-1.5.0%2Bmc26.3.jar) · [Update von b2_Inventarmakros](docs/Installation.md#update) · [Fehler melden](https://github.com/Krynlis/Inventarmakros/issues/new)
+**[Schritt für Schritt installieren](docs/Installation.md)** · [JAR herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.5.1/b2_KrynsMakros-1.5.1%2Bmc26.3.jar) · [Mod aktualisieren](docs/Installation.md#update) · [Fehler melden](https://github.com/Krynlis/b2_KrynsMakros/issues/new)
 
 Links kannst du [im Inventar chatten](#inventarchat). Rechts sendest du per Klick einen Befehl, ohne das Inventar zu schließen. Verschiebe mit gedrücktem Mausrad deine häufigsten Ziele nach oben.
 
-![Chat unten links, rechts Magnet, Autotool und Inventarfilter neben Homes und Warps](docs/Vorschau.png)
-
-*Vorschau mit Arial, Beispielnachrichten und schematischem Inventar.*
+![Kryn´s Makros auf BlocksTal.de mit Inventarchat unten links, geöffnetem Spielerinventar in der Mitte und Makros, Inventarfiltern, Homes und Warps rechts](docs/Vorschau.png)
 
 ## Installation
 
-Noch nie eine Mod installiert? Die **[Windows-Anleitung mit Bildern](docs/Installation.md)** begleitet dich vom ersten Start des Launchers bis zum Test auf BlocksTal.de.
+Noch nie eine Mod installiert? Die **[Windows-Anleitung](docs/Installation.md)** begleitet dich vom ersten Start des Launchers bis zum Test auf BlocksTal.de.
 
 | Download für Minecraft Java 26.3 | Wofür brauche ich das? |
 | --- | --- |
 | [Minecraft Launcher](https://www.minecraft.net/de-de/download) | Starte die Java Edition in Version **26.3**. |
 | [Fabric Installer](https://fabricmc.net/use/installer/) | Installiere **Fabric Loader ab 0.20.1** für Minecraft **26.3** im Reiter **Client**. |
 | [Fabric API 0.170.0+26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) | Erforderliche Bibliothek. Lege die JAR in den Ordner `mods`. |
-| [Kryn´s Makros 1.5.0](https://github.com/Krynlis/Inventarmakros/releases/download/v1.5.0/b2_KrynsMakros-1.5.0%2Bmc26.3.jar) | Lege die JAR in `mods`. Ersetze dort die alte `b2_Inventarmakros`-JAR. Deine Einstellungen bleiben erhalten. |
+| [Kryn´s Makros 1.5.1](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.5.1/b2_KrynsMakros-1.5.1%2Bmc26.3.jar) | Lege die JAR in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) | **Optional für die Einstellungen im Spiel.** Lege die JAR in `mods`. Öffne dann **Mods → Kryn´s Makros → Einstellungen**. |
 
 Der [offizielle Launcher bringt Java mit](https://docs.fabricmc.net/players/installing-java/windows). Falls dein Launcher eine eigene Java-Installation verlangt, verwende [Java 25](https://adoptium.net/temurin/releases/?version=25).
@@ -34,9 +32,7 @@ Die Leisten bleiben am Bildschirmrand. Ist rechts zu wenig Platz für drei Spalt
 
 Der Chat bleibt unten links lesbar, auch wenn die Mod Hotbar und Herzen ausblendet. Scrolle mit dem Mausrad über den Nachrichten oder nutze bei aktiver Eingabe **Bild ↑** und **Bild ↓**, um ältere Zeilen zu lesen.
 
-![Beispiel für die Tab-Vervollständigung im Inventarchat mit den Homes Basis und Burg](docs/Inventarchat.png)
-
-*Beispiel mit zwei Homes. Tippe `/home` und ein Leerzeichen. Wähle mit **↑** oder **↓** ein Ziel und übernimm es mit **Tab**. Erst **Enter** oder **Senden** führt den Befehl aus.*
+*Tippe `/home` und ein Leerzeichen. Wähle mit **↑** oder **↓** ein Ziel und übernimm es mit **Tab**. Erst **Enter** oder **Senden** führt den Befehl aus.*
 
 | Aktion | Bedienung |
 | --- | --- |
@@ -55,9 +51,7 @@ Die Mod nutzt den Chatverlauf und die Vervollständigung von Minecraft. Welche B
 
 Öffne **Mods → Kryn´s Makros → Einstellungen → Inventare**. Du kannst 55 Optionen einzeln umschalten. Mit dem Mausrad, den Pfeiltasten oder den Pfeilen unten wechselst du zwischen fünf Seiten. **Alle an** und **Alle aus** gelten für alle Seiten. Klicke abschließend auf **Speichern**.
 
-![Der Reiter Inventare mit einzeln aktivierten Truhen, Fass, Werkbank und Spielerinventar](docs/Inventare.png)
-
-*Beispiel mit fünf aktiven Inventaren. Voreingestellt ist nur das Spielerinventar.*
+Voreingestellt ist nur das Spielerinventar.
 
 | Seite | Auswahl |
 | --- | --- |
@@ -91,11 +85,11 @@ Ein **Linksklick** sendet den Befehl sofort und trägt ihn in den Chatverlauf ei
 | Filter an/aus | `/invfilter toggle` | |
 | Inventarfilter | `/invfilter Select-Slot 1` bis `9` | Rechtsklick ändert den lokalen Anzeigenamen. Filterregeln werden über die Serverbefehle verwaltet. |
 | Angenomme Quests | `/quests tagebuch` | |
-| Fehler melden | [Neues GitHub-Ticket](https://github.com/Krynlis/Inventarmakros/issues/new) | Du entscheidest, welche Angaben du abschickst. |
-| GitHub-Logo | [Repository](https://github.com/Krynlis/Inventarmakros) | Quellcode, Anleitung und Downloads |
+| Fehler melden | [Neues GitHub-Ticket](https://github.com/Krynlis/b2_KrynsMakros/issues/new) | Du entscheidest, welche Angaben du abschickst. |
+| GitHub-Logo | [Repository](https://github.com/Krynlis/b2_KrynsMakros) | Quellcode, Anleitung und Downloads |
 | 💵 | [GitHub Sponsors](https://github.com/sponsors/Krynlis) | Der rote Hinweis erklärt, dass die Spende an den Mod-Ersteller Krynlis geht. BlocksTal erhält keine Spende über diesen Button. |
 
-Fahre über **Fehler melden**, das **GitHub-Logo** oder den **Geldschein**, um die vollständige Zieladresse vor dem Klick zu sehen. Die Vorschau erscheint unten mittig im Inventar oder direkt über der Knopfleiste in Mod Menu. Die Linkvorschau bleibt auch bei ausgeschalteten Befehlshinweisen sichtbar. Der [Spendenhinweis](docs/Spendenhinweis.png) zeigt, wer die Spende erhält.
+Fahre über **Fehler melden**, das **GitHub-Logo** oder den **Geldschein**, um die vollständige Zieladresse vor dem Klick zu sehen. Die Vorschau erscheint unten mittig im Inventar oder direkt über der Knopfleiste in Mod Menu. Die Linkvorschau bleibt auch bei ausgeschalteten Befehlshinweisen sichtbar.
 
 Scrolle mit dem Mausrad über der jeweiligen Liste oder ziehe den Scrollbalken. Beim Bearbeiten übernimmt **Enter** die Eingabe. Mit **Schließen** oder der Esc-Taste brichst du ab. Ein leerer Anzeigename stellt den Standard wieder her. Löschen und Überschreiben bereits bekannter Homes brauchen eine Bestätigung per Klick. Lege einen Gegenstand am Mauszeiger vor dem Benutzen der Makros ab.
 
@@ -107,8 +101,6 @@ Die Mod speichert die Reihenfolge direkt. Neue Ziele erscheinen am Ende. Verscho
 
 Unter **Mods → Kryn´s Makros → Einstellungen → Sortierung** kannst du jede Liste einzeln **zurücksetzen**. Bestätige mit **Speichern**. Homes und Warps nutzen dann die zuletzt eingelesene Serverreihenfolge, die Filter wieder die Slots 1 bis 9. Die Anzeigenamen bleiben erhalten.
 
-![Sortierung der drei Listen unabhängig zurücksetzen](docs/Sortierung.png)
-
 ## Aktualisierung und Einstellungen
 
 - **Homes** werden beim Öffnen über die Tab-Vervollständigung von `/home ` abgefragt. Für eine manuelle Aktualisierung kannst du `/homes` oder die Pfeile neben **Homes** verwenden. Der Chat-Import erkennt unter anderem Listen wie `Homes: Basis, Mine` und anklickbare Home-Befehle.
@@ -117,8 +109,6 @@ Unter **Mods → Kryn´s Makros → Einstellungen → Sortierung** kannst du jed
 - Namen, Einstellungen und die zuletzt geladenen Listen liegen pro Minecraft-Profil lokal unter `config/inventarmakros/<UUID>.json`. Der Server ist fest auf `BlocksTal.de` mit Standardport beschränkt.
 
 ### Schriften
-
-![Einstellungen mit IcePhoenix-Logo, Schriftwahl, Größenregler und Deckkraft](docs/Einstellungen.png)
 
 Klicke unter **Allgemein** auf **Schriftart**, um die verfügbaren Schriften durchzuschalten. Der Regler **Textgröße** ändert Schrift und Zeilenhöhe der drei Listen von 50 bis 150 %. Bei 50 % passen etwa doppelt so viele Homes und Warps in dieselbe Fläche. Ziehe am Regler oder verwende das Mausrad. Nach dem Anklicken funktionieren auch die Pfeiltasten.
 
@@ -134,7 +124,7 @@ Das [Geldschein-Emoji von Twemoji](https://github.com/jdecked/twemoji/blob/main/
 
 ## Selbst bauen
 
-Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.5.0+mc26.3.jar`.
+Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.5.1+mc26.3.jar`.
 
 ## Veröffentlichungen
 
