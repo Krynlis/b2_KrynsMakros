@@ -53,6 +53,7 @@ final class Panel {
 
     void attach() {
         ScreenEvents.remove(screen).register(s -> {
+            if (mod.active()) mod.inventories.leavingPanel(mc);
             chat.blur();
             closeEditor();
             closeMix();
@@ -62,6 +63,7 @@ final class Panel {
             if (!Inventarmakros.visible(s)) return true;
             if (sorting!=null || drag!=null) return false;
             if (mixEditor!=null) {
+                if (!MacroInput.left(e)) return false;
                 held=e.button();
                 if (mixEditor.click(e)) closeMix();
                 return false;
@@ -95,6 +97,10 @@ final class Panel {
             return false;
         });
         ScreenMouseEvents.allowMouseDrag(screen).register((s,e,dx,dy) -> {
+            if (mixEditor!=null) {
+                if (held==e.button()) mixEditor.drag(e,dx,dy);
+                return false;
+            }
             if (held!=e.button()) return true;
             if (drag!=null) drag.move(e.y()-dragOffset);
             else if (chat.focused()) chat.drag(e,dx,dy);
@@ -102,9 +108,10 @@ final class Panel {
             return false;
         });
         ScreenMouseEvents.allowMouseRelease(screen).register((s,e) -> {
-            if (e.button()!=held) return true;
+            if (e.button()!=held) return mixEditor==null;
             held=-1;
             drag=null;
+            if (mixEditor!=null) { mixEditor.release(e); return false; }
             if (sorting!=null) {
                 SortDrag finished=sorting;
                 sorting=null;

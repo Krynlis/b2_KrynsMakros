@@ -224,6 +224,64 @@ public final class Checks {
         eq(true,new MixSearch().terms("mod:demo_block","Testblock","block.mod.demo").contains("testblock"));
     }
 
+    private static void enderCursor() {
+        var saved=new InventoryDetector.Cursor(1985.5,870,2560,1417);
+        eq(true,saved.recentered(1280,708.5,2560,1417));
+        eq(true,saved.recentered(1280,709,2560,1417));
+        eq(false,saved.recentered(1985.5,870,2560,1417));
+        eq(false,saved.recentered(1250,720,2560,1417));
+        eq(false,saved.recentered(640,354,1280,708));
+        eq(false,new InventoryDetector.Cursor(-2,8,800,600).recentered(400,300,800,600));
+        eq(false,new InventoryDetector.Cursor(400,300,800,600).recentered(400,300,800,600));
+    }
+
+    private static void mixSliders() {
+        for (int width:List.of(320,400,425,426,854)) {
+            var layout=MixLayout.of(width,240);
+            eq(true,layout.area().x()>=0 && layout.area().y()>=0);
+            for (int i=0;i<layout.rows();i++) {
+                var row=layout.row(i);
+                var bar=layout.slider(i);
+                var number=layout.percent(i);
+                var rest=layout.rest(i);
+                eq(true,row.has(bar.x(),bar.y()));
+                eq(true,row.has(bar.x()+bar.w()-1,bar.y()+bar.h()-1));
+                eq(true,bar.y()>=number.y()+number.h()
+                    || bar.x()+bar.w()<=number.x());
+                eq(true,number.x()+number.w()<rest.x());
+                eq(true,row.has(rest.x()+rest.w()-1,rest.y()+rest.h()-1));
+                eq(0,MixLayout.percentAt(bar,-20));
+                eq(100,MixLayout.percentAt(bar,width+20));
+                for (int p=0;p<=100;p++) eq(p,MixLayout.percentAt(bar,MixLayout.thumb(bar,p*100)));
+            }
+        }
+        var draft=new LinkedHashMap<String,Integer>();
+        for (String id:List.of("a","b","c","d")) draft.put(id,MixPlan.AUTO);
+        draft.put("a",new MixPlan(draft).sliderValue("a",50));
+        var half=new MixPlan(draft);
+        eq(5000,half.sliderValue("a",50));
+        eq("~16,67",half.autoPercent());
+        eq(4900,half.sliderValue("b",100));
+        eq(100,half.sliderValue("a",-1));
+        eq(9900,half.sliderValue("a",100));
+        draft.put("a",half.sliderValue("a",59));
+        draft.put("b",new MixPlan(draft).sliderValue("b",20));
+        var path=new MixPlan(draft);
+        eq(true,path.ready());
+        eq(5900.0,path.share("a"));
+        eq(2000.0,path.share("b"));
+        eq(1050.0,path.share("c"));
+        eq(1050.0,path.share("d"));
+        eq(2000,path.sliderValue("c",100));
+        draft.put("b",MixPlan.AUTO);
+        eq("~13,67",new MixPlan(draft).autoPercent());
+        eq(10000,new MixPlan(Map.of("a",-1)).sliderValue("a",100));
+        eq(5001,new MixPlan(Map.of("a",4999,"b",-1)).sliderValue("b",100));
+        eq(1,new MixPlan(Map.of("a",9998,"b",-1,"c",-1)).sliderValue("b",100));
+        eq(-1,new MixPlan(Map.of("a",9999,"b",-1,"c",-1)).sliderValue("b",100));
+        eq(9900,new MixPlan(Map.of("a",50000,"b",-1)).sliderValue("a",120));
+    }
+
     private static void buildingMix() {
         eq(MixPlan.AUTO,MixPlan.parse(""));
         eq(5900,MixPlan.parse("59"));
@@ -362,6 +420,8 @@ public final class Checks {
     public static void main(String[] args) throws Exception {
         minecraftInventory();
         mixSearch();
+        mixSliders();
+        enderCursor();
         buildingMix();
         shortcuts();
         chatHistory();

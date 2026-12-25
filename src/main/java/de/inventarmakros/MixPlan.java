@@ -8,6 +8,7 @@ import java.util.*;
 final class MixPlan {
     static final int AUTO=-1, TOTAL=10000;
     private final Map<String,Integer> weights;
+    private final long fixed;
     final int autos,rest;
     final String error;
 
@@ -23,11 +24,29 @@ final class MixPlan {
             else fixed+=w;
         }
         autos=automatic;
+        this.fixed=fixed;
         rest=(int)Math.max(0,TOTAL-fixed);
         error=invalid?"Erlaubt sind 0,01 bis 100 % oder Rest.":
             fixed>TOTAL?"Die festen Anteile liegen über 100 %.":
             automatic>0 && rest==0?"Kein Anteil für die Restblöcke übrig.":
-            !entries.isEmpty() && automatic==0 && rest>0?"Auf 100 % ergänzen oder Rest wählen.":"";
+            !entries.isEmpty() && automatic==0 && rest>0?"Noch "+number(rest)+" % frei · Auf 100 % ergänzen oder Rest wählen.":"";
+    }
+
+    // Keep the true automatic fraction for positioning the handle, even for tiny shares.
+    double share(String id) {
+        int value=weights.get(id);
+        return value==AUTO?(double)rest/autos:Math.clamp(value,0,TOTAL);
+    }
+
+    int sliderValue(String id,int percent) {
+        int current=weights.get(id);
+        long otherFixed=fixed-(current>0 && current<=TOTAL?current:0);
+        boolean othersAuto=autos>(current==AUTO?1:0);
+        long room=TOTAL-otherFixed-(othersAuto?1:0);
+        if (room<1) return current;
+        // Leave a positive remainder. Preserve exact decimal limits when they are the only way to 100%.
+        int max=othersAuto && room>=100?(int)room/100*100:(int)room;
+        return Math.min(max,Math.clamp(percent,1,100)*100);
     }
 
     static int parse(String value) {

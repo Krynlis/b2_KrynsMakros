@@ -11,6 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
+import org.lwjgl.sdl.SDLMouse;
 import static de.inventarmakros.InventoryKind.*;
 
 final class InventoryDetector {
@@ -18,6 +19,39 @@ final class InventoryDetector {
     private final Map<Screen,InventoryKind> known=new WeakHashMap<>();
     private String pending="";
     private long expires;
+    private Cursor enderCursor;
+
+    record Cursor(double x,double y,int width,int height) {
+        boolean recentered(double currentX,double currentY,int w,int h) {
+            return width==w && height==h && x>=0 && x<w && y>=0 && y<h
+                && Math.abs(currentX-w/2.0)<=1 && Math.abs(currentY-h/2.0)<=1
+                && (Math.abs(currentX-x)>1 || Math.abs(currentY-y)>1);
+        }
+    }
+
+    // Sample when the old panel leaves, so mouse movement during server latency is preserved.
+    void leavingPanel(Minecraft mc) {
+        if (!pending.equals("/ec") || Inventarmakros.now()>expires || !mc.isWindowActive()
+                || mc.mouseHandler.isMouseGrabbed()) return;
+        var window=mc.getWindow();
+        enderCursor=new Cursor(mc.mouseHandler.xpos(),mc.mouseHandler.ypos(),
+            window.getScreenWidth(),window.getScreenHeight());
+    }
+
+    void restoreEnderCursor(Minecraft mc,Screen screen) {
+        Cursor saved=enderCursor;
+        enderCursor=null;
+        if (saved==null || !(screen instanceof ContainerScreen) || mc.gui.screen()!=screen
+                || !pending.equals("/ec") || Inventarmakros.now()>expires
+                || !mc.isWindowActive() || mc.mouseHandler.isMouseGrabbed()) return;
+        var window=mc.getWindow();
+        // A close followed by an open centers the cursor. A direct screen switch leaves it alone.
+        if (saved.recentered(mc.mouseHandler.xpos(),mc.mouseHandler.ypos(),
+                window.getScreenWidth(),window.getScreenHeight())) {
+            SDLMouse.SDL_WarpMouseInWindow(window.handle(),(float)saved.x,(float)saved.y);
+            mc.mouseHandler.resyncMousePosition();
+        }
+    }
 
     void register(Inventarmakros mod) {
         UseBlockCallback.EVENT.register((player,level,hand,hit) -> {
@@ -35,6 +69,7 @@ final class InventoryDetector {
     }
 
     void remember(String target) {
+        enderCursor=null;
         pending=target;
         expires=Inventarmakros.now()+2500;
     }
@@ -49,6 +84,7 @@ final class InventoryDetector {
     }
 
     void clear() {
+        enderCursor=null;
         pending="";
         known.clear();
     }

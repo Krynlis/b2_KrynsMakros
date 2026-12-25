@@ -7,7 +7,7 @@ Links kannst du [im Inventar chatten](#inventarchat). Rechts sendest du per Klic
 ![Inventarvorschau von Kryn´s Makros mit Chat links, markiertem fünften Hotbar-Slot und aktivem Baumix unter den Werkstationen rechts neben Homes und Warps](docs/Blockstal-Inventar-Baumix-e9a85808.png)
 
 <p align="center">
-  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.7.1/b2_KrynsMakros-1.7.1%2Bmc26.3.jar"><img src="docs/download-1.7.1.svg" width="384" alt="JAR herunterladen · v1.7.1"></a>
+  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.7.2/b2_KrynsMakros-1.7.2%2Bmc26.3.jar"><img src="docs/download-1.7.2.svg" width="384" alt="JAR herunterladen · v1.7.2"></a>
 </p>
 
 <p align="center">
@@ -26,7 +26,7 @@ Noch nie eine Mod installiert? Die **[Windows-Anleitung](docs/Installation.md)**
 | [Minecraft Launcher](https://www.minecraft.net/de-de/download) | Starte die Java Edition in Version **26.3**. |
 | [Fabric Installer](https://fabricmc.net/use/installer/) | Installiere **Fabric Loader ab 0.20.1** für Minecraft **26.3** im Reiter **Client**. |
 | [Fabric API 0.170.0+26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) | Erforderliche Bibliothek. Lege die JAR in den Ordner `mods`. |
-| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.7.1/b2_KrynsMakros-1.7.1%2Bmc26.3.jar) | Lege `b2_KrynsMakros-1.7.1+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
+| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.7.2/b2_KrynsMakros-1.7.2%2Bmc26.3.jar) | Lege `b2_KrynsMakros-1.7.2+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) | **Optional für die Einstellungen im Spiel.** Lege die JAR in `mods`. Öffne dann **Mods → Kryn´s Makros → Einstellungen**. |
 
 Der [offizielle Launcher bringt Java mit](https://docs.fabricmc.net/players/installing-java/windows). Falls dein Launcher eine eigene Java-Installation verlangt, verwende [Java 25](https://adoptium.net/temurin/releases/?version=25).
@@ -43,8 +43,10 @@ Für einen Weg mit zufällig gemischten Blöcken brauchst du im Survival-Modus n
 
 1. Lege die Baublöcke ins **Hauptinventar**. Öffne dein Spielerinventar und klicke mit der **mittleren Maustaste** auf einen leeren Hotbar-Slot oder auf einen Slot mit einem der Mixblöcke. Der Strich markiert deine Wahl. Dieser Klick ändert nur die Markierung.
 2. Klicke neben **Baumix aus** auf das kleine **Reglersymbol** unter Smithingtable. Wähle unter **Vorrat** die Materialien durch Anklicken aus. **Alle** enthält den durchsuchbaren Blockkatalog. Unter **Auswahl** siehst du deine Mischung. Nutze das Mausrad oder die Pfeile zum Blättern.
-3. Klicke auf ein Prozentfeld und gib den gewünschten Anteil ein. Mit **Rest** oder einem leeren Feld teilt sich der Block den übrigen Anteil gleichmäßig mit allen anderen Restblöcken. Dezimalstellen kannst du mit Komma oder Punkt eingeben.
+3. Ziehe den **Schieberegler** eines Blocks oder klicke auf die Leiste. Mit **←** und **→** änderst du den Wert anschließend um je einen Prozentpunkt. Andere feste Anteile bleiben erhalten. Alle Blöcke mit **Rest** teilen den freien Anteil gleichmäßig untereinander auf. Du siehst die neuen Werte sofort.
 4. Klicke auf **Speichern**, dann auf **Baumix aus**. Wenn der Schalter **Baumix an** zeigt, schließe das Inventar und scrolle zum markierten Slot. Baue wie gewohnt. In einem anderen Slot pausiert der Materialwechsel.
+
+**Feineinstellung** · Klicke für Dezimalwerte auf die Prozentzahl. Komma und Punkt funktionieren beide. Klicke auf **Rest** oder leere das Feld, um den Anteil wieder automatisch berechnen zu lassen. Bei wenig Platz findest du den Regler unter dem Blocknamen.
 
 **Block suchen (DE/EN)** findet in allen drei Tabs deutsche und englische Blocknamen, unabhängig von deiner Spielsprache. `Kies` und `gravel` führen zum selben Block. Du kannst auch `weisse Wolle`, den Namen in deiner Spielsprache oder eine Block-ID wie `minecraft:white_wool` eingeben.
 
@@ -114,7 +116,7 @@ Ein **Linksklick** sendet den Befehl sofort und trägt ihn in den Chatverlauf ei
 | Homes | `/home Name` | **+** setzt ein Home am Standort mit `/sethome Name`. Rechtsklick und Bestätigung senden `/delhome Name`. |
 | Warps | `/warp Name` | Rechtsklick ändert den lokalen Anzeigenamen. Die Ziele `spawn`, `farm` und `nether` erscheinen nur als eigene Buttons. |
 | Rucksack | `/pv` | |
-| Enderchest | `/ec` | |
+| Enderchest | `/ec` | Beim Öffnen aus dem Inventar bleibt der Mauszeiger an seiner letzten Position. |
 | Werkbank | `/wb` | |
 | Stonecutter | `/sc` | Steinsäge |
 | Smithingtable | `/st` | Schmiedetisch |
@@ -163,7 +165,7 @@ Das [Geldschein-Emoji von Twemoji](https://github.com/jdecked/twemoji/blob/main/
 
 ## Selbst bauen
 
-Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.7.1+mc26.3.jar`.
+Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.7.2+mc26.3.jar`.
 
 ## Veröffentlichungen
 

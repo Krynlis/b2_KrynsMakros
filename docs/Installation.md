@@ -34,10 +34,10 @@ Die **Fabric API** ist eine Bibliothek, die Kryn´s Makros zum Starten braucht. 
 | Was du anklickst | Welche Datei in Downloads liegen sollte |
 | --- | --- |
 | [Fabric API für 26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) → **Download** | `fabric-api-0.170.0+26.3.jar` |
-| [Kryn´s Makros direkt herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.7.1/b2_KrynsMakros-1.7.1%2Bmc26.3.jar) | `b2_KrynsMakros-1.7.1+mc26.3.jar` |
+| [Kryn´s Makros direkt herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.7.2/b2_KrynsMakros-1.7.2%2Bmc26.3.jar) | `b2_KrynsMakros-1.7.2+mc26.3.jar` |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) → **Download** | `modmenu-21.0.3.jar` (optional) |
 
-Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die [GitHub-Veröffentlichung](https://github.com/Krynlis/b2_KrynsMakros/releases/latest) kommst, lade unter **Assets** nur `b2_KrynsMakros-1.7.1+mc26.3.jar` herunter. Die **Source code**-Archive enthalten den Quellcode für Entwickler.
+Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die [GitHub-Veröffentlichung](https://github.com/Krynlis/b2_KrynsMakros/releases/latest) kommst, lade unter **Assets** nur `b2_KrynsMakros-1.7.2+mc26.3.jar` herunter. Die **Source code**-Archive enthalten den Quellcode für Entwickler.
 
 **Die JAR-Dateien bleiben geschlossen.** Auch wenn Windows ein Archivsymbol anzeigt, kannst du sie unverändert kopieren.
 
@@ -72,7 +72,7 @@ Die [Inventarvorschau](Blockstal-Inventar-Baumix-e9a85808.png) zeigt den eingesc
 
 **Den Baumix ausprobieren**
 
-Klicke im Spielerinventar mit der mittleren Maustaste auf einen freien Hotbar-Slot. Klicke auf das Reglersymbol neben **Baumix aus**. Du kannst die Blöcke immer auf Deutsch und Englisch suchen, zum Beispiel mit `Bruchstein` oder `cobblestone`. Wähle deine Blöcke, gib die Prozente ein und speichere. Ein Klick auf **Baumix aus** schaltet die Funktion ein. Die [Anleitung mit Beispiel](../README.md#baumix) zeigt, wie du einen Weg aus Kies, Stein, Bruchstein und Andesit baust.
+Klicke im Spielerinventar mit der mittleren Maustaste auf einen freien Hotbar-Slot. Klicke auf das Reglersymbol neben **Baumix aus**. Du kannst die Blöcke immer auf Deutsch und Englisch suchen, zum Beispiel mit `Bruchstein` oder `cobblestone`. Wähle deine Blöcke und ziehe die Schieberegler auf die gewünschten Anteile. Mit **Rest** verteilst du die übrigen Prozente automatisch. Klicke auf **Speichern** und dann auf **Baumix aus**, um die Funktion einzuschalten. Die [Anleitung mit Beispiel](../README.md#baumix) zeigt, wie du einen Weg aus Kies, Stein, Bruchstein und Andesit baust.
 
 **Den Inventarchat ausprobieren**
 
@@ -104,7 +104,7 @@ Klicke im Spielerinventar mit der mittleren Maustaste auf einen freien Hotbar-Sl
 
 1. Beende Minecraft und öffne den Ordner `mods` wie in Schritt 4.
 2. Verschiebe die bisherige JAR von Kryn´s Makros aus diesem Ordner, beispielsweise in einen Sicherungsordner. Es darf nur eine Version dieser Mod in `mods` sein.
-3. Lege die [neue JAR](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.7.1/b2_KrynsMakros-1.7.1%2Bmc26.3.jar) hinein. **Behalte den Ordner `config/inventarmakros`**. Er enthält deine Einstellungen und Anzeigenamen.
+3. Lege die [neue JAR](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.7.2/b2_KrynsMakros-1.7.2%2Bmc26.3.jar) hinein. **Behalte den Ordner `config/inventarmakros`**. Er enthält deine Einstellungen und Anzeigenamen.
 4. Starte mit dem Fabric-Profil für 26.3. Bereits passende Versionen von Fabric API und Mod Menu kannst du weiterverwenden.
 
 ## Wenn etwas nicht klappt

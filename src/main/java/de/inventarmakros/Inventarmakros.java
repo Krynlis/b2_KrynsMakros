@@ -68,6 +68,7 @@ public final class Inventarmakros implements ClientModInitializer {
         });
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         ScreenEvents.AFTER_INIT.register((client,screen,width,height) -> {
+            if (active()) inventories.restoreEnderCursor(client,screen);
             if (selected(screen)) {
                 inventoryChatFocused=false;
                 new Panel(this,screen).attach();
