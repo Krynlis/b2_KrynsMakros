@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="252" height="40" viewBox="0 0 252 40" role="img" aria-labelledby="title">
+  <title id="title">Schritt für Schritt installieren</title>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1">
+      <stop stop-color="#39678c"/>
+      <stop offset="1" stop-color="#284e70"/>
+    </linearGradient>
+  </defs>
+  <rect x=".5" y=".5" width="251" height="39" fill="url(#bg)" stroke="#6295ba"/>
+  <path d="M21 13.5Q17 11 11.5 12.5v15Q17 26 21 28.5q4-2.5 9.5-1v-15Q25 11 21 13.5v15"
+        fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M42 9v22" stroke="#b3dcf9" stroke-opacity=".44"/>
+  <text x="147" y="24.5" fill="#fff" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="13" font-weight="700" text-anchor="middle">Schritt für Schritt installieren</text>
+</svg>

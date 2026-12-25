@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="158" height="40" viewBox="0 0 158 40" role="img" aria-labelledby="title">
+  <title id="title">Fehler melden</title>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1">
+      <stop stop-color="#914f5d"/>
+      <stop offset="1" stop-color="#713b49"/>
+    </linearGradient>
+  </defs>
+  <rect x=".5" y=".5" width="157" height="39" fill="url(#bg)" stroke="#bd7e8b"/>
+  <path d="M19.5 12a1.7 1.7 0 0 1 3 0l8 14a1.7 1.7 0 0 1-1.5 2.5H13a1.7 1.7 0 0 1-1.5-2.5ZM21 17v4.6m0 3.4v.1"
+        fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M42 9v22" stroke="#f9c4cf" stroke-opacity=".44"/>
+  <text x="100" y="24.5" fill="#fff" font-family="Arial, Helvetica, Liberation Sans, sans-serif" font-size="13" font-weight="700" text-anchor="middle">Fehler melden</text>
+</svg>
