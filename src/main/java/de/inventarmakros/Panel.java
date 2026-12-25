@@ -184,19 +184,15 @@ final class Panel {
         int marked=mod.settings.mixSlot;
         boolean on=mod.mix.active();
         Box toggle=controls.mixSwitch(), menu=controls.mixMenu();
-        ui.rounded(toggle,ui.over(toggle)?HOVER:on?0xFF28534B:ui.shade(0x36434C));
-        ui.fit(toggle.part(4,0,toggle.w()-8,toggle.h()),on?"Baumix an":"Baumix aus",on?HIGHLIGHT:MUTED,0.75f);
+        ui.mixButton(toggle,on,mod.settings.mixes.selected());
         ui.rounded(menu,ui.over(menu)?HOVER:ui.shade(0x36434C));
         for (int i=0;i<3;i++) {
             int y=menu.h()/2-3+i*3;
             ui.fill(menu.part(menu.w()/2-5,y,10,1),MUTED);
             ui.fill(menu.part(menu.w()/2+(i==1?1:-3),y-1,2,3),ACCENT);
         }
-        if (ui.over(toggle)) {
-            String name=mod.settings.mixes.selected();
-            hint=(on?"Baumix ausschalten":"Baumix einschalten")+(name.isEmpty()?"":" · "+name)+"   "+
-                (marked<0?"Mittelklick auf einen Hotbar-Slot":"Rechtsklick für Mischungen");
-        }
+        if (ui.over(toggle)) hint=(on?"Baumix ausschalten":"Baumix einschalten")+"   "+
+            (marked<0?"Mittelklick auf einen Hotbar-Slot":"Rechtsklick für Mischungen");
         if (ui.over(menu)) hint="Baumix einstellen   Materialien, Anteile und Mischungen";
         if (screen instanceof InventoryScreen && mc.player!=null) {
             if (marked>=0) {
@@ -260,6 +256,13 @@ final class Panel {
             return;
         }
         if (editor!=null) editor.draw(ui,g,mx,my,delta);
+        if (editor==null && sorting==null && drag==null && mod.status().isEmpty() && mod.settings.hints
+                && ui.over(controls.mixSwitch()) && !mod.settings.mixes.selected().isEmpty()) {
+            String help=mod.settings.mixSlot<0?"Mittelklick auf einen Hotbar-Slot":
+                (mod.mix.active()?"Ausschalten":"Einschalten")+" · Rechtsklick zum Wechseln";
+            ui.mixHint(footer,mod.settings.mixes.selected(),help);
+            return;
+        }
         String info=sorting!=null ? sorting.hint() : editor==null && !mod.status().isEmpty() ? mod.status() :
             (mod.settings.hints || editor!=null ? hint : "");
         if (!info.isEmpty()) {

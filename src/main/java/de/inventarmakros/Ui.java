@@ -52,8 +52,8 @@ final class Ui {
         this.my=my;
         int scale=Math.clamp(Minecraft.getInstance().getWindow().getGuiScale(),1,16);
         radius=scale*2;
-        cornerU=(scale-1)%4*64;
-        cornerV=(scale-1)/4*64;
+        cornerU=(scale-1)%4*68+2;
+        cornerV=(scale-1)/4*68+2;
     }
 
     boolean over(Box b) { return b.has(mx,my); }
@@ -84,7 +84,7 @@ final class Ui {
         corner(right-2,bottom-2,cornerU+radius,cornerV+radius,color);
     }
     private void corner(int x,int y,int u,int v,int color) {
-        g.blit(RenderPipelines.GUI_TEXTURED,CORNERS,x,y,u,v,2,2,radius,radius,256,256,color);
+        g.blit(RenderPipelines.GUI_TEXTURED,CORNERS,x,y,u,v,2,2,radius,radius,272,272,color);
     }
     void key(OverlayLayout.Action action) {
         Box b=action.box();
@@ -97,6 +97,32 @@ final class Ui {
         int room=b.w-textX-pad;
         if (action.icon()==Icon.BOOK && font.width(label)*0.63f>room) label="Quests";
         fit(b.part(textX,0,room,b.h),label,TEXT,0.75f);
+    }
+    static String mixLabel(boolean on,String name) {
+        return (on?"Baumix an":"Baumix aus")+(name.isBlank()?"":" · "+name);
+    }
+    void mixButton(Box button,boolean on,String name) {
+        boolean hot=over(button);
+        rounded(button,hot?HOVER:on?0xFF28534B:shade(0x36434C));
+        int color=on?HIGHLIGHT:hot?TEXT:MUTED;
+        Box inside=button.part(4,0,button.w-8,button.h);
+        String label=mixLabel(on,name);
+        if (name.isBlank() || font.width(label)*0.65f<=inside.w) {
+            fit(inside,label,color,0.75f);
+            return;
+        }
+        // Keep the switch legible even for long names and wide accessibility fonts.
+        int top=inside.h/2;
+        int inset=inside.h<16?1:0;
+        fit(inside.part(0,0,inside.w,top-inset),mixLabel(on,""),color,0.7f);
+        float size=inside.h<16?0.62f:0.68f;
+        fit(inside.part(0,top,inside.w,inside.h-top-inset),clip(name,(int)(inside.w/0.65f)),TEXT,size);
+    }
+    void mixHint(Box footer,String name,String help) {
+        rounded(footer,0xF7132025);
+        int cx=footer.x+footer.w/2;
+        centeredLine(Component.literal(name),cx,footer.y+4,footer.w-10,0.95f,ACCENT);
+        centeredLine(Component.literal(help),cx,footer.y+17,footer.w-10,0.75f,MUTED);
     }
     void fit(Box box,String label,int color,float scale) {
         float factor=Math.min(scale,box.w/(float)Math.max(1,font.width(label)));

@@ -227,11 +227,21 @@ public final class Checks {
     private static void cornerMasks() throws Exception {
         try (var stream=Ui.class.getResourceAsStream("/assets/inventarmakros/textures/gui/corners.png")) {
             var image=javax.imageio.ImageIO.read(Objects.requireNonNull(stream));
-            eq(256,image.getWidth());
-            eq(256,image.getHeight());
+            eq(272,image.getWidth());
+            eq(272,image.getHeight());
             for (int i=0;i<16;i++) {
-                int u=i%4*64,v=i/4*64,r=2*(i+1);
+                int u=i%4*68+2,v=i/4*68+2,r=2*(i+1);
                 eq(255,image.getRGB(u+r,v+r)>>>24);
+                eq(0xffffff,image.getRGB(u-1,v+r));
+                eq(0xffffff,image.getRGB(u+2*r,v+r));
+                long coverage=0;
+                for (int y=0;y<r;y++) for (int x=0;x<r;x++) {
+                    int pixel=image.getRGB(u+x,v+y);
+                    coverage+=pixel>>>24;
+                    if (pixel!=image.getRGB(u+2*r-1-x,v+y) || pixel!=image.getRGB(u+x,v+2*r-1-y))
+                        throw new AssertionError("Asymmetrische Rundung bei Radius "+r);
+                }
+                eq(true,Math.abs(coverage/255.0-Math.PI*r*r/4)<0.12);
                 for (int corner=0;corner<4;corner++) {
                     int edges=0;
                     for (int y=0;y<r;y++) for (int x=0;x<r;x++) {
@@ -497,6 +507,10 @@ public final class Checks {
         mixSliders();
         mixes();
         cornerMasks();
+        eq("Baumix an · Wege",Ui.mixLabel(true,"Wege"));
+        eq("Baumix aus · Mauern",Ui.mixLabel(false,"Mauern"));
+        eq("Baumix an",Ui.mixLabel(true,""));
+        eq("Baumix aus",Ui.mixLabel(false,"   "));
         enderCursor();
         buildingMix();
         shortcuts();
