@@ -29,6 +29,7 @@ final class Settings {
         Kind(String title) { this.title=title; }
     }
     private static final List<String> SLOTS=List.of("1","2","3","4","5","6","7","8","9");
+    private static final Set<String> WARP_SHORTCUTS=Set.of("spawn","farm","nether");
     private Map<Kind,List<String>> order=new EnumMap<>(Kind.class);
 
     List<String> source(Kind kind) {
@@ -39,9 +40,14 @@ final class Settings {
         };
     }
 
-    // Keep the latest server list intact. Only real, current IDs can be displayed or sent.
+    // Keep all IDs for server page validation. Hide shortcuts by ID before sorting or renaming.
+    List<String> listed(Kind kind) {
+        if (kind!=Kind.WARPS) return source(kind);
+        return warps.stream().filter(id -> !WARP_SHORTCUTS.contains(Rules.key(id))).toList();
+    }
+
     List<String> ordered(Kind kind) {
-        List<String> original=source(kind);
+        List<String> original=listed(kind);
         if (!custom(kind)) return original;
         Map<String,String> pending=new LinkedHashMap<>();
         for (String id:original) pending.put(Rules.key(id),id);
@@ -59,7 +65,7 @@ final class Settings {
         int from=current.indexOf(id);
         if (from<0 || target<0 || target>=current.size() || from==target) return false;
         current.add(target,current.remove(from));
-        if (current.equals(source(kind))) reset(kind);
+        if (current.equals(listed(kind))) reset(kind);
         else order.put(kind,current);
         return true;
     }

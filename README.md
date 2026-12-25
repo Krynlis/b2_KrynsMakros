@@ -2,7 +2,7 @@
 
 Client-Mod für Minecraft Java 26.3 mit Fabric. Die Makros erscheinen im normalen Spielerinventar auf **BlocksTal.de**. Im Einzelspieler und auf anderen Servern bleiben sie aus.
 
-**[Schritt für Schritt mit Bildern installieren](docs/Installation.md)** · [JAR herunterladen](https://github.com/Krynlis/Inventarmakros/releases/download/v1.2.1/b2_KrynsMakros-1.2.1%2Bmc26.3.jar) · [Update von b2_Inventarmakros](docs/Installation.md#update) · [Fehler melden](https://github.com/Krynlis/Inventarmakros/issues/new)
+**[Schritt für Schritt mit Bildern installieren](docs/Installation.md)** · [JAR herunterladen](https://github.com/Krynlis/Inventarmakros/releases/download/v1.2.2/b2_KrynsMakros-1.2.2%2Bmc26.3.jar) · [Update von b2_Inventarmakros](docs/Installation.md#update) · [Fehler melden](https://github.com/Krynlis/Inventarmakros/issues/new)
 
 Klicke auf ein Home, einen Warp oder einen Filter, um den Befehl direkt zu senden. Dein Inventar bleibt dabei offen. Verschiebe mit gedrücktem Mausrad deine häufigsten Ziele nach oben.
 
@@ -19,7 +19,7 @@ Noch nie eine Mod installiert? Die **[Windows-Anleitung mit Bildern](docs/Instal
 | [Minecraft Launcher](https://www.minecraft.net/de-de/download) | Starte die Java Edition in Version **26.3**. |
 | [Fabric Installer](https://fabricmc.net/use/installer/) | Installiere **Fabric Loader ab 0.20.1** für Minecraft **26.3** im Reiter **Client**. |
 | [Fabric API 0.170.0+26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) | Erforderliche Bibliothek. Lege die JAR in den Ordner `mods`. |
-| [Kryn´s Makros 1.2.1](https://github.com/Krynlis/Inventarmakros/releases/download/v1.2.1/b2_KrynsMakros-1.2.1%2Bmc26.3.jar) | Lege die JAR in `mods`. Ersetze dort die alte `b2_Inventarmakros`-JAR. Deine Einstellungen bleiben erhalten. |
+| [Kryn´s Makros 1.2.2](https://github.com/Krynlis/Inventarmakros/releases/download/v1.2.2/b2_KrynsMakros-1.2.2%2Bmc26.3.jar) | Lege die JAR in `mods`. Ersetze dort die alte `b2_Inventarmakros`-JAR. Deine Einstellungen bleiben erhalten. |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) | **Optional für die Einstellungen im Spiel.** Lege die JAR in `mods`. Öffne dann **Mods → Kryn´s Makros → Einstellungen**. |
 
 Der [offizielle Launcher bringt Java mit](https://docs.fabricmc.net/players/installing-java/windows). Falls dein Launcher eine eigene Java-Installation verlangt, verwende [Java 25](https://adoptium.net/temurin/releases/?version=25).
@@ -40,7 +40,7 @@ Ein **Linksklick** sendet den Befehl sofort und trägt ihn in den Chatverlauf ei
 | Farmwelt | `/warp farm` | Funktioniert auch bei leerer Warp-Liste. |
 | Nether | `/warp nether` | Funktioniert auch bei leerer Warp-Liste. |
 | Homes | `/home Name` | **+** setzt ein Home am Standort mit `/sethome Name`. Rechtsklick und Bestätigung senden `/delhome Name`. |
-| Warps | `/warp Name` | Rechtsklick ändert den lokalen Anzeigenamen. |
+| Warps | `/warp Name` | Rechtsklick ändert den lokalen Anzeigenamen. Die Ziele `spawn`, `farm` und `nether` erscheinen nur als eigene Buttons. |
 | Rucksack | `/pv` | |
 | Enderchest | `/ec` | |
 | Filter an/aus | `/invfilter toggle` | |
@@ -86,4 +86,4 @@ Die Schriftwahl betrifft nur die Mod. Fehlt Arial, greift die Mod auf eine verf�
 
 ## Selbst bauen
 
-Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.2.1+mc26.3.jar`.
+Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.2.2+mc26.3.jar`.

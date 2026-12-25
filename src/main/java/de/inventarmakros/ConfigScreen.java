@@ -15,6 +15,7 @@ final class ConfigScreen extends Screen {
     private final Screen parent;
     private final Inventarmakros mod;
     private final Settings draft;
+    private final List<String> listedWarps;
     private int tab,offset,editing=-1;
     private Box card;
     private EditBox field;
@@ -28,6 +29,7 @@ final class ConfigScreen extends Screen {
         this.parent=parent;
         this.mod=Inventarmakros.instance;
         draft=mod.config().copy();
+        listedWarps=draft.listed(Settings.Kind.WARPS);
     }
     @Override protected void init() {
         card=new Box((width-304)/2,(height-222)/2,304,222);
@@ -73,8 +75,8 @@ final class ConfigScreen extends Screen {
     private Box up() { return card.part(284,51,14,18); }
     private Box down() { return card.part(284,152,14,18); }
     private Box input(int i) { return row(i).part(112,1,160,17); }
-    private int count() { return tab==1?9:draft.warps.size(); }
-    private String id(int i) { return tab==1?Integer.toString(i+1):draft.warps.get(i); }
+    private int count() { return tab==1?9:listedWarps.size(); }
+    private String id(int i) { return tab==1?Integer.toString(i+1):listedWarps.get(i); }
 
     private void stopEditing() {
         if (field!=null) field.setFocused(false);

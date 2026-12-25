@@ -37,7 +37,16 @@ public final class Checks {
         w.request("warps 2",1221);
         w.message(header(31,2,2)+"\n"+page2,1320);
         eq(null,w.finish(1520));
-        eq(List.of((page1+", "+page2).split(", ")),w.finish(1800));
+        Settings imported=new Settings();
+        imported.warps=w.finish(1800);
+        eq(List.of((page1+", "+page2).split(", ")),imported.warps);
+        var listed=imported.ordered(Settings.Kind.WARPS);
+        eq(28,listed.size());
+        eq(false,listed.contains("spawn"));
+        eq(false,listed.contains("farm"));
+        eq(false,listed.contains("nether"));
+        eq(true,listed.contains("endfarm"));
+        eq(31,imported.warps.size());
         eq(false,w.busy());
 
         w.request("warps 1",2000);
@@ -195,6 +204,24 @@ public final class Checks {
         Path tmp=Files.createTempDirectory("inventarmakros-test");
         Path file=tmp.resolve("settings.json");
         try {
+            Files.writeString(file,"""
+                {"warps":["Spawn","markt","FARM","Nether","endfarm"],
+                 "homes":["Spawn","Farm","Nether"],"warpNames":{"farm":"Felder","markt":"Farm"},
+                 "order":{"WARPS":["farm","endfarm","nether","markt","spawn"]}}
+                """);
+            Settings migrated=Settings.load(file);
+            eq(List.of("markt","endfarm"),migrated.listed(warpsKind));
+            eq(List.of("endfarm","markt"),migrated.ordered(warpsKind));
+            eq(List.of("Spawn","Farm","Nether"),migrated.ordered(homesKind));
+            eq("Farm",migrated.display(false,"markt"));
+            eq(false,migrated.move(warpsKind,"FARM",0));
+            eq(true,migrated.move(warpsKind,"markt",0));
+            eq(false,migrated.custom(warpsKind));
+            migrated.save(file);
+            eq(List.of("markt","endfarm"),Settings.load(file).ordered(warpsKind));
+            eq(5,Settings.load(file).warps.size());
+            migrated.warps=List.of("spawn","farm","nether");
+            eq(List.of(),migrated.ordered(warpsKind));
             Files.writeString(file,"{\"scale\":85,\"face\":\"PACK\"}");
             Settings old=Settings.load(file);
             eq(MacroFonts.Face.REGULAR,old.face);
