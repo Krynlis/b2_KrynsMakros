@@ -1,4 +1,4 @@
-name: Nur das aktuelle Release behalten
+name: Download aktualisieren und nur das aktuelle Release behalten
 
 on:
   release:
@@ -16,71 +16,12 @@ jobs:
   cleanup:
     if: github.repository == 'Krynlis/b2_KrynsMakros' && github.event.release.prerelease != true
     runs-on: ubuntu-latest
+    timeout-minutes: 6
     steps:
-      - name: JAR für den Downloadbutton bereitstellen und ältere Releases entfernen
-        shell: python
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+      - name: Downloadbutton aktualisieren und ältere Releases entfernen
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          import hashlib
-          import json
-          import os
-          from pathlib import Path
-          import re
-          import subprocess
-          import tempfile
-
-          repo = os.environ["GITHUB_REPOSITORY"]
-          releases = f"repos/{repo}/releases"
-          filename = "b2_KrynsMakros.jar"
-
-          def get(path, *flags):
-              return json.loads(subprocess.check_output(["gh", "api", path, *flags]))
-
-          def published(release):
-              return release["published_at"], release["id"]
-
-          def ensure_download(release):
-              assets = [a for a in release["assets"] if a["state"] == "uploaded"]
-              direct = next((a for a in assets if a["name"] == filename), None)
-              builds = [a for a in assets if re.fullmatch(r"b2_KrynsMakros-[0-9.]+\+mc[0-9.]+\.jar", a["name"])]
-              if len(builds) > 1 or (not direct and not builds):
-                  raise SystemExit("Keine eindeutige Mod-JAR. Ältere Releases bleiben erhalten.")
-              source = builds[0] if builds else direct
-              digest = source.get("digest")
-              if not digest or not source["size"]:
-                  raise SystemExit("JAR oder Prüfsumme fehlt.")
-              if not direct:
-                  # GitHub's /releases/latest/download/ link needs a constant asset name.
-                  data = subprocess.check_output([
-                      "gh", "api", f"{releases}/assets/{int(source['id'])}",
-                      "-H", "Accept: application/octet-stream",
-                  ])
-                  if "sha256:" + hashlib.sha256(data).hexdigest() != digest:
-                      raise SystemExit("Die heruntergeladene JAR hat eine abweichende Prüfsumme.")
-                  with tempfile.TemporaryDirectory() as folder:
-                      path = Path(folder) / filename
-                      path.write_bytes(data)
-                      subprocess.run(["gh", "release", "upload", release["tag_name"], str(path),
-                                      "--repo", repo], check=True)
-                  updated = get(f"{releases}/{int(release['id'])}")
-                  direct = next((a for a in updated["assets"] if a["name"] == filename), None)
-              if not direct or direct["state"] != "uploaded" or direct.get("digest") != digest:
-                  raise SystemExit("Direktdownload nicht verifiziert. Ältere Releases bleiben erhalten.")
-              print(f"Download geprüft: {filename} ({digest})", flush=True)
-
-          latest = get(f"{releases}/latest")
-          print(f"Aktuelles Release: {latest['id']}", flush=True)
-          ensure_download(latest)
-          pages = get(f"{releases}?per_page=100", "--paginate", "--slurp")
-          for page in pages:
-              for release in page:
-                  if release["draft"] or not release["published_at"]:
-                      continue
-                  if release["id"] == latest["id"] or published(release) >= published(latest):
-                      continue
-                  if get(f"{releases}/latest")["id"] != latest["id"]:
-                      raise SystemExit("Das aktuelle Release hat sich geändert.")
-                  release_id = int(release["id"])
-                  subprocess.run(["gh", "api", "--method", "DELETE", f"{releases}/{release_id}"], check=True)
-                  print(f"Altes Release {release_id} entfernt.", flush=True)
+        run: python3 .github/release.py
