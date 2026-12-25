@@ -7,7 +7,7 @@ Links kannst du [im Inventar chatten](#inventarchat). Rechts sendest du per Klic
 ![Inventarvorschau von Kryn´s Makros mit Chat links, markiertem fünften Hotbar-Slot und aktivem Baumix unter den Werkstationen rechts neben Homes und Warps](docs/Blockstal-Inventar-Baumix-e9a85808.png)
 
 <p align="center">
-  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.9.6/b2_KrynsMakros-1.9.6%2Bmc26.3.jar"><img src="docs/download-1.9.6.svg" width="384" alt="JAR herunterladen · v1.9.6"></a>
+  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.9.7/b2_KrynsMakros-1.9.7%2Bmc26.3.jar"><img src="docs/download-1.9.7.svg" width="384" alt="JAR herunterladen · v1.9.7"></a>
 </p>
 
 <p align="center">
@@ -26,7 +26,7 @@ Noch nie eine Mod installiert? Die **[Windows-Anleitung](docs/Installation.md)**
 | [Minecraft Launcher](https://www.minecraft.net/de-de/download) | Starte die Java Edition in Version **26.3**. |
 | [Fabric Installer](https://fabricmc.net/use/installer/) | Installiere **Fabric Loader ab 0.20.1** für Minecraft **26.3** im Reiter **Client**. |
 | [Fabric API 0.170.0+26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) | Erforderliche Bibliothek. Lege die JAR in den Ordner `mods`. |
-| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.9.6/b2_KrynsMakros-1.9.6%2Bmc26.3.jar) | Lege `b2_KrynsMakros-1.9.6+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
+| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.9.7/b2_KrynsMakros-1.9.7%2Bmc26.3.jar) | Lege `b2_KrynsMakros-1.9.7+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) | **Optional für die Einstellungen im Spiel.** Lege die JAR in `mods`. Öffne dann **Mods → Kryn´s Makros → Einstellungen**. |
 
 Der [offizielle Launcher bringt Java mit](https://docs.fabricmc.net/players/installing-java/windows). Falls dein Launcher eine eigene Java-Installation verlangt, verwende [Java 25](https://adoptium.net/temurin/releases/?version=25).
@@ -53,9 +53,11 @@ Bei **Magnet**, **Autotool**, **Filter** und **Fliegen** zeigt **An** oder **Aus
 
 ### Fliegen und Flugzeit
 
-Mit **Fliegen** schaltest du den Flugmodus über `/fly` um. **Flugzeit** fragt dein Guthaben mit `/tempfly bal` ab. Sobald der Server alle drei Werte für deinen Spielernamen gemeldet hat, steht die Zeit auf dem Button. `1:38:32` bedeutet eine Stunde, 38 Minuten und 32 Sekunden.
+Mit **Fliegen** schaltest du den Flugmodus über `/fly` um. Sobald der Server das Einschalten bestätigt, fragt die Mod einmal mit `/tempfly bal` dein Guthaben ab. Das funktioniert auch, wenn du `/fly` selbst im Chat eingibst.
 
-Die Anzeige bleibt auf dem Stand der letzten Abfrage. Klicke für einen aktuellen Wert erneut auf **Flugzeit**. Beim Verlassen des Servers werden Flugzeit und Schalterstatus zurückgesetzt.
+Auf **Flugzeit** siehst du die verbleibenden Stunden, Minuten und Sekunden. Die Mod zählt lokal herunter, solange der Flugmodus eingeschaltet ist, auch bei geschlossenem Inventar. Beim Ausschalten pausiert die Anzeige. Bei `0:00:00` bleibt sie stehen. Der Server entscheidet, wann der Flugmodus endet.
+
+Ein Klick auf **Flugzeit** gleicht die Anzeige jederzeit mit dem Server ab. Beim nächsten Einschalten passiert das automatisch. Beim Verlassen des Servers werden Restzeit und Schalterstatus zurückgesetzt.
 
 ### Magnetradius
 
@@ -162,7 +164,7 @@ Ein **Linksklick** sendet den Befehl sofort und trägt ihn in den Chatverlauf ei
 | Autotool | `/autotool` | |
 | Filter | `/invfilter toggle` | |
 | Fliegen | `/fly` | Zeigt den vom Server bestätigten Flugmodus. |
-| Flugzeit | `/tempfly bal` | Zeigt das zuletzt abgefragte Guthaben in Stunden, Minuten und Sekunden. |
+| Flugzeit | `/tempfly bal` | Zeigt die Restzeit und fragt beim Einschalten von **Fliegen** automatisch das Guthaben ab. |
 | Baumix | Schaltet den [Baumix](#baumix) um | Rechtsklick öffnet die Einstellungen. Umschalt + Rechtsklick öffnet die [Schnellauswahl](#mischungen-speichern-und-wechseln). |
 | Inventarfilter | `/invfilter Select-Slot 1` bis `9` | Rechtsklick ändert den lokalen Anzeigenamen. Filterregeln werden über die Serverbefehle verwaltet. |
 | Rucksack | `/pv` | |
@@ -215,7 +217,7 @@ Das [Geldschein-Emoji von Twemoji](https://github.com/jdecked/twemoji/blob/main/
 
 ## Selbst bauen
 
-Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.9.6+mc26.3.jar`.
+Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.9.7+mc26.3.jar`.
 
 ## Veröffentlichungen
 

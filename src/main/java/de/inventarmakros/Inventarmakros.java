@@ -179,6 +179,7 @@ public final class Inventarmakros implements ClientModInitializer {
         long time=now();
         String command=raw.strip().replaceFirst("^/","");
         toggles.outgoing(command);
+        if (command.equalsIgnoreCase(FlightBalance.COMMAND)) flightBalance.takeQuery();
         inventories.command(command);
         warps.request(command,time);
         if (command.equalsIgnoreCase("homes")) {
@@ -203,6 +204,7 @@ public final class Inventarmakros implements ClientModInitializer {
         long time=now();
         String text=msg.getString();
         toggles.message(text);
+        flightBalance.flying(toggles.state(ServerToggles.FLY)==ServerToggles.State.ON,time);
         flightBalance.message(text,Minecraft.getInstance().getUser().getName(),time);
         if (warps.busy()) warps.message(text,time);
         if (homes.active()) {
@@ -275,6 +277,8 @@ public final class Inventarmakros implements ClientModInitializer {
         if (!active()) return;
         mix.tick(mc,false);
         long time=now();
+        if (mc.player!=null && flightBalance.takeQuery() && mc.player.chatAbilities().canSendCommands())
+            connection.sendCommand(FlightBalance.COMMAND);
         // Home discovery and interactive completions share the same server suggestion provider.
         if (!inventoryChatFocused && (radiusLookup==null || radiusLookup.isDone())
                 && nextHomeCheck!=0 && time>=nextHomeCheck && selected(mc.gui.screen())) {

@@ -3,18 +3,56 @@ package de.inventarmakros;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
-/** Snapshot of the local player's last complete server reply, never a client-side countdown. */
+/** Server-synced flight time. All timestamps use the client's monotonic clock. */
 final class FlightBalance {
     static final String COMMAND="tempfly bal";
     private static final Pattern HEADER=Pattern.compile("(?iu)Flugzeit\\h+von\\h+(\\w{1,16})\\h*:");
     private static final Pattern PART=Pattern.compile("(?iu)>\\h*(Stunden?|Minuten?|Sekunden?)\\h*:\\h*([0-9]{1,9})");
     private static final long TIMEOUT_MS=5000;
-    private String value="";
     private int step,hours,minutes;
     private long started;
+    private boolean flying,queryPending;
+    private long balanceMs=-1,anchorMs;
+    private long displayedSeconds=-1;
+    private String display="";
 
-    String value() { return value; }
-    void reset() { step=0; value=""; }
+    void reset() {
+        step=0;
+        flying=queryPending=false;
+        balanceMs=displayedSeconds=-1;
+        display="";
+    }
+
+    void flying(boolean enabled,long now) {
+        if (enabled==flying) return;
+        balanceMs=remaining(now);
+        anchorMs=now;
+        flying=enabled;
+        queryPending=enabled;
+        if (enabled) step=0;
+    }
+
+    // Coalesce a manual check and an activation in the same tick.
+    boolean takeQuery() {
+        boolean send=queryPending;
+        queryPending=false;
+        return send;
+    }
+
+    private long remaining(long now) {
+        if (!flying || balanceMs<0) return balanceMs;
+        return Math.max(0,balanceMs-Math.max(0,now-anchorMs));
+    }
+
+    String value(long now) {
+        if (balanceMs<0) return "";
+        long seconds=Math.ceilDiv(remaining(now),1000L);
+        if (seconds!=displayedSeconds) {
+            displayedSeconds=seconds;
+            display=String.format(Locale.ROOT,"%d:%02d:%02d",seconds/3600,seconds/60%60,seconds%60);
+        }
+        return display;
+    }
 
     // BlocksTal can send the header and the three values as separate chat packets.
     void message(String text,String player,long now) {
@@ -40,8 +78,11 @@ final class FlightBalance {
                 minutes=n;
                 step=3;
             } else {
-                if (step==3 && unit.startsWith("sekunde") && n<60)
-                    value=String.format(Locale.ROOT,"%d:%02d:%02d",hours,minutes,n);
+                if (step==3 && unit.startsWith("sekunde") && n<60) {
+                    balanceMs=(hours*3600L+minutes*60+n)*1000L;
+                    anchorMs=now;
+                    queryPending=false;
+                }
                 step=0;
             }
         }
