@@ -1,5 +1,6 @@
 package de.inventarmakros;
 
+import java.net.URI;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
@@ -16,6 +17,14 @@ final class Ui {
     record Box(int x, int y, int w, int h) {
         boolean has(double px, double py) { return px>=x && px<x+w && py>=y && py<y+h; }
         Box part(int dx,int dy,int width,int height) { return new Box(x+dx,y+dy,width,height); }
+    }
+    record Links(Box report,Box repo,Box donate) {
+        URI at(double x,double y) {
+            if (report.has(x,y)) return Panel.ISSUES;
+            if (repo.has(x,y)) return Panel.REPO;
+            if (donate.has(x,y)) return Panel.DONATE;
+            return null;
+        }
     }
     private final GuiGraphicsExtractor g;
     private final Font font;
@@ -74,45 +83,68 @@ final class Ui {
         } else center(b,label,hover && color!=RED?ACCENT:color);
         return hover;
     }
-    void repository(Box b,boolean allowHover) {
-        boolean hover=allowHover && over(b);
-        fill(b,hover?HOVER:background);
-        int side=Math.min(14,b.h()-3);
+    private void icon(Box b,Identifier texture,int side) {
         int x=b.x()+(b.w()-side)/2, y=b.y()+(b.h()-side)/2;
-        g.blit(GITHUB,x,y,x+side,y+side,0f,1f,0f,1f);
-        if (hover) {
-            g.nextStratum();
-            String label="GitHub-Repository öffnen";
-            int width=font.width(label)+14;
-            Box tip=new Box(b.x()+b.w()-width,b.y()-22,width,19);
-            fill(tip,ROW);
-            center(tip,label,ACCENT);
+        g.blit(texture,x,y,x+side,y+side,0f,1f,0f,1f);
+    }
+
+    URI links(Links links,boolean enabled) {
+        URI hover=enabled?links.at(mx,my):null;
+        button(links.report,"Fehler melden",MUTED);
+        fill(links.repo,Panel.REPO.equals(hover)?HOVER:background);
+        icon(links.repo,GITHUB,14);
+        panel(links.donate);
+        icon(links.donate,BANKNOTE,16);
+        return hover;
+    }
+
+    // Keep every character of the actual click target, even on narrow screens.
+    private String[] urlLines(String url,int available) {
+        if (font.width(url)*0.70f<=available) return new String[]{url};
+        int cut=-1, longest=Integer.MAX_VALUE;
+        for (int i=url.indexOf('/',8);i>=0;i=url.indexOf('/',i+1)) {
+            int width=Math.max(font.width(url.substring(0,i+1)),font.width(url.substring(i+1)));
+            if (width<longest) { cut=i+1; longest=width; }
+        }
+        return cut<0?new String[]{url}:new String[]{url.substring(0,cut),url.substring(cut)};
+    }
+
+    void linkHint(URI url,int centerX,int bottom,int width) {
+        if (url==null) return;
+        boolean donate=Panel.DONATE.equals(url);
+        String[] lines=donate?new String[]{
+            "Dieser Link führt zur Spendenseite",
+            "des Mod-Erstellers Krynlis.",
+            "Die Spende geht nicht an BlocksTal."
+        }:new String[]{Panel.ISSUES.equals(url)?"Fehler auf GitHub melden":"GitHub-Repository öffnen"};
+        String[] address=urlLines(url.toASCIIString(),width-16);
+        int height=10+lines.length*10+address.length*10;
+        int top=bottom-height;
+        g.nextStratum();
+        fill(new Box(centerX-width/2,top,width,height),0xFF000000);
+        int y=top+5;
+        for (String line:lines) {
+            var text=Component.literal(line);
+            if (donate) text.withStyle(ChatFormatting.BOLD);
+            centeredLine(text,centerX,y,width-16,donate?0.80f:0.90f,donate?0xFFFF5454:TEXT);
+            y+=10;
+        }
+        float scale=0.85f;
+        for (String part:address) scale=Math.min(scale,(width-16f)/Math.max(1,font.width(part)));
+        for (String part:address) {
+            centeredLine(Component.literal(part),centerX,y+2,width-16,scale,ACCENT);
+            y+=10;
         }
     }
-    void sponsor(Box b,boolean allowHover) {
-        boolean hover=allowHover && over(b);
-        panel(b);
-        int side=16;
-        int x=b.x()+(b.w()-side)/2, y=b.y()+(b.h()-side)/2;
-        g.blit(BANKNOTE,x,y,x+side,y+side,0f,1f,0f,1f);
-        if (!hover) return;
-        g.nextStratum();
-        Component[] lines={
-            Component.literal("Dieser Link führt zur Spendenseite").withStyle(ChatFormatting.BOLD),
-            Component.literal("des Mod-Erstellers Krynlis.").withStyle(ChatFormatting.BOLD),
-            Component.literal("Die Spende geht nicht an BlocksTal.").withStyle(ChatFormatting.BOLD)
-        };
-        int width=1;
-        for (Component line:lines) width=Math.max(width,font.width(line));
-        float scale=Math.min(0.8f,(b.x()+b.w()-24f)/width);
-        int w=(int)Math.ceil(width*scale)+24;
-        int left=b.x()+b.w()-w,top=b.y()-41;
-        fill(new Box(left,top,w,38),0xFA050303);
+
+    private void centeredLine(Component line,int centerX,int y,int available,float scale,int color) {
+        int length=Math.max(1,font.width(line));
+        scale=Math.min(scale,available/(float)length);
         var matrix=g.pose();
         matrix.pushMatrix();
         try {
-            matrix.translate(left+7,top+5).scale(scale);
-            for (int i=0;i<lines.length;i++) g.text(font,lines[i],0,i*13,0xFFFF5454,false);
+            matrix.translate(centerX-length*scale/2f,y).scale(scale);
+            g.text(font,line,0,0,color,false);
         } finally {
             matrix.popMatrix();
         }

@@ -22,7 +22,8 @@ final class Panel {
     private final Screen screen;
     private final Inventarmakros mod;
     private final Box[] actions;
-    private final Box donate,repo,report,footer;
+    private final Links links;
+    private final Box footer;
     private final Section homes,warps,filters;
     private final List<Section> sections;
     private Section drag;
@@ -51,9 +52,8 @@ final class Panel {
         warps=new Section(Settings.Kind.WARPS,"warp",new Box(67,top,66,bottom-top),rows,cfg.rowHeight(12));
         filters=new Section(Settings.Kind.FILTERS,"filter",new Box(right,17,rightWidth,141),cfg.filterRows(),cfg.rowHeight(15));
         sections=List.of(homes,warps,filters);
-        report=new Box(screen.width-109,bottom-17,67,17);
-        repo=new Box(screen.width-41,bottom-17,20,17);
-        donate=new Box(screen.width-20,bottom-17,20,17);
+        links=new Links(new Box(screen.width-109,bottom-17,67,17),
+            new Box(screen.width-41,bottom-17,20,17),new Box(screen.width-20,bottom-17,20,17));
         footer=new Box(center-88,bottom-30,176,30);
     }
 
@@ -117,7 +117,7 @@ final class Panel {
     }
 
     private boolean hit(double x,double y) {
-        if (donate.has(x,y) || repo.has(x,y) || report.has(x,y)) return true;
+        if (links.at(x,y)!=null) return true;
         for (Box b:actions) if (b.has(x,y)) return true;
         for (Section section:sections) if (section.box.has(x,y)) return true;
         return false;
@@ -133,7 +133,13 @@ final class Panel {
         for (int i=0;i<actions.length;i++)
             if (ui.button(actions[i],LABELS[i],TEXT)) hint="/"+ACTIONS[i];
         for (Section section:sections) section.draw(ui);
-        if (ui.button(report,"Fehler melden",MUTED)) hint="GitHub   Neues Ticket öffnen";
+        URI hovered=ui.links(links,editor==null && sorting==null && drag==null);
+        if (hovered!=null) {
+            int width=Math.clamp(screen.width-270,176,286);
+            int bottom=screen.width/2+width/2>links.report().x()?links.report().y()-1:screen.height;
+            ui.linkHint(hovered,screen.width/2,bottom,width);
+            return;
+        }
         if (editor!=null) editor.draw(ui,g,mx,my,delta);
         String info=sorting!=null ? sorting.hint() : editor==null && !mod.status().isEmpty() ? mod.status() :
             (mod.settings.hints || editor!=null ? hint : "");
@@ -149,15 +155,13 @@ final class Panel {
                 ui.center(footer.part(0,15,176,12),info.substring(cut).strip(),MUTED);
             } else ui.center(footer,info,MUTED);
         }
-        ui.repository(repo,editor==null);
-        ui.sponsor(donate,editor==null);
     }
 
     private void click(MouseButtonEvent e) {
         if (editor!=null) { editor.click(e); return; }
         if (MacroInput.left(e)) {
-            if (donate.has(e.x(),e.y()) || repo.has(e.x(),e.y()) || report.has(e.x(),e.y())) {
-                URI url=donate.has(e.x(),e.y())?DONATE:repo.has(e.x(),e.y())?REPO:ISSUES;
+            URI url=links.at(e.x(),e.y());
+            if (url!=null) {
                 ConfirmLinkScreen.confirmLinkNow(screen,url,false);
                 return;
             }

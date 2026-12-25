@@ -20,6 +20,7 @@ final class ConfigScreen extends Screen {
     private final List<String> listedWarps;
     private int tab,offset,page,editing=-1;
     private Box card;
+    private Links links;
     private EditBox field;
     private String error="";
     private double wheel;
@@ -35,6 +36,7 @@ final class ConfigScreen extends Screen {
     }
     @Override protected void init() {
         card=new Box((width-304)/2,(height-222)/2,304,222);
+        links=new Links(card.part(165,193,79,21),card.part(247,193,23,21),card.part(273,193,23,21));
         stopEditing();
     }
 
@@ -113,9 +115,6 @@ final class ConfigScreen extends Screen {
     }
     private Box save() { return card.part(8,193,74,21); }
     private Box cancel() { return card.part(85,193,74,21); }
-    private Box report() { return card.part(165,193,79,21); }
-    private Box repo() { return card.part(247,193,23,21); }
-    private Box donate() { return card.part(273,193,23,21); }
     private Box up() { return card.part(284,51,14,18); }
     private Box down() { return card.part(284,152,14,18); }
     private Box input(int i) { return row(i).part(112,1,160,17); }
@@ -178,8 +177,10 @@ final class ConfigScreen extends Screen {
             info=draft.travelRows(height)+" Zeilen je Liste";
             if (ui.over(choose)) info=draft.face.next()==active
                 ? "Keine weitere Schrift verfügbar" : "Weiter zu "+draft.face.next().label;
-            if (ui.over(control(Slider.OPACITY))) info="100 % = schwarzer Hintergrund";
-            ui.text(error.isEmpty()?info:error,card.x()+86,card.y()+179,209,error.isEmpty()?MUTED:RED);
+            if (ui.over(control(Slider.OPACITY))) info="100 % = deckend";
+            if (error.isEmpty() && (ui.over(choose) || ui.over(control(Slider.OPACITY)))) {
+                ui.center(card.part(79,176,146,15),info,MUTED);
+            } else ui.text(error.isEmpty()?info:error,card.x()+86,card.y()+179,209,error.isEmpty()?MUTED:RED);
         } else if (tab==INVENTORIES) {
             drawInventories(ui);
         } else if (tab==3) {
@@ -226,12 +227,10 @@ final class ConfigScreen extends Screen {
                 }
             }
         }
-        if (tab!=0 && tab!=INVENTORIES) ui.text(error.isEmpty()?info:error,card.x()+10,card.y()+177,284,error.isEmpty()?MUTED:RED);
+        if (tab!=0 && tab!=INVENTORIES) ui.center(card.part(9,174,286,15),error.isEmpty()?info:error,error.isEmpty()?MUTED:RED);
         ui.button(save(),"Speichern",ACCENT);
         ui.button(cancel(),"Abbrechen",TEXT);
-        ui.button(report(),"Fehler melden",MUTED);
-        ui.repository(repo(),true);
-        ui.sponsor(donate(),true);
+        ui.linkHint(ui.links(links,true),card.x()+card.w()/2,links.report().y()-2,286);
     }
 
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean twice) {
@@ -257,9 +256,8 @@ final class ConfigScreen extends Screen {
             return true;
         }
         if (cancel().has(x,y)) { onClose(); return true; }
-        if (donate().has(x,y)) { ConfirmLinkScreen.confirmLinkNow(this,Panel.DONATE,false); return true; }
-        if (repo().has(x,y)) { ConfirmLinkScreen.confirmLinkNow(this,Panel.REPO,false); return true; }
-        if (report().has(x,y)) { ConfirmLinkScreen.confirmLinkNow(this,Panel.ISSUES,false); return true; }
+        var url=links.at(x,y);
+        if (url!=null) { ConfirmLinkScreen.confirmLinkNow(this,url,false); return true; }
         if (tab==0) {
             if (toggle(0).has(x,y)) draft.enabled=!draft.enabled;
             if (toggle(1).has(x,y)) draft.autoHomes=!draft.autoHomes;
