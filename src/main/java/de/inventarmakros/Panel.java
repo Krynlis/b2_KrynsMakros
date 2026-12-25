@@ -16,12 +16,11 @@ final class Panel {
     static final URI DONATE=URI.create("https://github.com/sponsors/Krynlis");
     static final URI REPO=URI.create("https://github.com/Krynlis/b2_KrynsMakros");
     static final URI ISSUES=URI.create(REPO+"/issues/new");
-    private record Action(Box box,String label,String command) {}
     private final Minecraft mc=Minecraft.getInstance();
     private final Screen screen;
     private final Inventarmakros mod;
     private final OverlayLayout layout;
-    private final List<Action> actions;
+    private final OverlayLayout.Controls controls;
     private final Links links;
     private final Box footer;
     private final InventoryChat chat;
@@ -33,37 +32,21 @@ final class Panel {
     private Editor editor;
     private String hint="";
 
-    private Box travelButton(int row) {
-        return new Box(screen.width-layout.travelWidth(),row*Settings.TRAVEL_STEP,layout.travelWidth(),Settings.TRAVEL_STEP-1);
-    }
-
     Panel(Inventarmakros mod, Screen screen) {
         this.screen=screen;
         this.mod=mod;
         layout=Inventarmakros.layout(screen);
-        int tools=layout.toolsX(), width=layout.toolsWidth(), column=layout.columnWidth();
+        int column=layout.columnWidth();
         int center=screen.width/2, right=screen.width-layout.travelWidth(), bottom=screen.height;
         Settings cfg=mod.settings;
         int rows=cfg.travelRows(bottom);
         int top=Settings.TRAVEL_TOP;
-        int filterRows=cfg.filterRows(bottom);
-        int filterHeight=21+filterRows*cfg.rowHeight(15);
-        int questsY=top+filterHeight+1;
-        actions=List.of(
-            new Action(new Box(tools,0,width,16),"Magnet","invmag toggle"),
-            new Action(new Box(tools,17,width,16),"Autotool","autotool"),
-            new Action(new Box(tools,34,width,16),"Filter an/aus","invfilter toggle"),
-            new Action(new Box(tools,questsY,width,16),"Angenomme Quests","quests tagebuch"),
-            new Action(layout.grouped()?new Box(tools,questsY+17,width,16):new Box(center-73,0,72,16),"Rucksack","pv"),
-            new Action(layout.grouped()?new Box(tools,questsY+34,width,16):new Box(center+1,0,72,16),"Enderchest","ec"),
-            new Action(travelButton(0),"Spawn","spawn"),
-            new Action(travelButton(1),"Farmwelt","warp farm"),
-            new Action(travelButton(2),"Nether","warp nether"));
-        chat=new InventoryChat(mod,screen,layout.grouped()?0:questsY+19);
+        controls=layout.controls(screen.width,bottom,cfg);
+        chat=new InventoryChat(mod,screen,controls.chatTop());
         int travelHeight=bottom-top-Settings.LINKS_HEIGHT;
         homes=new Section(Settings.Kind.HOMES,"home",new Box(right,top,column,travelHeight),rows,cfg.rowHeight(12));
         warps=new Section(Settings.Kind.WARPS,"warp",new Box(right+column+1,top,column,travelHeight),rows,cfg.rowHeight(12));
-        filters=new Section(Settings.Kind.FILTERS,"filter",new Box(tools,top,width,filterHeight),filterRows,cfg.rowHeight(15));
+        filters=new Section(Settings.Kind.FILTERS,"filter",controls.filters(),controls.filterRows(),cfg.rowHeight(15));
         sections=List.of(homes,warps,filters);
         links=new Links(new Box(right,bottom-17,layout.travelWidth()-42,17),
             new Box(screen.width-41,bottom-17,20,17),new Box(screen.width-20,bottom-17,20,17));
@@ -155,7 +138,7 @@ final class Panel {
 
     private boolean hit(double x,double y) {
         if (links.at(x,y)!=null) return true;
-        for (Action action:actions) if (action.box.has(x,y)) return true;
+        if (controls.at(x,y)!=null) return true;
         for (Section section:sections) if (section.box.has(x,y)) return true;
         return false;
     }
@@ -167,8 +150,8 @@ final class Panel {
         Ui ui=new Ui(g,font,mx,my,mod.settings.panelColor());
         hint="";
         if (sorting!=null) sorting.update(mx,my);
-        for (Action action:actions)
-            if (ui.button(action.box,action.label,TEXT)) hint="/"+action.command;
+        for (var action:controls.actions())
+            if (ui.button(action.box(),action.label(),TEXT)) hint="/"+action.command();
         for (Section section:sections) section.draw(ui);
         chat.draw(ui,g,font,mx,my,delta);
         URI hovered=ui.links(links,editor==null && sorting==null && drag==null);
@@ -203,8 +186,9 @@ final class Panel {
                 ConfirmLinkScreen.confirmLinkNow(screen,url,false);
                 return;
             }
-            for (Action action:actions) if (action.box.has(e.x(),e.y())) {
-                mod.submit(screen,action.command);
+            var action=controls.at(e.x(),e.y());
+            if (action!=null) {
+                mod.submit(screen,action.command());
                 return;
             }
         }
@@ -394,7 +378,7 @@ final class Panel {
             this.id=id;
             target=id;
             int x=section==filters?layout.toolsX():screen.width-133;
-            area=new Box(x,Settings.TRAVEL_TOP,133,81);
+            area=new Box(x,section.box.y(),133,81);
             input=area.part(5,25,123,20);
             cancel=area.part(5,54,60,20);
             ok=area.part(68,54,60,20);

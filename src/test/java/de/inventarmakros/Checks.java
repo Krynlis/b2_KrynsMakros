@@ -144,7 +144,48 @@ public final class Checks {
         eq(null,history.move(sent,"",-1));
     }
 
+    private static boolean overlap(Ui.Box a,Ui.Box b) {
+        return a.x()<b.x()+b.w() && b.x()<a.x()+a.w() && a.y()<b.y()+b.h() && b.y()<a.y()+a.h();
+    }
+
+    private static void shortcuts() {
+        Settings cfg=new Settings();
+        Map<String,String> commands=Map.of("Werkbank","wb","Stonecutter","sc",
+            "Smithingtable","st","Zurück","back");
+        for (int[] size:new int[][]{{320,240},{422,240},{574,270},{576,240},{640,360},{854,462}}) {
+            int width=size[0],height=size[1];
+            OverlayLayout layout=OverlayLayout.of(width,176);
+            for (int scale:new int[]{50,100,150}) {
+                cfg.scale=scale;
+                var controls=layout.controls(width,height,cfg);
+                var boxes=new ArrayList<Ui.Box>();
+                boxes.add(controls.filters());
+                boxes.add(new Ui.Box(width-layout.travelWidth(),Settings.TRAVEL_TOP,
+                    layout.travelWidth(),height-Settings.TRAVEL_TOP));
+                eq(true,height-controls.chatTop()>=InventoryChat.MIN_HEIGHT);
+                eq(true,controls.filterRows()>=1 && controls.filterRows()<=9);
+                eq(13,controls.actions().size());
+                var found=new HashMap<String,String>();
+                for (var action:controls.actions()) {
+                    var box=action.box();
+                    eq(true,box.x()>=0 && box.y()>=0 && box.x()+box.w()<=width && box.y()+box.h()<=height);
+                    eq(false,boxes.stream().anyMatch(other -> overlap(other,box)));
+                    boxes.add(box);
+                    if (!layout.grouped() && box.x()==0) eq(true,box.y()+box.h()<controls.chatTop());
+                    var hit=controls.at(box.x()+box.w()/2.0,box.y()+box.h()/2.0);
+                    eq(action,hit);
+                    if (commands.containsKey(hit.label())) found.put(hit.label(),hit.command());
+                }
+                eq(commands,found);
+                eq("back",controls.at(width-1,Settings.TRAVEL_TOP-2).command());
+                eq(null,controls.at(width-1,Settings.TRAVEL_TOP));
+                eq(null,controls.at(layout.toolsX(),Settings.FILTER_TOP));
+            }
+        }
+    }
+
     public static void main(String[] args) throws Exception {
+        shortcuts();
         chatHistory();
         var left=new MouseButtonEvent(10,10,new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT,0));
         var right=new MouseButtonEvent(10,10,new MouseButtonInfo(InputConstants.MOUSE_BUTTON_RIGHT,0));
@@ -258,9 +299,10 @@ public final class Checks {
         for (int i=0;i<=16;i++) eq(20+5*i,Settings.opacitySlider(i/16.0));
         eq(20,Settings.opacitySlider(-1));
         eq(100,Settings.opacitySlider(2));
-        eq(51,Settings.TRAVEL_TOP);
-        eq(8,s.filterRows(324));
-        eq(6,s.filterRows(240));
+        eq(68,Settings.TRAVEL_TOP);
+        eq(8,OverlayLayout.of(640,176).controls(640,324,s).filterRows());
+        eq(4,OverlayLayout.of(640,176).controls(640,240,s).filterRows());
+        eq(2,OverlayLayout.of(422,176).controls(422,240,s).filterRows());
         eq(true,OverlayLayout.of(576,176).grouped());
         eq(false,OverlayLayout.of(576,276).grouped());
         eq(228,OverlayLayout.of(640,176).chatWidth());
@@ -272,12 +314,12 @@ public final class Checks {
             eq(layout.travelWidth(),layout.columnWidth()*2+1);
             if (layout.grouped()) eq(width,layout.toolsX()+layout.rightWidth());
         }
-        int rows=s.travelRows(378);
-        eq(24,rows);
-        eq(19,s.travelRows(324));
+        int rows=s.travelRows(371);
+        eq(22,rows);
+        eq(18,s.travelRows(324));
         s.scale=50;
-        eq(2*rows,s.travelRows(378));
-        eq(9,s.filterRows(324));
+        eq(2*rows,s.travelRows(371));
+        eq(9,OverlayLayout.of(640,176).controls(640,324,s).filterRows());
         s.face=MacroFonts.Face.ARCHIVO;
         s.warps.add("Farm");
         s.rename(false,"Farm","Meine Felder");

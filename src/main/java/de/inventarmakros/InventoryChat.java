@@ -21,7 +21,8 @@ import static de.inventarmakros.Ui.*;
 /** A screen-local view of Minecraft's chat. No second message history or saved drafts. */
 final class InventoryChat {
     private static final float SCALE=0.85f;
-    private static final int LINE_HEIGHT=10;
+    private static final int LINE_HEIGHT=10, INPUT_HEIGHT=15;
+    static final int MIN_HEIGHT=INPUT_HEIGHT+4*LINE_HEIGHT+2;
     private final Minecraft mc=Minecraft.getInstance();
     private final Inventarmakros mod;
     private final Screen screen;
@@ -43,9 +44,9 @@ final class InventoryChat {
         this.screen=screen;
         int w=Inventarmakros.layout(screen).chatWidth();
         // Vanilla's bottom-anchored completion menu ends 15 pixels above the screen edge.
-        int y=screen.height-15;
-        input=new Box(0,y,w-41,15);
-        send=new Box(w-40,y,40,15);
+        int y=screen.height-INPUT_HEIGHT;
+        input=new Box(0,y,w-41,INPUT_HEIGHT);
+        send=new Box(w-40,y,40,INPUT_HEIGHT);
         rows=Math.clamp((y-top-2)/LINE_HEIGHT,1,16);
         history=new Box(0,y-rows*LINE_HEIGHT-2,w,rows*LINE_HEIGHT+1);
     }
