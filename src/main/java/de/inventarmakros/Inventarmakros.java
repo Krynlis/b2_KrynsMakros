@@ -14,6 +14,7 @@ import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.*;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.nio.file.*;
@@ -33,6 +34,7 @@ public final class Inventarmakros implements ClientModInitializer {
     static Inventarmakros instance;
     Settings settings;
     final InventoryDetector inventories=new InventoryDetector();
+    final BuildingMix mix=new BuildingMix(this);
     final WarpReader warps = new WarpReader();
     private HomeReader homes = new HomeReader();
     private Path file;
@@ -40,12 +42,15 @@ public final class Inventarmakros implements ClientModInitializer {
     private long nextHomeCheck, lastLookup=-10000, lookupId;
     private boolean readOnly, deletingLast;
     boolean inventoryChatFocused;
+    // The last requested slot belongs to this connection, not the saved sort order.
+    String lastFilterSlot;
     private String notification="";
     private long expires;
     static long now() { return System.nanoTime()/1_000_000L; }
 
     @Override public void onInitializeClient() {
         instance=this;
+        mix.register();
         inventories.register(this);
         FontCache.start();
         // The game profile is available after Minecraft has initialized.
@@ -90,7 +95,7 @@ public final class Inventarmakros implements ClientModInitializer {
             if (readOnly) throw new java.io.IOException("Konfiguration konnte nicht geladen werden.");
             changed.save(file);
             settings=changed;
-            if (!changed.enabled) clearRequests();
+            if (!changed.enabled) { clearRequests(); mix.reset(); }
             return true;
         } catch (Exception ex) {
             LOG.error("Einstellungen konnten nicht gespeichert werden",ex);
@@ -111,6 +116,8 @@ public final class Inventarmakros implements ClientModInitializer {
 
     private void clearSession() {
         clearRequests();
+        mix.reset();
+        lastFilterSlot=null;
         inventoryChatFocused=false;
         connection=null;
         expires=0;
@@ -164,6 +171,8 @@ public final class Inventarmakros implements ClientModInitializer {
         if (!active()) return;
         long time=now();
         String command=raw.strip().replaceFirst("^/","");
+        String slot=Rules.selectedSlot(command);
+        if (slot!=null) lastFilterSlot=slot;
         inventories.command(command);
         warps.request(command,time);
         if (command.equalsIgnoreCase("homes")) {
@@ -233,8 +242,17 @@ public final class Inventarmakros implements ClientModInitializer {
             }));
     }
 
+    public static void placed(BlockPlaceContext ctx) {
+        if (instance!=null && instance.mix.active() && instance.active()) instance.mix.placed(ctx);
+    }
+
+    public static void beforeUse() {
+        if (instance!=null && instance.mix.active()) instance.mix.tick(Minecraft.getInstance(),true);
+    }
+
     private void tick(Minecraft mc) {
         if (!active()) return;
+        mix.tick(mc,false);
         long time=now();
         // Home discovery and interactive completions share the same server suggestion provider.
         if (!inventoryChatFocused && nextHomeCheck!=0 && time>=nextHomeCheck && selected(mc.gui.screen())) {

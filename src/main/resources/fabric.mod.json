@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "inventarmakros",
-  "version": "1.6.0+mc26.3",
+  "version": "1.7.0+mc26.3",
   "name": "Kryn´s Makros",
   "icon": "assets/inventarmakros/textures/gui/icephoenix.png",
   "authors": ["Krynlis"],
@@ -10,7 +10,7 @@
     "sources": "https://github.com/Krynlis/b2_KrynsMakros",
     "issues": "https://github.com/Krynlis/b2_KrynsMakros/issues"
   },
-  "description": "Chat, Homes, Warps, Magnet und Filter im Inventar auf BlocksTal.de. Wähle die Inventare für deine Makros in Mod Menu aus.",
+  "description": "Inventarchat, Homes, Warps, Filter und Baumix für BlocksTal.de. Stelle den Baumix direkt im Inventar ein und wähle deine Inventare in Mod Menu.",
   "environment": "client",
   "entrypoints": {
     "client": ["de.inventarmakros.Inventarmakros"],

@@ -17,6 +17,12 @@ final class Rules {
 
     static String key(String s) { return s.toLowerCase(Locale.ROOT); }
 
+    private static final Pattern SLOT=Pattern.compile("(?i)invfilter\\s+select-slot\\s+([1-9])");
+    static String selectedSlot(String command) {
+        var match=SLOT.matcher(command);
+        return match.matches()?match.group(1):null;
+    }
+
     static String capitalized(String value) {
         for (int i=0;i<value.length();) {
             int cp=value.codePointAt(i);

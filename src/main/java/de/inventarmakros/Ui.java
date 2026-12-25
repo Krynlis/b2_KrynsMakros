@@ -12,8 +12,17 @@ final class Ui {
     private static final Identifier GITHUB=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/github.png");
     private static final Identifier BANKNOTE=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/banknote.png");
     private static final Identifier ICEPHOENIX=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/icephoenix.png");
-    static final int PANEL=0xCC000000, ROW=0xFF121416, HOVER=0xF01B2928, BORDER=0x2FFFFFFF;
-    static final int TEXT=0xFFE9EDEC, MUTED=0xFFADB6B5, ACCENT=0xFF88E1CC, RED=0xFFFF9995, INPUT=0xFF070809;
+    private static final Identifier OVERLAY=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/overlay.png");
+    // Five columns of 32 px glyphs with a 2 px transparent gutter on every side.
+    enum Icon {
+        MAGNET,PICK,FILTER,BOOK,FLAG,
+        PLANT,FIRE,UNDO,BAG,CHEST,
+        BENCH,SAW,ANVIL,BED,HOME,
+        ADD,REFRESH,BUBBLE,SEND,ALERT
+    }
+    static final int PANEL=0xEA192128, ROW=0xFF242E36, HOVER=0xF039494E, BORDER=0x1CFFFFFF;
+    static final int TEXT=0xFFF2F4F3, MUTED=0xFFB9C5CB, ACCENT=0xFF91E4C9, RED=0xFFFF9995, INPUT=0xEE0F1519;
+    static final int LIST_TEXT=0xFFE3E8EA, SELECTED=0xB52E514A, HIGHLIGHT=0xFFA7F4DA;
     record Box(int x, int y, int w, int h) {
         boolean has(double px, double py) { return px>=x && px<x+w && py>=y && py<y+h; }
         Box part(int dx,int dy,int width,int height) { return new Box(x+dx,y+dy,width,height); }
@@ -40,8 +49,69 @@ final class Ui {
     }
 
     boolean over(Box b) { return b.has(mx,my); }
+    void glyph(Icon glyph,int x,int y,int size) {
+        int u=glyph.ordinal()%5*36+2, v=glyph.ordinal()/5*36+2;
+        g.blit(OVERLAY,x,y,x+size,y+size,u/180f,(u+32)/180f,v/144f,(v+32)/144f);
+    }
+    void glyphButton(Box b,Icon glyph) {
+        if (over(b)) rounded(b,HOVER);
+        glyph(glyph,b.x+(b.w-8)/2,b.y+(b.h-8)/2,8);
+    }
+    int shade(int rgb) { return (background & 0xFF000000) | rgb; }
+    void rail(Box b) {
+        int split=b.y+b.h/3;
+        g.fillGradient(b.x,b.y,b.x+b.w,split,shade(0x293840),background);
+        g.fillGradient(b.x,split,b.x+b.w,b.y+b.h,background,shade(0x18232B));
+    }
+    // Half-unit corner steps keep the silhouette soft at Minecraft's integer GUI scales.
+    void rounded(Box b,int color) {
+        if (b.h<5 || b.w<6) { fill(b,color); return; }
+        var matrix=g.pose();
+        matrix.pushMatrix();
+        try {
+            matrix.translate(b.x,b.y).scale(0.5f);
+            int w=b.w*2,h=b.h*2;
+            g.fill(0,4,w,h-4,color);
+            for (int i=0;i<3;i++) {
+                int inset=4>>i, y=i==2?4:i+1;
+                g.fill(inset,i,w-inset,y,color);
+                g.fill(inset,h-y,w-inset,h-i,color);
+            }
+        } finally { matrix.popMatrix(); }
+    }
+    void key(OverlayLayout.Action action) {
+        Box b=action.box();
+        boolean hot=over(b);
+        rounded(b,hot?HOVER:shade(0x36434C));
+        int pad=b.w<85?4:6;
+        int size=b.h<16?8:10, textX=pad+size+pad;
+        glyph(action.icon(),b.x+pad,b.y+(b.h-size)/2,size);
+        String label=action.label();
+        int room=b.w-textX-pad;
+        if (action.icon()==Icon.BOOK && font.width(label)*0.63f>room) label="Quests";
+        fit(b.part(textX,0,room,b.h),label,TEXT,0.75f);
+    }
+    void fit(Box box,String label,int color,float scale) {
+        float factor=Math.min(scale,box.w/(float)Math.max(1,font.width(label)));
+        scaled(label,box.x,box.y+Math.round((box.h-8*factor)/2f),box.w,color,factor);
+    }
+    void heading(Box box,String label) {
+        var title=Component.literal(label).withStyle(ChatFormatting.BOLD);
+        float scale=Math.min(0.76f,box.w/(float)Math.max(1,font.width(title)));
+        var matrix=g.pose();
+        matrix.pushMatrix();
+        try {
+            matrix.translate(box.x,box.y+(box.h-8*scale)/2f).scale(scale);
+            g.text(font,title,0,0,ACCENT,false);
+        } finally { matrix.popMatrix(); }
+    }
+    void badge(Box box,String label,boolean active) {
+        rounded(box,active?0x3A91E4C9:0x15FFFFFF);
+        float scale=Math.min(0.67f,(box.h-1)/9f);
+        int dx=Math.max(0,Math.round((box.w-font.width(label)*scale)/2));
+        fit(box.part(dx,0,box.w-dx,box.h),label,active?ACCENT:MUTED,scale);
+    }
     void logo(int x,int y) { g.blit(ICEPHOENIX,x,y,x+20,y+20,0f,1f,0f,1f); }
-    void panel(Box b) { fill(b,background); }
 
     void fill(Box b, int color) { g.fill(b.x,b.y,b.x+b.w,b.y+b.h,color); }
     void frame(Box b, int color) {
@@ -61,7 +131,7 @@ final class Ui {
         matrix.pushMatrix();
         try {
             matrix.translate(x,y).scale(scale);
-            g.text(font,clip(label,(int)(maxWidth/scale)),0,0,color,false);
+            g.text(font,clip(label,(int)Math.ceil(maxWidth/scale)),0,0,color,false);
         } finally {
             matrix.popMatrix();
         }
@@ -77,7 +147,7 @@ final class Ui {
         return button(b,label,color,over(b));
     }
     private boolean button(Box b,String label,int color,boolean hover) {
-        fill(b,hover ? HOVER : background);
+        rounded(b,hover ? HOVER : background);
         if (font.width(label)>b.w-4 || b.h<=16) {
             float scale=Math.clamp((b.w-4f)/Math.max(1,font.width(label)),0.68f,0.85f);
             String s=clip(label,(int)((b.w-4)/scale));
@@ -92,14 +162,17 @@ final class Ui {
 
     URI links(Links links,boolean enabled) {
         URI hover=enabled?links.at(mx,my):null;
-        button(links.report,"Fehler melden",MUTED,Panel.ISSUES.equals(hover));
-        iconButton(links.repo,GITHUB,14,Panel.REPO.equals(hover));
-        iconButton(links.donate,BANKNOTE,16,Panel.DONATE.equals(hover));
+        Box report=links.report;
+        if (Panel.ISSUES.equals(hover)) rounded(report,HOVER);
+        glyph(Icon.ALERT,report.x+4,report.y+(report.h-10)/2,10);
+        fit(report.part(18,0,report.w-20,report.h),"Fehler melden",MUTED,0.69f);
+        iconButton(links.repo,GITHUB,11,Panel.REPO.equals(hover));
+        iconButton(links.donate,BANKNOTE,11,Panel.DONATE.equals(hover));
         return hover;
     }
 
     private void iconButton(Box box,Identifier texture,int size,boolean highlighted) {
-        fill(box,highlighted?HOVER:background);
+        if (highlighted) rounded(box,HOVER);
         icon(box,texture,size);
     }
 
@@ -126,7 +199,7 @@ final class Ui {
         int height=10+lines.length*10+address.length*10;
         int top=bottom-height;
         g.nextStratum();
-        fill(new Box(centerX-width/2,top,width,height),0xFF000000);
+        rounded(new Box(centerX-width/2,top,width,height),0xFF132025);
         int y=top+5;
         for (String line:lines) {
             var text=Component.literal(line);
@@ -153,17 +226,6 @@ final class Ui {
         } finally {
             matrix.popMatrix();
         }
-    }
-    void refresh(Box b) {
-        if (over(b)) fill(b,HOVER);
-        int color=over(b)?ACCENT:TEXT;
-        // Two short, opposite arrows.
-        fill(b.part(4,5,8,1),color);
-        fill(b.part(10,4,1,3),color);
-        fill(b.part(9,3,1,5),color);
-        fill(b.part(4,10,8,1),color);
-        fill(b.part(5,9,1,3),color);
-        fill(b.part(6,8,1,5),color);
     }
 
     // SDL tracks one text input owner. Return it to the anvil's name field after editing.

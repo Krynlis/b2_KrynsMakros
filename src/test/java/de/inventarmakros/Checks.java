@@ -152,39 +152,193 @@ public final class Checks {
         Settings cfg=new Settings();
         Map<String,String> commands=Map.of("Werkbank","wb","Stonecutter","sc",
             "Smithingtable","st","Zurück","back");
-        for (int[] size:new int[][]{{320,240},{422,240},{574,270},{576,240},{640,360},{854,462}}) {
+        for (int[] size:new int[][]{{320,240},{422,240},{574,270},{576,240},{640,360},{854,462},
+                {426,299},{550,300},{640,379},{640,380},{800,450},{980,540}}) {
             int width=size[0],height=size[1];
             OverlayLayout layout=OverlayLayout.of(width,176);
-            for (int scale:new int[]{50,100,150}) {
+            for (int scale=50;scale<=150;scale+=5) {
                 cfg.scale=scale;
                 var controls=layout.controls(width,height,cfg);
                 var boxes=new ArrayList<Ui.Box>();
                 boxes.add(controls.filters());
-                boxes.add(new Ui.Box(width-layout.travelWidth(),Settings.TRAVEL_TOP,
-                    layout.travelWidth(),height-Settings.TRAVEL_TOP));
-                eq(true,height-controls.chatTop()>=InventoryChat.MIN_HEIGHT);
+                var chat=OverlayLayout.Chat.of(layout.chatWidth(),height,controls.chatTop());
+                boxes.add(controls.homes());
+                boxes.add(controls.warps());
+                boxes.add(controls.links().report());
+                boxes.add(controls.links().repo());
+                boxes.add(controls.links().donate());
+                boxes.add(chat.panel());
+                for (var b:List.of(controls.mixSwitch(),controls.mixMenu())) {
+                    eq(false,boxes.stream().anyMatch(other -> overlap(other,b)));
+                    eq(true,b.x()>=0 && b.y()>=0 && b.x()+b.w()<=width && b.y()+b.h()<=height);
+                    boxes.add(b);
+                }
+                eq(false,overlap(chat.panel(),controls.filters()));
+                eq(true,chat.rows()>=4 && chat.panel().y()>=controls.chatTop());
+                eq(false,overlap(chat.history(),chat.input()));
+                eq(false,overlap(chat.input(),chat.send()));
+                eq(height-15,chat.input().y()+chat.suggestionShift(height));
+                eq(cfg.travelRows(height),(controls.warps().h()-OverlayLayout.HEADER)/cfg.warpHeight());
                 eq(true,controls.filterRows()>=1 && controls.filterRows()<=9);
                 eq(13,controls.actions().size());
+                eq(13L,controls.actions().stream().map(OverlayLayout.Action::icon).distinct().count());
                 var found=new HashMap<String,String>();
                 for (var action:controls.actions()) {
                     var box=action.box();
                     eq(true,box.x()>=0 && box.y()>=0 && box.x()+box.w()<=width && box.y()+box.h()<=height);
                     eq(false,boxes.stream().anyMatch(other -> overlap(other,box)));
                     boxes.add(box);
-                    if (!layout.grouped() && box.x()==0) eq(true,box.y()+box.h()<controls.chatTop());
+                    if (!layout.grouped() && box.x()<layout.toolsWidth()) eq(true,box.y()+box.h()<controls.chatTop());
                     var hit=controls.at(box.x()+box.w()/2.0,box.y()+box.h()/2.0);
                     eq(action,hit);
                     if (commands.containsKey(hit.label())) found.put(hit.label(),hit.command());
                 }
                 eq(commands,found);
-                eq("back",controls.at(width-1,Settings.TRAVEL_TOP-2).command());
-                eq(null,controls.at(width-1,Settings.TRAVEL_TOP));
-                eq(null,controls.at(layout.toolsX(),Settings.FILTER_TOP));
+                eq("back",controls.at(width-10,controls.warps().y()-10).command());
+                eq(null,controls.at(width-10,controls.warps().y()));
+                eq(null,controls.at(layout.toolsX()+5,controls.filters().y()));
             }
         }
     }
 
+    private static void buildingMix() {
+        eq(MixPlan.AUTO,MixPlan.parse(""));
+        eq(5900,MixPlan.parse("59"));
+        eq(1050,MixPlan.parse("10.5"));
+        eq(1050,MixPlan.parse("10,50"));
+        eq(1,MixPlan.parse("0,01"));
+        eq("10,5",MixPlan.number(1050));
+        eq(0,MixPlan.parse("50,999"));
+        eq(0,MixPlan.parse("-3"));
+        Map<String,Integer> example=new LinkedHashMap<>();
+        example.put("gravel",5900);
+        example.put("stone",2000);
+        example.put("andesite",MixPlan.AUTO);
+        example.put("cobblestone",MixPlan.AUTO);
+        MixPlan plan=new MixPlan(example);
+        eq(true,plan.ready());
+        eq("10,5",plan.autoPercent());
+        var counts=new HashMap<String,Integer>();
+        for (long ticket=0;ticket<plan.bound();ticket++) counts.merge(plan.pick(ticket),1,Integer::sum);
+        eq(Map.of("gravel",11800,"stone",4000,"andesite",2100,"cobblestone",2100),counts);
+        rejects(()->plan.pick(plan.bound()));
+        rejects(()->plan.pick(-1));
+        eq(false,new MixPlan(Map.of()).ready());
+        eq(false,new MixPlan(Map.of("stone",8000)).ready());
+        eq(false,new MixPlan(Map.of("stone",10001)).ready());
+        eq(false,new MixPlan(Map.of("a",9000,"b",2000)).ready());
+        eq(false,new MixPlan(Map.of("a",10000,"b",MixPlan.AUTO)).ready());
+        eq(true,new MixPlan(Map.of("a",9000,"b",1000)).ready());
+        var many=new LinkedHashMap<String,Integer>();
+        for (int i=0;i<1500;i++) many.put("block"+i,MixPlan.AUTO);
+        var huge=new MixPlan(many);
+        eq(true,huge.ready());
+        eq("block0",huge.pick(0));
+        eq("block1499",huge.pick(huge.bound()-1));
+        var other=new MixPlan(Map.of("a",9999,"b",-1,"c",-1,"d",-1));
+        eq(true,other.ready());
+        eq("<0,01",other.autoPercent());
+        Map<String,Integer> stock=Map.of("gravel",9,"stone",17,"andesite",30,"cobblestone",35);
+        var session=new MixSession();
+        eq(false,session.active());
+        eq(MixSession.IDLE,session.next(3,3,"",stock,n->0));
+        session.start(plan);
+        eq(MixSession.IDLE,session.next(3,2,"",stock,n->{throw new AssertionError();}));
+        eq(9,session.next(3,3,"",stock,n->0).source());
+        eq(MixSession.IDLE,session.next(3,3,"gravel",stock,n->{throw new AssertionError();}));
+        session.placed();
+        eq(17,session.next(3,3,"gravel",stock,n->11800).source());
+        session.placed();
+        eq(MixSession.IDLE,session.next(3,3,"stone",stock,n->11800));
+        var less=new HashMap<>(stock);
+        less.remove("andesite");
+        session.placed();
+        eq("andesite",session.next(3,3,"stone",less,n->{throw new AssertionError();}).missing());
+        eq(false,session.active());
+        eq(MixSession.IDLE,session.next(3,3,"stone",stock,n->0));
+        session.start(plan);
+        eq(true,session.next(3,3,"pickaxe",stock,n->0).blocked());
+        eq(false,session.active());
+        for (int marked=0;marked<9;marked++) {
+            for (int index=0;index<=40;index++) {
+                boolean main=index>=9 && index<=35;
+                eq(main,MixSession.sourceSlot(index));
+                eq(main||index==marked,MixSession.counted(index,marked));
+                if (!main) {
+                    var bad=new HashMap<>(stock);
+                    bad.put("gravel",index);
+                    session.start(plan);
+                    eq(true,session.next(marked,marked,"stone",bad,n->0).blocked());
+                    eq(false,session.active());
+                }
+            }
+        }
+    }
+
+    private static void minecraftInventory() {
+        net.minecraft.SharedConstants.tryDetectVersion();
+        net.minecraft.server.Bootstrap.bootStrap();
+        var registries=net.minecraft.data.registries.VanillaRegistries.createWorldLookup();
+        net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(registries)
+            .forEach(pending -> pending.apply());
+        var inv=new net.minecraft.world.entity.player.Inventory(null,new net.minecraft.world.entity.EntityEquipment());
+        var menu=new net.minecraft.world.inventory.InventoryMenu(inv,false,null);
+        for (int i=0;i<9;i++) {
+            inv.setItem(i,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GRAVEL,64));
+            eq(i+36,menu.findSlot(inv,i).orElseThrow());
+        }
+        inv.setItem(2,net.minecraft.world.item.ItemStack.EMPTY);
+        inv.setItem(9,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COBBLESTONE,13));
+        inv.setItem(18,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE,3));
+        inv.setItem(25,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.STONE,4));
+        inv.setItem(35,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ANDESITE,6));
+        var recipe=new LinkedHashMap<String,Integer>();
+        recipe.put("minecraft:gravel",5900);
+        recipe.put("minecraft:stone",2000);
+        recipe.put("minecraft:andesite",-1);
+        recipe.put("minecraft:cobblestone",-1);
+        var plan=new MixPlan(recipe);
+        // Even 512 gravel blocks elsewhere in the hotbar must count as missing.
+        eq("minecraft:gravel",plan.missing(BuildingMix.inventory(inv,2,false).keySet()));
+        inv.setItem(10,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GRAVEL,2));
+        eq(null,plan.missing(BuildingMix.inventory(inv,2,false).keySet()));
+        eq(2,BuildingMix.inventory(inv,2,true).get("minecraft:gravel"));
+        eq(7,BuildingMix.inventory(inv,2,true).get("minecraft:stone"));
+        inv.setItem(3,new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE));
+        var mix=new MixSession();
+        mix.start(plan);
+        for (long ticket:new long[]{0,11900,16000,19999,0}) {
+            var next=mix.next(2,2,BuildingMix.material(inv.getItem(2)),BuildingMix.inventory(inv,2,false),n->ticket);
+            int source=menu.findSlot(inv,next.source()).orElseThrow();
+            eq(true,source>=9 && source<=35);
+            var old=inv.getItem(2);
+            inv.setItem(2,inv.getItem(source));
+            inv.setItem(source,old);
+            eq(plan.pick(ticket),BuildingMix.material(inv.getItem(2)));
+            inv.getItem(2).shrink(1);
+            mix.placed();
+        }
+        eq("minecraft:gravel",mix.next(2,2,"",BuildingMix.inventory(inv,2,false),n->0).missing());
+        eq(false,mix.active());
+        for (int i=0;i<9;i++) if (i!=2) eq(i==3?1:64,inv.getItem(i).getCount());
+        eq("#protected",BuildingMix.material(inv.getItem(3)));
+        var named=net.minecraft.world.item.Items.STONE.getDefaultInstance();
+        named.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,net.minecraft.network.chat.Component.literal("Test"));
+        eq("#protected",BuildingMix.material(named));
+        int catalog=0;
+        for (var item:net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+            if (item instanceof net.minecraft.world.item.BlockItem) {
+                var name=item.getDefaultInstance().getHoverName().getString();
+                if (!name.isBlank()) catalog++;
+            }
+        }
+        eq(true,catalog>1000);
+        System.out.println("Block catalog: "+catalog);
+    }
+
     public static void main(String[] args) throws Exception {
+        minecraftInventory();
+        buildingMix();
         shortcuts();
         chatHistory();
         var left=new MouseButtonEvent(10,10,new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT,0));
@@ -270,7 +424,7 @@ public final class Checks {
         eq("markt",sorted.ordered(warpsKind).getFirst());
         eq("Tiere",sorted.display(false,"zoo"));
         eq(MacroFonts.Face.REGULAR,s.face);
-        eq(0x80000000,s.panelColor());
+        eq(0x80232E37,s.panelColor());
         eq(Set.of(InventoryKind.PLAYER),s.inventories);
         eq(true,s.hideHud);
         eq(InventoryKind.CHEST,InventoryKind.storage(3,"chest","container.chest"));
@@ -299,27 +453,40 @@ public final class Checks {
         for (int i=0;i<=16;i++) eq(20+5*i,Settings.opacitySlider(i/16.0));
         eq(20,Settings.opacitySlider(-1));
         eq(100,Settings.opacitySlider(2));
-        eq(68,Settings.TRAVEL_TOP);
-        eq(8,OverlayLayout.of(640,176).controls(640,324,s).filterRows());
-        eq(4,OverlayLayout.of(640,176).controls(640,240,s).filterRows());
-        eq(2,OverlayLayout.of(422,176).controls(422,240,s).filterRows());
+        eq("6",Rules.selectedSlot("invfilter Select-Slot 6"));
+        eq("9",Rules.selectedSlot("INVFILTER   select-slot  9"));
+        for (String invalid:List.of("invfilter toggle","invfilter Select-Slot 0","invfilter Select-Slot 10","warp 1"))
+            eq(null,Rules.selectedSlot(invalid));
+        eq(92,OverlayLayout.metrics(462).top());
+        eq(3,OverlayLayout.of(640,176).controls(640,324,s).filterRows());
+        eq(1,OverlayLayout.of(640,176).controls(640,240,s).filterRows());
+        eq(1,OverlayLayout.of(422,176).controls(422,240,s).filterRows());
         eq(true,OverlayLayout.of(576,176).grouped());
         eq(false,OverlayLayout.of(576,276).grouped());
-        eq(228,OverlayLayout.of(640,176).chatWidth());
+        eq(232,OverlayLayout.of(644,176).chatWidth());
         for (int width:new int[]{422,442,491,574,576,598,624,640,854}) {
             OverlayLayout layout=OverlayLayout.of(width,176);
             int margin=(width-176)/2;
             eq(true,layout.rightWidth()<=margin-2);
             eq(true,layout.chatWidth()<=margin-2);
-            eq(layout.travelWidth(),layout.columnWidth()*2+1);
+            var columns=layout.controls(width,324,s);
+            eq(layout.travelWidth(),columns.homes().w()+columns.warps().w());
+            eq(columns.warps().x(),columns.homes().x()+columns.homes().w());
+            eq(width,columns.warps().x()+columns.warps().w());
             if (layout.grouped()) eq(width,layout.toolsX()+layout.rightWidth());
         }
-        int rows=s.travelRows(371);
-        eq(22,rows);
-        eq(18,s.travelRows(324));
+        int rows=s.travelRows(373);
+        eq(18,rows);
+        eq(14,s.travelRows(324));
+        s.scale=75;
+        var full=OverlayLayout.of(854,176).controls(854,462,s);
+        eq(238,full.rail().w());
+        eq(9,full.filterRows());
+        eq(29,s.travelRows(462));
+        eq(new Ui.Box(0,280,232,182),OverlayLayout.Chat.of(232,462,0).panel());
         s.scale=50;
-        eq(2*rows,s.travelRows(371));
-        eq(9,OverlayLayout.of(640,176).controls(640,324,s).filterRows());
+        eq(2*rows,s.travelRows(373));
+        eq(7,OverlayLayout.of(640,176).controls(640,324,s).filterRows());
         s.face=MacroFonts.Face.ARCHIVO;
         s.warps.add("Farm");
         s.rename(false,"Farm","Meine Felder");
@@ -349,12 +516,19 @@ public final class Checks {
             Settings old=Settings.load(file);
             eq(MacroFonts.Face.REGULAR,old.face);
             eq(50,old.opacity);
+            eq(-1,old.mixSlot);
+            eq(Map.of(),old.materials);
+            old.mixSlot=7;
+            old.materials.put("minecraft:gravel",5900);
+            old.materials.put("minecraft:stone",MixPlan.AUTO);
             eq(Set.of(InventoryKind.PLAYER),old.inventories);
             eq(true,old.hideHud);
             old.inventories.clear();
             old.opacity=80;
             old.hideHud=false;
             old.save(file);
+            eq(7,Settings.load(file).mixSlot);
+            eq(old.materials,Settings.load(file).materials);
             eq(80,Settings.load(file).opacity);
             eq(false,Settings.load(file).hideHud);
             eq(Set.of(),Settings.load(file).inventories);
@@ -368,9 +542,9 @@ public final class Checks {
             eq(new HashSet<>(InventoryKind.ALL),Settings.load(file).inventories);
             eq(85,old.scale);
             old.opacity=20;
-            eq(0x33000000,old.panelColor());
+            eq(0x33232E37,old.panelColor());
             old.opacity=100;
-            eq(0xFF000000,old.panelColor());
+            eq(0xFF232E37,old.panelColor());
             s.opacity=65;
             s.move(slotsKind,"5",0);
             s.save(file);

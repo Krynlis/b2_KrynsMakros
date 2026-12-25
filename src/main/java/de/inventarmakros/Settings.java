@@ -15,15 +15,18 @@ final class Settings {
     static final int DEFAULT_OPACITY=50;
     int opacity=DEFAULT_OPACITY;
     boolean hideHud=true;
+    int mixSlot=-1;
+    Map<String,Integer> materials=new LinkedHashMap<>();
     Set<InventoryKind> inventories=new LinkedHashSet<>(List.of(InventoryKind.PLAYER));
 
     int rowHeight(int normal) { return Math.max(1,Math.round(normal*scale/100f)); }
-    static final int BUTTON_STEP=17, TRAVEL_TOP=4*BUTTON_STEP, FILTER_TOP=3*BUTTON_STEP;
-    static final int LINKS_HEIGHT=18;
-    int travelRows(int height) { return Math.max(1,(height-TRAVEL_TOP-LINKS_HEIGHT-21)/rowHeight(12)); }
+    int warpHeight() { return rowHeight(14); }
+    int travelRows(int height) {
+        return Math.max(1,(OverlayLayout.metrics(height).listHeight(height)-OverlayLayout.HEADER)/warpHeight());
+    }
     static int slider(double ratio) { return 50+5*(int)Math.round(20*Math.clamp(ratio,0.0,1.0)); }
     static int opacitySlider(double ratio) { return 20+5*(int)Math.round(16*Math.clamp(ratio,0.0,1.0)); }
-    int panelColor() { return Math.round(255*opacity/100f)<<24; }
+    int panelColor() { return Math.round(255*opacity/100f)<<24 | 0x232E37; }
     List<String> homes = new ArrayList<>(), warps = new ArrayList<>();
     Map<String,String> warpNames = new LinkedHashMap<>(), filterNames = new LinkedHashMap<>();
     enum Kind {
@@ -84,6 +87,9 @@ final class Settings {
         if (s.face==null) s.face=MacroFonts.Face.REGULAR;
         s.scale=Math.clamp(s.scale,50,150);
         s.opacity=opacitySlider((s.opacity-20.0)/80);
+        if (s.mixSlot<0 || s.mixSlot>8) s.mixSlot=-1;
+        if (s.materials==null) s.materials=new LinkedHashMap<>();
+        s.materials.entrySet().removeIf(e -> e.getKey()==null || e.getValue()==null);
         if (s.inventories==null) s.inventories=new LinkedHashSet<>(List.of(InventoryKind.PLAYER));
         s.inventories.remove(null);
         s.homes = Rules.names(s.homes);

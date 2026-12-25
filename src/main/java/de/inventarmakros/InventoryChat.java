@@ -12,6 +12,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AnvilScreen;
 import net.minecraft.client.input.*;
 import net.minecraft.client.multiplayer.chat.*;
+import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.entity.player.ChatVisiblity;
@@ -20,15 +21,15 @@ import static de.inventarmakros.Ui.*;
 
 /** A screen-local view of Minecraft's chat. No second message history or saved drafts. */
 final class InventoryChat {
-    private static final float SCALE=0.85f;
-    private static final int LINE_HEIGHT=10, INPUT_HEIGHT=15;
-    static final int MIN_HEIGHT=INPUT_HEIGHT+4*LINE_HEIGHT+2;
+    private static final float SCALE=0.75f;
     private final Minecraft mc=Minecraft.getInstance();
     private final Inventarmakros mod;
     private final Screen screen;
     private final Box history,input,send;
-    private final int rows;
+    private final OverlayLayout.Chat layout;
+    private final int rows,shift;
     private final Map<GuiMessage,List<FormattedCharSequence>> cache=new IdentityHashMap<>();
+    private final Map<Style,Style> palette=new HashMap<>();
     private Font wrappedFont;
     private EditBox field;
     private CommandSuggestions suggestions;
@@ -39,16 +40,16 @@ final class InventoryChat {
     private double wheel;
     private String error="";
 
-    InventoryChat(Inventarmakros mod,Screen screen,int top) {
+    InventoryChat(Inventarmakros mod,Screen screen,OverlayLayout.Chat layout) {
         this.mod=mod;
         this.screen=screen;
-        int w=Inventarmakros.layout(screen).chatWidth();
-        // Vanilla's bottom-anchored completion menu ends 15 pixels above the screen edge.
-        int y=screen.height-INPUT_HEIGHT;
-        input=new Box(0,y,w-41,INPUT_HEIGHT);
-        send=new Box(w-40,y,40,INPUT_HEIGHT);
-        rows=Math.clamp((y-top-2)/LINE_HEIGHT,1,16);
-        history=new Box(0,y-rows*LINE_HEIGHT-2,w,rows*LINE_HEIGHT+1);
+        this.layout=layout;
+        input=layout.input();
+        send=layout.send();
+        history=layout.history();
+        rows=layout.rows();
+        // Vanilla anchors completions at height-15. Translate rendering and mouse hits together.
+        shift=layout.suggestionShift(screen.height);
     }
 
     int width() { return history.w(); }
@@ -105,7 +106,7 @@ final class InventoryChat {
     }
     boolean clickSuggestion(MouseButtonEvent e) {
         return focused && enabled() && MacroInput.left(e) && history.has(e.x(),e.y())
-            && suggestions.isVisible() && suggestions.mouseClicked(e);
+            && suggestions.isVisible() && suggestions.mouseClicked(new MouseButtonEvent(e.x(),e.y()+shift,e.buttonInfo()));
     }
     void click(MouseButtonEvent e) {
         if (!MacroInput.left(e)) return;
@@ -208,9 +209,32 @@ final class InventoryChat {
         return true;
     }
 
+    // Soften the vanilla chat palette in this view only. Keep custom RGB and all other styles.
+    private static Style pastel(Style style) {
+        if (style.getColor()==null) return style;
+        int color=style.getColor().getValue();
+        int rgb=switch (color) {
+            case 0x55FF55,0x00AA00,0x55FFFF,0x00AAAA -> 0x91E4C9;
+            case 0xFFAA00,0xFFFF55 -> 0xEFD092;
+            case 0xFF5555,0xAA0000 -> 0xFFB598;
+            case 0x5555FF,0x0000AA -> 0xA5CAF6;
+            case 0xFF55FF,0xAA00AA -> 0xCCB8F6;
+            case 0x555555,0xAAAAAA -> 0xABBAC2;
+            case 0xFFFFFF -> 0xDEE5E8;
+            default -> color;
+        };
+        return rgb==color?style:style.withColor(rgb);
+    }
+
+    private FormattedCharSequence tinted(FormattedCharSequence line) {
+        return sink -> line.accept((index,style,cp) ->
+            sink.accept(index,palette.computeIfAbsent(style,InventoryChat::pastel),cp));
+    }
+
     void draw(Ui ui,GuiGraphicsExtractor g,Font font,int mx,int my,float delta) {
         if (!enabled()) { if (focused) blur(); return; }
-        if (font!=wrappedFont || cache.size()>100) { cache.clear(); wrappedFont=font; }
+        if (font!=wrappedFont || cache.size()>100) { cache.clear(); palette.clear(); wrappedFont=font; }
+        if (palette.size()>1024) palette.clear();
         ChatAccessor chat=(ChatAccessor)mc.gui.hud.getChat();
         boolean full=mc.options.chatVisibility().get()==ChatVisiblity.FULL;
         // Keep one window of wrapped lines, even when scrolling past the oldest message.
@@ -219,7 +243,8 @@ final class InventoryChat {
         var visible=chat.inventarmakros$visible();
         for (GuiMessage msg:chat.inventarmakros$messages()) {
             if (!visible.test(msg) || (!full && msg.source()==GuiMessageSource.PLAYER)) continue;
-            var wrapped=cache.computeIfAbsent(msg,m -> font.split(m.content(),(int)((history.w()-11)/SCALE)));
+            var wrapped=cache.computeIfAbsent(msg,m -> font.split(m.content(),(int)((history.w()-16)/SCALE))
+                .stream().map(this::tinted).toList());
             for (int i=wrapped.size()-1;i>=0 && seen<offset+rows;i--) {
                 if (lines.size()==rows) lines.removeFirst();
                 lines.addLast(wrapped.get(i));
@@ -228,33 +253,49 @@ final class InventoryChat {
             if (seen==offset+rows) break;
         }
         offset=Math.max(0,seen-rows);
+        Box panel=layout.panel();
+        ui.rail(panel);
+        int head=layout.heading();
+        if (head>0) {
+            ui.glyph(Icon.BUBBLE,7,panel.y()+(head-9)/2,9);
+            ui.heading(panel.part(20,0,30,head),"Chat");
+            if (panel.w()>=129) {
+                ui.fit(panel.part(panel.w()-56,0,26,head),"Verlauf",MUTED,0.64f);
+                ui.badge(panel.part(panel.w()-25,(head-11)/2,19,11),"↑ ↓",false);
+            }
+            ui.fill(panel.part(7,head-1,panel.w()-14,1),BORDER);
+        }
         if (!lines.isEmpty()) {
-            int height=LINE_HEIGHT*lines.size()+1;
-            ui.panel(history.part(0,history.h()-height,history.w(),height));
             var pose=g.pose();
-            int y=input.y()-10;
+            int y=input.y()-layout.lineHeight()-2;
             for (var line:lines) {
                 pose.pushMatrix();
                 try {
-                    pose.translate(4,y).scale(SCALE);
-                    g.text(font,line,0,0,TEXT,false);
-                    y-=LINE_HEIGHT;
+                    pose.translate(7,y).scale(SCALE);
+                    g.text(font,line,0,0,0xFFDEE5E8,false);
+                    y-=layout.lineHeight();
                 } finally { pose.popMatrix(); }
             }
             if (offset>0) ui.fill(history.part(history.w()-3,2,1,history.h()-4),ACCENT);
         }
-        if (focused || ui.over(input)) ui.fill(input,focused?INPUT:HOVER);
-        else ui.panel(input);
+        ui.rounded(input,focused?INPUT:ui.over(input)?HOVER:ui.shade(0x0F1519));
         if (focused) {
-            ui.fill(input.part(0,input.h()-1,input.w(),1),ACCENT);
+            ui.fill(input.part(2,input.h()-1,input.w()-4,1),ACCENT);
             field.extractRenderState(g,mx,my,delta);
         } else if (field!=null && !field.getValue().isBlank()) {
-            ui.text(field.getValue(),4,input.y()+4,input.w()-8,MUTED);
+            ui.text(field.getValue(),input.x()+4,input.y()+(input.h()-8)/2,input.w()-8,MUTED);
         } else {
-            ui.small(shortcutsAllowed() && input.w()>=74?"Chat öffnen · Tab":"Chat",4,input.y()+5,input.w()-8,MUTED);
+            boolean badge=shortcutsAllowed() && input.w()>=70;
+            if (badge) ui.badge(input.part(input.w()-25,(input.h()-11)/2,20,11),"Tab",false);
+            ui.fit(input.part(5,0,input.w()-(badge?32:10),input.h()),
+                input.w()>=114?"Nachricht schreiben …":"Chat",MUTED,0.72f);
         }
         boolean ready=focused && !field.getValue().isBlank();
-        ui.button(send,"Senden",ready?ACCENT:MUTED);
+        ui.rounded(send,ui.over(send)||ready?0xF0356E5E:0xDF28534B);
+        if (send.w()>=48) {
+            ui.fit(send.part(6,0,send.w()-21,send.h()),"Senden",0xFFBAF3DD,0.74f);
+            ui.glyph(Icon.SEND,send.x()+send.w()-13,send.y()+(send.h()-8)/2,8);
+        } else ui.glyph(Icon.SEND,send.x()+(send.w()-10)/2,send.y()+(send.h()-10)/2,10);
         if (!error.isBlank()) {
             Box note=history.part(0,history.h()-13,history.w(),13);
             ui.fill(note,INPUT);
@@ -263,8 +304,14 @@ final class InventoryChat {
             // Keep long usage hints and server-provided names out of the item slots.
             g.nextStratum();
             g.enableScissor(history.x(),history.y(),history.w(),input.y());
-            try { suggestions.extractRenderState(g,mx,my); }
-            finally { g.disableScissor(); }
+            g.pose().pushMatrix();
+            try {
+                g.pose().translate(0,-shift);
+                suggestions.extractRenderState(g,mx,my+shift);
+            } finally {
+                g.pose().popMatrix();
+                g.disableScissor();
+            }
         }
     }
 }

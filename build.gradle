@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'de.inventarmakros'
-version = '1.6.0+mc26.3'
+version = '1.7.0+mc26.3'
 base { archivesName = 'b2_KrynsMakros' }
 
 repositories {
@@ -32,6 +32,7 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.register('checkMacros', JavaExec) {
     dependsOn testClasses
+    workingDir = layout.buildDirectory.get().asFile
     classpath = sourceSets.test.runtimeClasspath
     mainClass = 'de.inventarmakros.Checks'
 }

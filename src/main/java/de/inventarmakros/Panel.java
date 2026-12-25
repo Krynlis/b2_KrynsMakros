@@ -9,6 +9,8 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import de.inventarmakros.mixin.ContainerAccessor;
 import net.minecraft.client.input.*;
 import static de.inventarmakros.Ui.*;
 
@@ -30,38 +32,50 @@ final class Panel {
     private SortDrag sorting;
     private int dragOffset,held=-1;
     private Editor editor;
+    private MixEditor mixEditor;
     private String hint="";
 
     Panel(Inventarmakros mod, Screen screen) {
         this.screen=screen;
         this.mod=mod;
         layout=Inventarmakros.layout(screen);
-        int column=layout.columnWidth();
-        int center=screen.width/2, right=screen.width-layout.travelWidth(), bottom=screen.height;
+        int center=screen.width/2, bottom=screen.height;
         Settings cfg=mod.settings;
-        int rows=cfg.travelRows(bottom);
-        int top=Settings.TRAVEL_TOP;
         controls=layout.controls(screen.width,bottom,cfg);
-        chat=new InventoryChat(mod,screen,controls.chatTop());
-        int travelHeight=bottom-top-Settings.LINKS_HEIGHT;
-        homes=new Section(Settings.Kind.HOMES,"home",new Box(right,top,column,travelHeight),rows,cfg.rowHeight(12));
-        warps=new Section(Settings.Kind.WARPS,"warp",new Box(right+column+1,top,column,travelHeight),rows,cfg.rowHeight(12));
-        filters=new Section(Settings.Kind.FILTERS,"filter",controls.filters(),controls.filterRows(),cfg.rowHeight(15));
+        chat=new InventoryChat(mod,screen,OverlayLayout.Chat.of(layout.chatWidth(),bottom,controls.chatTop()));
+        homes=new Section(Settings.Kind.HOMES,"home",controls.homes(),cfg.rowHeight(18));
+        warps=new Section(Settings.Kind.WARPS,"warp",controls.warps(),cfg.warpHeight());
+        filters=new Section(Settings.Kind.FILTERS,"filter",controls.filters(),controls.filterHeight());
         sections=List.of(homes,warps,filters);
-        links=new Links(new Box(right,bottom-17,layout.travelWidth()-42,17),
-            new Box(screen.width-41,bottom-17,20,17),new Box(screen.width-20,bottom-17,20,17));
-        footer=new Box(center-88,bottom-30,176,30);
+        links=controls.links();
+        footer=new Box(center-88,bottom-32,176,28);
     }
 
     void attach() {
         ScreenEvents.remove(screen).register(s -> {
             chat.blur();
             closeEditor();
+            closeMix();
         });
         ScreenEvents.afterExtract(screen).register((s,g,x,y,t) -> draw(g,x,y,t));
         ScreenMouseEvents.allowMouseClick(screen).register((s,e) -> {
             if (!Inventarmakros.visible(s)) return true;
             if (sorting!=null || drag!=null) return false;
+            if (mixEditor!=null) {
+                held=e.button();
+                if (mixEditor.click(e)) closeMix();
+                return false;
+            }
+            if (editor==null && MacroInput.middle(e) && screen instanceof InventoryScreen) {
+                int index=hotbarAt(e.x(),e.y());
+                if (index>=0) {
+                    held=e.button();
+                    chat.blur();
+                    if (mc.player.inventoryMenu.getCarried().isEmpty()) mod.mix.mark(index);
+                    else mod.notifyUser("Lege zuerst den Gegenstand ab.");
+                    return false;
+                }
+            }
             if (editor==null && chat.clickSuggestion(e)) {
                 held=e.button();
                 return false;
@@ -104,6 +118,7 @@ final class Panel {
         });
         ScreenMouseEvents.allowMouseScroll(screen).register((s,x,y,dx,dy) -> {
             if (!Inventarmakros.visible(s)) return true;
+            if (mixEditor!=null) { mixEditor.scroll(dy); return false; }
             if (editor!=null) return false;
             if (chat.scroll(x,y,dy)) return false;
             for (Section section:sections) if (section.box.has(x,y)) {
@@ -115,6 +130,10 @@ final class Panel {
         ScreenKeyboardEvents.allowKeyPress(screen).register((s,e) -> {
             if (sorting!=null && e.isEscape()) { sorting=null; return false; }
             if (!Inventarmakros.visible(s)) return true;
+            if (mixEditor!=null) {
+                if (mixEditor.key(e)) closeMix();
+                return false;
+            }
             if (editor==null) return sorting!=null || drag!=null || !chat.key(e);
             if (e.isEscape()) closeEditor();
             else if (e.isConfirmation()) {
@@ -122,13 +141,62 @@ final class Panel {
             } else if (editor.field!=null) editor.field.keyPressed(e);
             return false;
         });
-        ScreenKeyboardEvents.allowKeyRelease(screen).register((s,e) -> !chat.keyReleased(e));
+        ScreenKeyboardEvents.allowKeyRelease(screen).register((s,e) -> mixEditor==null && !chat.keyReleased(e));
         ScreenKeyboardEvents.allowCharType(screen).register((s,e) -> {
             if (!Inventarmakros.visible(s)) return true;
+            if (mixEditor!=null) { mixEditor.character(e); return false; }
             if (editor==null) return !chat.character(e);
             if (editor.field!=null) editor.field.charTyped(e);
             return false;
         });
+    }
+
+    private void closeMix() {
+        if (mixEditor!=null) mixEditor.closeField();
+        mixEditor=null;
+    }
+
+    private Box hotbar(int index) {
+        var inv=mc.player.getInventory();
+        var menu=mc.player.inventoryMenu;
+        int id=menu.findSlot(inv,index).orElse(-1);
+        if (id<0) return null;
+        var slot=menu.getSlot(id);
+        var origin=(ContainerAccessor)screen;
+        return new Box(origin.inventarmakros$leftPos()+slot.x-1,origin.inventarmakros$topPos()+slot.y-1,18,18);
+    }
+    private int hotbarAt(double x,double y) {
+        if (!(screen instanceof InventoryScreen) || mc.player==null) return -1;
+        for (int i=0;i<9;i++) {
+            Box b=hotbar(i);
+            if (b!=null && b.has(x,y)) return i;
+        }
+        return -1;
+    }
+    private void drawMix(Ui ui,int mx,int my) {
+        int marked=mod.settings.mixSlot;
+        boolean on=mod.mix.active();
+        Box toggle=controls.mixSwitch(), menu=controls.mixMenu();
+        ui.rounded(toggle,ui.over(toggle)?HOVER:on?0xFF28534B:ui.shade(0x36434C));
+        ui.fit(toggle.part(4,0,toggle.w()-8,toggle.h()),on?"Baumix an":"Baumix aus",on?HIGHLIGHT:MUTED,0.75f);
+        ui.rounded(menu,ui.over(menu)?HOVER:ui.shade(0x36434C));
+        for (int i=0;i<3;i++) {
+            int y=menu.h()/2-3+i*3;
+            ui.fill(menu.part(menu.w()/2-5,y,10,1),MUTED);
+            ui.fill(menu.part(menu.w()/2+(i==1?1:-3),y-1,2,3),ACCENT);
+        }
+        if (ui.over(toggle)) hint=(on?"Baumix ausschalten":"Baumix einschalten")+"   "+
+            (marked<0?"Mittelklick auf einen Hotbar-Slot":"Hotbar-Slot "+(marked+1));
+        if (ui.over(menu)) hint="Baumix einstellen   Materialien und Prozente";
+        if (screen instanceof InventoryScreen && mc.player!=null) {
+            if (marked>=0) {
+                Box b=hotbar(marked);
+                if (b!=null) ui.fill(b.part(1,b.h()-2,b.w()-2,2),on?ACCENT:0xFFEFD092);
+            }
+            int index=hotbarAt(mx,my);
+            if (index>=0) hint=index==marked?"Baumix · Slot "+(index+1)+(on?" · an":" · aus"):
+                "Mittelklick   Slot "+(index+1)+" für Baumix markieren";
+        }
     }
 
     private void closeEditor() {
@@ -137,6 +205,7 @@ final class Panel {
     }
 
     private boolean hit(double x,double y) {
+        if (controls.mixSwitch().has(x,y) || controls.mixMenu().has(x,y)) return true;
         if (links.at(x,y)!=null) return true;
         if (controls.at(x,y)!=null) return true;
         for (Section section:sections) if (section.box.has(x,y)) return true;
@@ -150,11 +219,30 @@ final class Panel {
         Ui ui=new Ui(g,font,mx,my,mod.settings.panelColor());
         hint="";
         if (sorting!=null) sorting.update(mx,my);
-        for (var action:controls.actions())
-            if (ui.button(action.box(),action.label(),TEXT)) hint="/"+action.command();
+        Box rail=controls.rail();
+        ui.rail(rail);
+        if (controls.tools()!=null) ui.rail(controls.tools());
+        int lineY=links.report().y()-2;
+        ui.fill(new Box(rail.x(),lineY,rail.w(),1),BORDER);
+        if (layout.grouped()) ui.fill(homes.box.part(0,0,1,homes.box.h()),BORDER);
+        ui.fill(warps.box.part(0,0,1,warps.box.h()),BORDER);
+        int gap=OverlayLayout.metrics(screen.height).pad();
+        if (controls.storageY()>0)
+            ui.fill(new Box(layout.toolsX()+gap,controls.storageY()-gap,layout.toolsWidth()-2*gap,1),BORDER);
+        ui.fill(new Box(layout.toolsX()+gap,controls.stationsY()-gap,layout.toolsWidth()-2*gap,1),BORDER);
+        for (var action:controls.actions()) {
+            ui.key(action);
+            if (ui.over(action.box())) hint="/"+action.command();
+        }
         for (Section section:sections) section.draw(ui);
+        drawMix(ui,mx,my);
         chat.draw(ui,g,font,mx,my,delta);
-        URI hovered=ui.links(links,editor==null && sorting==null && drag==null);
+        URI hovered=ui.links(links,editor==null && mixEditor==null && sorting==null && drag==null);
+        if (mixEditor!=null) {
+            mixEditor.draw(ui,g,mx,my,delta);
+            return;
+        }
+        mod.mix.drawNotice(g);
         if (hovered!=null) {
             int width=Math.clamp(screen.width-2*Math.max(chat.width()+2,layout.rightWidth()+2),176,286);
             int bottom=screen.width/2+width/2>links.report().x()?links.report().y()-1:screen.height;
@@ -165,7 +253,7 @@ final class Panel {
         String info=sorting!=null ? sorting.hint() : editor==null && !mod.status().isEmpty() ? mod.status() :
             (mod.settings.hints || editor!=null ? hint : "");
         if (!info.isEmpty()) {
-            ui.panel(footer);
+            ui.rounded(footer,0xF7132025);
             int cut=info.indexOf("   ");
             if (cut<0 && font.width(info)>166) {
                 int n=font.plainSubstrByWidth(info,166).length();
@@ -181,6 +269,11 @@ final class Panel {
     private void click(MouseButtonEvent e) {
         if (editor!=null) { editor.click(e); return; }
         if (MacroInput.left(e)) {
+            if (controls.mixMenu().has(e.x(),e.y())) {
+                mixEditor=new MixEditor(mod,screen);
+                return;
+            }
+            if (controls.mixSwitch().has(e.x(),e.y())) { mod.mix.toggle(); return; }
             URI url=links.at(e.x(),e.y());
             if (url!=null) {
                 ConfirmLinkScreen.confirmLinkNow(screen,url,false);
@@ -246,12 +339,13 @@ final class Panel {
         int offset;
         double wheel;
 
-        Section(Settings.Kind kind,String verb,Box box,int visible,int rowH) {
+        Section(Settings.Kind kind,String verb,Box box,int rowH) {
             this.kind=kind; this.title=kind.title; this.verb=verb; this.box=box;
-            this.visible=visible; this.rowH=rowH;
-            reload=box.part(box.w()-16,2,16,16);
-            add=box.part(box.w()-32,2,16,16);
-            track=box.part(box.w()-5,20,5,rowH*visible);
+            this.visible=Math.max(1,(box.h()-OverlayLayout.HEADER)/rowH);
+            this.rowH=rowH;
+            reload=box.part(box.w()-16,1,14,16);
+            add=box.part(box.w()-29,1,13,16);
+            track=box.part(box.w()-5,OverlayLayout.HEADER,5,rowH*visible);
         }
         List<String> items() {
             if (rendered!=mod.settings || original!=mod.settings.source(kind)) {
@@ -277,25 +371,25 @@ final class Panel {
             int range=track.h()-thumb().h();
             if (range>0) offset=Math.clamp(Math.round((top-track.y())*limit()/range),0,limit());
         }
-        Box row(int i) { return box.part(0,20+i*rowH,box.w()-(limit()>0?5:0),rowH); }
+        Box row(int i) { return box.part(3,OverlayLayout.HEADER+i*rowH,box.w()-(limit()>0?8:6),rowH); }
         String titleFor(String id) {
             return this==homes ? Rules.homeLabel(id,mc.getLanguageManager().getSelected()) : mod.settings.display(this==filters,id);
         }
         void draw(Ui ui) {
-            ui.panel(box);
-            ui.small(title,box.x()+3,box.y()+6,this==filters?box.w()-6:box.w()-35,ACCENT);
+            int space=this==filters?6:this==homes?29:17;
+            ui.heading(box.part(7,0,box.w()-7-space,18),title);
             if (this!=filters) {
-                ui.refresh(reload);
+                ui.glyphButton(reload,Icon.REFRESH);
                 if (ui.over(reload)) hint=this==homes?"/homes   Liste aktualisieren":"/warps   Liste aktualisieren";
                 if (this==homes) {
-                    if (ui.over(add)) { ui.fill(add,HOVER); hint="Home am aktuellen Standort setzen"; }
-                    ui.center(add,"+",TEXT);
+                    if (ui.over(add)) hint="Home am aktuellen Standort setzen";
+                    ui.glyphButton(add,Icon.ADD);
                 } else if (mod.warps.busy()) {
-                    ui.text("...",box.x()+34,box.y()+5,15,ACCENT);
+                    ui.fill(box.part(4,17,box.w()-8,1),ACCENT);
                     if (ui.over(box)) hint=mod.warps.progress();
                 }
             }
-            ui.fill(box.part(3,18,box.w()-6,1),BORDER);
+            ui.fill(box.part(4,18,box.w()-8,1),BORDER);
             List<String> entries=items();
             offset=Math.clamp(offset,0,limit());
             if (entries.isEmpty()) {
@@ -306,6 +400,11 @@ final class Panel {
                 String id=entries.get(i+offset);
                 Box r=row(i);
                 boolean hot=ui.over(r) && editor==null && sorting==null;
+                boolean selected=this==filters && id.equals(mod.lastFilterSlot);
+                if (selected) {
+                    ui.rounded(r,SELECTED);
+                    ui.fill(r.part(0,2,1,r.h()-4),ACCENT);
+                }
                 if (sorting!=null && sorting.section==this) {
                     if (sorting.id.equals(id)) ui.fill(r,0xBB285147);
                     if (i+offset==sorting.target) {
@@ -315,17 +414,25 @@ final class Panel {
                     }
                 }
                 if (hot) {
-                    ui.fill(r,HOVER);
+                    ui.rounded(r,selected?0xD33A6057:HOVER);
                     String cmd="/"+Rules.command(verb,id);
                     String label=titleFor(id);
                     hint=(label.equals(id)?"":ui.clip(label,70)+"  ")+cmd+
                         (this==homes?"   Rechtsklick zum Löschen":"   Rechtsklick zum Umbenennen");
                 }
-                float scale=mod.settings.scale*0.0095f;
+                float scale=mod.settings.scale*0.01f;
                 int y=r.y()+Math.max(0,Math.round((rowH-8*scale)/2f));
-                boolean slot=this==filters;
-                if (slot) ui.scaled(id,r.x()+3,y,11,ACCENT,scale);
-                ui.scaled(titleFor(id),r.x()+(slot?15:3),y,r.w()-(slot?17:5),hot?ACCENT:TEXT,scale);
+                int dx=4;
+                if (this==filters) {
+                    int side=Math.min(11,rowH-1);
+                    ui.badge(r.part(dx,(rowH-side)/2,side,side),id,hot||selected);
+                    dx+=side+4;
+                } else if (this==homes) {
+                    int side=Math.min(9,rowH-1);
+                    ui.glyph(id.equalsIgnoreCase("bed")?Icon.BED:Icon.HOME,r.x()+dx,r.y()+(rowH-side)/2,side);
+                    dx+=side+4;
+                }
+                ui.scaled(titleFor(id),r.x()+dx,y,r.w()-dx-2,hot||selected?HIGHLIGHT:LIST_TEXT,scale);
             }
             if (limit()>0) {
                 ui.fill(track.part(2,0,1,track.h()),BORDER);
@@ -350,7 +457,7 @@ final class Panel {
                     move(y-dragOffset);
                     return;
                 }
-                if (items().isEmpty() && y>=box.y()+20) {
+                if (items().isEmpty() && y>=box.y()+OverlayLayout.HEADER) {
                     if (this!=warps || !mod.warps.busy()) mod.submit(screen,this==homes?"homes":"warps");
                     return;
                 }

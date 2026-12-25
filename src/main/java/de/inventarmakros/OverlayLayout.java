@@ -1,75 +1,125 @@
 package de.inventarmakros;
 
 import java.util.List;
-import static de.inventarmakros.Settings.BUTTON_STEP;
 import static de.inventarmakros.Ui.Box;
+import static de.inventarmakros.Ui.Icon;
 
-/** Fixed edge columns, with a split layout when all three would cover inventory slots. */
+/** GUI coordinates shared by drawing, hit-testing, scroll tracks and keyboard suggestions. */
 record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
+    static final int HEADER=21;
     static OverlayLayout of(int width,int inventoryWidth) {
         int room=(width-inventoryWidth)/2-2;
-        int chat=Math.clamp(room,72,228);
+        int chat=Math.clamp(room,72,232);
         if (room>=198) {
-            int travel=room>=222?133:121;
-            int tools=Math.min(88,room-travel-1);
-            return new OverlayLayout(width-travel-1-tools,tools,travel,chat);
+            int rail=Math.min(238,room);
+            int travel=Math.clamp(rail*132/238,116,132);
+            return new OverlayLayout(width-rail,rail-travel,travel,chat);
         }
-        return new OverlayLayout(0,Math.clamp(room,70,88),room>=133?133:121,chat);
+        // Split the controls on small screens and in extra-wide inventories.
+        return new OverlayLayout(0,Math.clamp(room,70,106),Math.clamp(room,112,132),chat);
     }
     boolean grouped() { return toolsX>0; }
-    int rightWidth() { return grouped()?toolsWidth+1+travelWidth:travelWidth; }
-    int columnWidth() { return travelWidth/2; }
+    int rightWidth() { return grouped()?toolsWidth+travelWidth:travelWidth; }
+    int homesWidth() { return travelWidth/2-3; }
 
-    record Action(Box box,String label,String command) {}
-    record Controls(List<Action> actions,Box filters,int filterRows,int chatTop) {
+    record Metrics(int step,int pad,int gap,int footer) {
+        int top() { return pad+4*step+2; }
+        int buttonHeight() { return step-gap; }
+        int listHeight(int h) { return h-top()-footer; }
+    }
+    static Metrics metrics(int height) {
+        if (height<300) return new Metrics(16,3,2,20);
+        if (height<380) return new Metrics(18,4,2,22);
+        return new Metrics(21,6,3,24);
+    }
+
+    record Action(Box box,Icon icon,String label,String command) {}
+    record Controls(List<Action> actions,Box filters,int filterRows,int filterHeight,int chatTop,
+                    Box mixSwitch,Box mixMenu,
+                    Box homes,Box warps,Box rail,Box tools,Ui.Links links,int storageY,int stationsY) {
         Action at(double x,double y) {
             for (Action action:actions) if (action.box.has(x,y)) return action;
             return null;
         }
     }
 
-    private Box tool(int y) { return new Box(toolsX,y,toolsWidth,BUTTON_STEP-1); }
-    private Box travel(int width,int row) {
-        return new Box(width-travelWidth,row*BUTTON_STEP,travelWidth,BUTTON_STEP-1);
-    }
-
     Controls controls(int width,int height,Settings cfg) {
-        // On narrow screens the two storage buttons move above the inventory.
-        // Keep four lines, the input and a small gap free for the chat below the tools.
-        int storageRows=grouped()?2:0;
-        int chatSpace=grouped()?0:InventoryChat.MIN_HEIGHT+2;
-        int belowFilters=1+storageRows+3; // Quests, storage, workstations
-        int available=height-Settings.FILTER_TOP-22-belowFilters*BUTTON_STEP-chatSpace;
-        int rowHeight=cfg.rowHeight(15);
-        int rows=Math.clamp(Math.min(120,available)/rowHeight,1,9);
-        Box filters=new Box(toolsX,Settings.FILTER_TOP,toolsWidth,21+rows*rowHeight);
-        int quests=filters.y()+filters.h()+1;
-        int stations=quests+(1+storageRows)*BUTTON_STEP;
+        Metrics m=metrics(height);
+        int right=width-travelWidth, left=width-rightWidth();
+        int pad=m.pad(), step=m.step(), bh=m.buttonHeight(), gap=m.gap();
+        int half=(rightWidth()-2*pad-2*gap)/2;
+        int tw=grouped()?half:toolsWidth-2*pad;
+        int tx=toolsX+pad, rx=grouped()?tx+tw+2*gap:right+pad;
+        int rw=width-rx-pad;
+
+        // Reserve storage, stations and the footer before allocating scrollable rows.
+        int groupGap=pad*2, storage=grouped()?2*step+groupGap:0;
+        int end=height-(grouped()?m.footer():Chat.MIN_HEIGHT+2);
+        int available=end-m.top()-HEADER-storage-groupGap-4*step;
+        int filterHeight=Math.max(1,Math.min(available,cfg.rowHeight(20)));
+        int rows=Math.clamp(available/filterHeight,1,9);
+        Box filters=new Box(toolsX,m.top(),toolsWidth,HEADER+rows*filterHeight);
+        int storageY=filters.y()+filters.h()+groupGap;
+        int stations=filters.y()+filters.h()+storage+groupGap;
+        int belowWidth=toolsWidth-2*pad;
         Box backpack,ender;
         if (grouped()) {
-            backpack=tool(quests+BUTTON_STEP);
-            ender=tool(quests+2*BUTTON_STEP);
+            backpack=new Box(tx,storageY,belowWidth,bh);
+            ender=new Box(tx,storageY+step,belowWidth,bh);
         } else {
-            int right=width-travelWidth;
-            int w=Math.min(72,(right-toolsWidth-4)/2);
+            int w=Math.min(78,(right-toolsWidth-4)/2);
             int x=Math.min(width/2-w-1,right-2*w-3);
-            backpack=new Box(x,0,w,BUTTON_STEP-1);
-            ender=new Box(x+w+2,0,w,BUTTON_STEP-1);
+            backpack=new Box(x,1,w,15);
+            ender=new Box(x+w+2,1,w,15);
         }
+
         List<Action> actions=List.of(
-            new Action(tool(0),"Magnet","invmag toggle"),
-            new Action(tool(BUTTON_STEP),"Autotool","autotool"),
-            new Action(tool(2*BUTTON_STEP),"Filter an/aus","invfilter toggle"),
-            new Action(tool(quests),"Angenomme Quests","quests tagebuch"),
-            new Action(backpack,"Rucksack","pv"),
-            new Action(ender,"Enderchest","ec"),
-            new Action(tool(stations),"Werkbank","wb"),
-            new Action(tool(stations+BUTTON_STEP),"Stonecutter","sc"),
-            new Action(tool(stations+2*BUTTON_STEP),"Smithingtable","st"),
-            new Action(travel(width,0),"Spawn","spawn"),
-            new Action(travel(width,1),"Farmwelt","warp farm"),
-            new Action(travel(width,2),"Nether","warp nether"),
-            new Action(travel(width,3),"Zurück","back"));
-        return new Controls(actions,filters,rows,grouped()?0:stations+3*BUTTON_STEP+2);
+            new Action(new Box(tx,pad,tw,bh),Icon.MAGNET,"Magnet","invmag toggle"),
+            new Action(new Box(tx,pad+step,tw,bh),Icon.PICK,"Autotool","autotool"),
+            new Action(new Box(tx,pad+2*step,tw,bh),Icon.FILTER,"Filter an/aus","invfilter toggle"),
+            new Action(new Box(tx,pad+3*step,tw,bh),Icon.BOOK,"Angenommene Quests","quests tagebuch"),
+            new Action(backpack,Icon.BAG,"Rucksack","pv"),
+            new Action(ender,Icon.CHEST,"Enderchest","ec"),
+            new Action(new Box(tx,stations,belowWidth,bh),Icon.BENCH,"Werkbank","wb"),
+            new Action(new Box(tx,stations+step,belowWidth,bh),Icon.SAW,"Stonecutter","sc"),
+            new Action(new Box(tx,stations+2*step,belowWidth,bh),Icon.ANVIL,"Smithingtable","st"),
+            new Action(new Box(rx,pad,rw,bh),Icon.FLAG,"Spawn","spawn"),
+            new Action(new Box(rx,pad+step,rw,bh),Icon.PLANT,"Farmwelt","warp farm"),
+            new Action(new Box(rx,pad+2*step,rw,bh),Icon.FIRE,"Nether","warp nether"),
+            new Action(new Box(rx,pad+3*step,rw,bh),Icon.UNDO,"Zurück","back"));
+
+        int linkY=height-m.footer();
+        int lh=m.footer()-4;
+        Ui.Links links=new Ui.Links(new Box(left+3,linkY+2,Math.min(83,rightWidth()-48),lh),
+            new Box(width-44,linkY+2,19,lh),new Box(width-23,linkY+2,20,lh));
+        int mixY=stations+3*step;
+        Box mixSwitch=new Box(tx,mixY,belowWidth-bh-2,bh);
+        Box mixMenu=new Box(tx+belowWidth-bh,mixY,bh,bh);
+        int chatTop=grouped()?0:mixY+step+2;
+        return new Controls(actions,filters,rows,filterHeight,chatTop,mixSwitch,mixMenu,
+            new Box(right,m.top(),homesWidth(),m.listHeight(height)),
+            new Box(right+homesWidth(),m.top(),travelWidth-homesWidth(),m.listHeight(height)),
+            new Box(left,0,rightWidth(),height),grouped()?null:new Box(0,0,toolsWidth,chatTop-2),
+            links,grouped()?storageY:-1,stations);
+    }
+
+    record Chat(Box panel,Box history,Box input,Box send,int rows,int lineHeight,int heading) {
+        static final int MIN_HEIGHT=59;
+        static Chat of(int width,int height,int top) {
+            int available=height-top;
+            boolean compact=available<125;
+            int pad=compact?2:6, inputHeight=compact?15:19;
+            int heading=available<82?0:compact?17:21;
+            int line=compact?10:12, space=compact?2:4;
+            int y=height-pad-inputHeight;
+            int rows=Math.clamp((y-top-heading-space)/line,1,11);
+            int start=y-rows*line-space;
+            int sendWidth=width<118?Math.min(36,width/3):50;
+            Box input=new Box(pad,y,width-2*pad-sendWidth-3,inputHeight);
+            Box send=new Box(width-pad-sendWidth,y,sendWidth,inputHeight);
+            return new Chat(new Box(0,start-heading,width,height-start+heading),
+                new Box(0,start,width,y-start),input,send,rows,line,heading);
+        }
+        int suggestionShift(int height) { return height-15-input.y(); }
     }
 }

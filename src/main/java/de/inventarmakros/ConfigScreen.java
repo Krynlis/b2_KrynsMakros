@@ -174,7 +174,7 @@ final class ConfigScreen extends Screen {
             ui.fill(sample,0xFF77969B);
             ui.fill(sample,draft.panelColor());
             ui.scaled("Basis",sample.x()+6,sample.y()+7-Math.round(4*scale),61,TEXT,scale);
-            info=draft.travelRows(height)+" Zeilen je Liste";
+            info=draft.travelRows(height)+" Warps sichtbar";
             if (ui.over(choose)) info=draft.face.next()==active
                 ? "Keine weitere Schrift verfügbar" : "Weiter zu "+draft.face.next().label;
             if (ui.over(control(Slider.OPACITY))) info="100 % = deckend";

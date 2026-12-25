@@ -2,12 +2,12 @@
 
 Client-Mod für Minecraft Java 26.3 mit Fabric. Die Makros erscheinen auf **BlocksTal.de** zunächst im Spielerinventar. Unter [Inventare](#inventare) kannst du sie auch für Truhen, Werkbänke und weitere Menüs einzeln einschalten. Im Einzelspieler und auf anderen Servern bleiben sie aus.
 
-Links kannst du [im Inventar chatten](#inventarchat). Rechts sendest du per Klick einen Befehl, ohne das Inventar zu schließen. Verschiebe mit gedrücktem Mausrad deine häufigsten Ziele nach oben.
+Links kannst du [im Inventar chatten](#inventarchat). Rechts sendest du per Klick einen Befehl, ohne das Inventar zu schließen. Mit dem [Baumix](#baumix) verteilst du beim Bauen verschiedene Blockarten nach deinen eigenen Prozentangaben.
 
 ![Kryn´s Makros auf BlocksTal.de mit Inventarchat unten links, geöffnetem Spielerinventar in der Mitte und Makros, Inventarfiltern, Homes und Warps rechts](docs/Blockstal-Inventar-fef2360a.png)
 
 <p align="center">
-  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.6.0/b2_KrynsMakros-1.6.0%2Bmc26.3.jar"><img src="docs/download-1.6.0.svg" width="384" alt="JAR herunterladen · v1.6.0"></a>
+  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.7.0/b2_KrynsMakros-1.7.0%2Bmc26.3.jar"><img src="docs/download-1.7.0.svg" width="384" alt="JAR herunterladen · v1.7.0"></a>
 </p>
 
 <p align="center">
@@ -26,7 +26,7 @@ Noch nie eine Mod installiert? Die **[Windows-Anleitung](docs/Installation.md)**
 | [Minecraft Launcher](https://www.minecraft.net/de-de/download) | Starte die Java Edition in Version **26.3**. |
 | [Fabric Installer](https://fabricmc.net/use/installer/) | Installiere **Fabric Loader ab 0.20.1** für Minecraft **26.3** im Reiter **Client**. |
 | [Fabric API 0.170.0+26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) | Erforderliche Bibliothek. Lege die JAR in den Ordner `mods`. |
-| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.6.0/b2_KrynsMakros-1.6.0%2Bmc26.3.jar) | Lege `b2_KrynsMakros-1.6.0+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
+| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.7.0/b2_KrynsMakros-1.7.0%2Bmc26.3.jar) | Lege `b2_KrynsMakros-1.7.0+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) | **Optional für die Einstellungen im Spiel.** Lege die JAR in `mods`. Öffne dann **Mods → Kryn´s Makros → Einstellungen**. |
 
 Der [offizielle Launcher bringt Java mit](https://docs.fabricmc.net/players/installing-java/windows). Falls dein Launcher eine eigene Java-Installation verlangt, verwende [Java 25](https://adoptium.net/temurin/releases/?version=25).
@@ -37,8 +37,31 @@ Beim ersten Start wird die optionale Schrift Archivo Black von Google geladen. H
 
 Die Leisten bleiben am Bildschirmrand. **Zurück** steht unter **Nether**. **Werkbank**, **Stonecutter** und **Smithingtable** findest du unter **Enderchest**. Ist rechts zu wenig Platz für drei Spalten, wechseln die drei Werkstationen mit den Filtern und den Quests nach links über den Chat. Rucksack und Enderchest stehen dann oben mittig. Homes und Warps bleiben rechts. Wenn du nicht alle Filter siehst, scrolle mit dem Mausrad über der Liste.
 
-## Inventarchat
+## Baumix
 
+Für einen Weg mit zufällig gemischten Blöcken brauchst du im Survival-Modus nur einen Hotbar-Slot. Du platzierst jeden Block selbst. Der Baumix legt das nächste Material in denselben Slot.
+
+1. Lege die Baublöcke ins **Hauptinventar**. Öffne dein Spielerinventar und klicke mit der **mittleren Maustaste** auf einen leeren Hotbar-Slot oder auf einen Slot mit einem der Mixblöcke. Der Strich markiert deine Wahl. Dieser Klick ändert nur die Markierung.
+2. Klicke neben **Baumix aus** auf das kleine **Reglersymbol** unter Smithingtable. Wähle unter **Vorrat** die Materialien durch Anklicken aus. **Alle** enthält den durchsuchbaren Blockkatalog. Unter **Auswahl** siehst du deine Mischung. Nutze das Mausrad oder die Pfeile zum Blättern.
+3. Klicke auf ein Prozentfeld und gib den gewünschten Anteil ein. Mit **Rest** oder einem leeren Feld teilt sich der Block den übrigen Anteil gleichmäßig mit allen anderen Restblöcken. Dezimalstellen kannst du mit Komma oder Punkt eingeben.
+4. Klicke auf **Speichern**, dann auf **Baumix aus**. Wenn der Schalter **Baumix an** zeigt, schließe das Inventar und scrolle zum markierten Slot. Baue wie gewohnt. In einem anderen Slot pausiert der Materialwechsel.
+
+| Beispiel für einen Weg | Eingabe | Chance pro Platzierung |
+| --- | --- | --- |
+| Kies | 59 | 59 % |
+| Stein | 20 | 20 % |
+| Bruchstein | Rest | 10,5 % |
+| Andesit | Rest | 10,5 % |
+
+Die Prozentwerte sind Wahrscheinlichkeiten. Bei einem kurzen Weg können die tatsächlichen Anzahlen abweichen. Ohne Restblöcke müssen deine Eingaben zusammen 100 % ergeben.
+
+**Vorrat und Schutz der Hotbar**
+
+Die Materialliste hat keine feste Obergrenze. Zum Bauen müssen alle gewählten Sorten gleichzeitig in den 27 Hauptinventarplätzen und dem markierten Slot verfügbar sein. Die anderen acht Hotbar-Slots, Nebenhand, Rüstung und Kisten bleiben unberührt. Besondere Stapel mit eigenen Daten wie umbenannte Blöcke werden übersprungen.
+
+Fehlt eine Sorte, schaltet der Baumix auf **aus** und meldet das fehlende Material oben rechts. Fülle nach und klicke zum Fortsetzen wieder auf den Schalter. Mischung und Markierung bleiben gespeichert. Nach einem Verbindungswechsel oder einer Änderung der Mischung ist der Baumix aus.
+
+## Inventarchat
 Der Chat bleibt unten links lesbar, auch wenn die Mod Hotbar und Herzen ausblendet. Scrolle mit dem Mausrad über den Nachrichten oder nutze bei aktiver Eingabe **Bild ↑** und **Bild ↓**, um ältere Zeilen zu lesen.
 
 *Tippe `/home` und ein Leerzeichen. Wähle mit **↑** oder **↓** ein Ziel und übernimm es mit **Tab**. Erst **Enter** oder **Senden** führt den Befehl aus.*
@@ -97,7 +120,8 @@ Ein **Linksklick** sendet den Befehl sofort und trägt ihn in den Chatverlauf ei
 | Autotool | `/autotool` | |
 | Filter an/aus | `/invfilter toggle` | |
 | Inventarfilter | `/invfilter Select-Slot 1` bis `9` | Rechtsklick ändert den lokalen Anzeigenamen. Filterregeln werden über die Serverbefehle verwaltet. |
-| Angenomme Quests | `/quests tagebuch` | |
+| Angenommene Quests | `/quests tagebuch` | |
+| Baumix an / aus | Schaltet den [Baumix](#baumix) um | Über das Reglersymbol daneben öffnest du die Materialauswahl. |
 | Fehler melden | [Neues GitHub-Ticket](https://github.com/Krynlis/b2_KrynsMakros/issues/new) | Du entscheidest, welche Angaben du abschickst. |
 | GitHub-Logo | [Repository](https://github.com/Krynlis/b2_KrynsMakros) | Quellcode, Anleitung und Downloads |
 | 💵 | [GitHub Sponsors](https://github.com/sponsors/Krynlis) | Der rote Hinweis erklärt, dass die Spende an den Mod-Ersteller Krynlis geht. BlocksTal erhält keine Spende über diesen Button. |
@@ -125,7 +149,7 @@ Unter **Mods → Kryn´s Makros → Einstellungen → Sortierung** kannst du jed
 
 Klicke unter **Allgemein** auf **Schriftart**, um die verfügbaren Schriften durchzuschalten. Der Regler **Textgröße** ändert Schrift und Zeilenhöhe der drei Listen von 50 bis 150 %. Bei 50 % passen etwa doppelt so viele Homes und Warps in dieselbe Fläche. Ziehe am Regler oder verwende das Mausrad. Nach dem Anklicken funktionieren auch die Pfeiltasten.
 
-Die **Deckkraft** der schwarzen Inventarleisten lässt sich in 5-Prozent-Schritten von 20 bis 100 % einstellen. Voreingestellt sind 50 %. Beim Update bleibt eine bereits gespeicherte Deckkraft erhalten. Bei 100 % ist der Hintergrund vollständig schwarz. Die Textfarbe bleibt unverändert.
+Die **Deckkraft** der schiefergrauen Inventarleisten lässt sich in 5-Prozent-Schritten von 20 bis 100 % einstellen. Voreingestellt sind 50 %. Beim Update bleibt eine bereits gespeicherte Deckkraft erhalten. Mint markiert den zuletzt angeforderten Filterslot. Die Mod liest den tatsächlichen Filterstatus des Servers dabei nicht aus.
 
 - **Arial** ist die Standardschrift für alle Makros und Einstellungen. Eine frühere Auswahl von „Texturpaket“ wechselt automatisch zu Arial. Die Mod nutzt die lokal installierte Schrift oder eine eigene Datei unter `config/inventarmakros/arial.ttf`.
 - **Arial Black** wird bei lokaler Verfügbarkeit angeboten. Die Mod liest die installierte Datei unter Windows aus dem Schriftordner. Alternativ kann eine eigene Kopie unter `config/inventarmakros/ariblk.ttf` liegen.
@@ -137,7 +161,7 @@ Das [Geldschein-Emoji von Twemoji](https://github.com/jdecked/twemoji/blob/main/
 
 ## Selbst bauen
 
-Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.6.0+mc26.3.jar`.
+Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.7.0+mc26.3.jar`.
 
 ## Veröffentlichungen
 
