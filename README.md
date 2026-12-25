@@ -13,7 +13,11 @@ Links kannst du [im Inventar chatten](#inventarchat). Rechts sendest du per Klic
 <p align="center">
   <a href="docs/Installation.md"><img src="docs/installieren.svg" width="252" alt="Schritt für Schritt installieren"></a>
   <a href="docs/Installation.md#update"><img src="docs/aktualisieren.svg" width="180" alt="Mod aktualisieren"></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/Krynlis/b2_KrynsMakros/issues/new"><img src="docs/fehler-melden.svg" width="158" alt="Fehler melden"></a>
+  <a href="https://github.com/sponsors/Krynlis" title="Krynlis auf GitHub Sponsors unterstützen"><img src="docs/spenden.svg" width="120" alt="Für Krynlis auf GitHub spenden"></a>
 </p>
 
 ## Installation
