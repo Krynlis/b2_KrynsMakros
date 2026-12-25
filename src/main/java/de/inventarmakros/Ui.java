@@ -9,6 +9,7 @@ import net.minecraft.resources.Identifier;
 
 final class Ui {
     private static final Identifier GITHUB=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/github.png");
+    private static final Identifier BANKNOTE=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/banknote.png");
     private static final Identifier ICEPHOENIX=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/icephoenix.png");
     static final int PANEL=0xCC000000, ROW=0xFF121416, HOVER=0xF01B2928, BORDER=0x2FFFFFFF;
     static final int TEXT=0xFFE9EDEC, MUTED=0xFFADB6B5, ACCENT=0xFF88E1CC, RED=0xFFFF9995, INPUT=0xFF070809;
@@ -90,9 +91,10 @@ final class Ui {
     }
     void sponsor(Box b,boolean allowHover) {
         boolean hover=allowHover && over(b);
-        fill(b,hover?HOVER:background);
-        Component euro=Component.literal("€").withStyle(ChatFormatting.BOLD);
-        g.text(font,euro,b.x()+(b.w()-font.width(euro))/2,b.y()+(b.h()-8)/2,hover?0xFFFFE799:0xFFFFCC52,false);
+        panel(b);
+        int side=16;
+        int x=b.x()+(b.w()-side)/2, y=b.y()+(b.h()-side)/2;
+        g.blit(BANKNOTE,x,y,x+side,y+side,0f,1f,0f,1f);
         if (!hover) return;
         g.nextStratum();
         Component one=Component.literal("Du unterstützt den Mod-Ersteller").withStyle(ChatFormatting.BOLD);

@@ -2,13 +2,13 @@
 
 Client-Mod für Minecraft Java 26.3 mit Fabric. Die Makros erscheinen im normalen Spielerinventar auf **BlocksTal.de**. Im Einzelspieler und auf anderen Servern bleiben sie aus.
 
-**[Schritt für Schritt mit Bildern installieren](docs/Installation.md)** · [JAR herunterladen](https://github.com/Krynlis/Inventarmakros/releases/download/v1.2.2/b2_KrynsMakros-1.2.2%2Bmc26.3.jar) · [Update von b2_Inventarmakros](docs/Installation.md#update) · [Fehler melden](https://github.com/Krynlis/Inventarmakros/issues/new)
+**[Schritt für Schritt mit Bildern installieren](docs/Installation.md)** · [JAR herunterladen](https://github.com/Krynlis/Inventarmakros/releases/download/v1.2.3/b2_KrynsMakros-1.2.3%2Bmc26.3.jar) · [Update von b2_Inventarmakros](docs/Installation.md#update) · [Fehler melden](https://github.com/Krynlis/Inventarmakros/issues/new)
 
 Klicke auf ein Home, einen Warp oder einen Filter, um den Befehl direkt zu senden. Dein Inventar bleibt dabei offen. Verschiebe mit gedrücktem Mausrad deine häufigsten Ziele nach oben.
 
 ![Spawn, Farmwelt und Nether untereinander in voller Breite über den beiden Listen](docs/Vorschau.png)
 
-*Layoutvorschau mit Arial, Beispielnamen und schematischem Inventar. Der rote Hinweis erscheint beim Überfahren des €-Symbols.*
+*Layoutvorschau mit Arial, Beispielnamen und schematischem Inventar. Wenn du mit der Maus über den grünen Geldschein fährst, erscheint der rote Spendenhinweis.*
 
 ## Installation
 
@@ -19,7 +19,7 @@ Noch nie eine Mod installiert? Die **[Windows-Anleitung mit Bildern](docs/Instal
 | [Minecraft Launcher](https://www.minecraft.net/de-de/download) | Starte die Java Edition in Version **26.3**. |
 | [Fabric Installer](https://fabricmc.net/use/installer/) | Installiere **Fabric Loader ab 0.20.1** für Minecraft **26.3** im Reiter **Client**. |
 | [Fabric API 0.170.0+26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) | Erforderliche Bibliothek. Lege die JAR in den Ordner `mods`. |
-| [Kryn´s Makros 1.2.2](https://github.com/Krynlis/Inventarmakros/releases/download/v1.2.2/b2_KrynsMakros-1.2.2%2Bmc26.3.jar) | Lege die JAR in `mods`. Ersetze dort die alte `b2_Inventarmakros`-JAR. Deine Einstellungen bleiben erhalten. |
+| [Kryn´s Makros 1.2.3](https://github.com/Krynlis/Inventarmakros/releases/download/v1.2.3/b2_KrynsMakros-1.2.3%2Bmc26.3.jar) | Lege die JAR in `mods`. Ersetze dort die alte `b2_Inventarmakros`-JAR. Deine Einstellungen bleiben erhalten. |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) | **Optional für die Einstellungen im Spiel.** Lege die JAR in `mods`. Öffne dann **Mods → Kryn´s Makros → Einstellungen**. |
 
 Der [offizielle Launcher bringt Java mit](https://docs.fabricmc.net/players/installing-java/windows). Falls dein Launcher eine eigene Java-Installation verlangt, verwende [Java 25](https://adoptium.net/temurin/releases/?version=25).
@@ -49,7 +49,7 @@ Ein **Linksklick** sendet den Befehl sofort und trägt ihn in den Chatverlauf ei
 | Autotool | `/autotool` | |
 | Fehler melden | Neues GitHub-Ticket | Du entscheidest, welche Angaben du abschickst. |
 | GitHub-Logo | [Repository](https://github.com/Krynlis/Inventarmakros) | Quellcode, Anleitung und Downloads |
-| € | [GitHub Sponsors](https://github.com/sponsors/Krynlis) | Der rote Hinweis erklärt, dass die Spende an den Mod-Ersteller Krynlis geht. BlocksTal erhält keine Spende über diesen Button. |
+| 💵 | [GitHub Sponsors](https://github.com/sponsors/Krynlis) | Der rote Hinweis erklärt, dass die Spende an den Mod-Ersteller Krynlis geht. BlocksTal erhält keine Spende über diesen Button. |
 
 Scrolle mit dem Mausrad über der jeweiligen Liste oder ziehe den Scrollbalken. Beim Bearbeiten übernimmt **Enter** die Eingabe, **Esc** bricht ab. Ein leerer Anzeigename stellt den Standard wieder her. Löschen und Überschreiben bereits bekannter Homes brauchen eine Bestätigung per Klick. Lege einen Gegenstand am Mauszeiger vor dem Benutzen der Makros ab.
 
@@ -84,6 +84,8 @@ Die **Deckkraft** der schwarzen Inventarleisten lässt sich in 5-Prozent-Schritt
 
 Die Schriftwahl betrifft nur die Mod. Fehlt Arial, greift die Mod auf eine verfügbare Alternative zurück. Fehlen alle drei Schriften oder einzelne Zeichen, verwendet sie die Unicode-Ersatzschrift. Die JAR enthält keine Arial-Dateien.
 
+Das [Geldschein-Emoji von Twemoji](https://github.com/jdecked/twemoji/blob/main/assets/72x72/1f4b5.png) stammt von Twitter und weiteren Mitwirkenden. Die Mod verwendet die unveränderte PNG-Datei unter [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## Selbst bauen
 
-Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.2.2+mc26.3.jar`.
+Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.2.3+mc26.3.jar`.

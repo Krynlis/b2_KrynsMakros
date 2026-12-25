@@ -1,0 +1,7 @@
+Dollar Banknote (U+1F4B5) from Twemoji
+Copyright Twitter, Inc. and other Twemoji contributors
+https://github.com/jdecked/twemoji/blob/main/assets/72x72/1f4b5.png
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+
+The unmodified PNG is packaged as assets/inventarmakros/textures/gui/banknote.png.
