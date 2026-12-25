@@ -48,6 +48,7 @@ public final class Inventarmakros implements ClientModInitializer {
     boolean inventoryChatFocused;
     final ServerToggles toggles=new ServerToggles();
     final FlightBalance flightBalance=new FlightBalance();
+    final McMmoHud mmo=new McMmoHud(this);
     private String notification="";
     private long expires;
     static long now() { return System.nanoTime()/1_000_000L; }
@@ -55,6 +56,7 @@ public final class Inventarmakros implements ClientModInitializer {
     @Override public void onInitializeClient() {
         instance=this;
         mix.register();
+        mmo.register();
         inventories.register(this);
         FontCache.start();
         // The game profile is available after Minecraft has initialized.
@@ -63,10 +65,13 @@ public final class Inventarmakros implements ClientModInitializer {
             if (handler.getServerData()!=null && Rules.server(handler.getServerData().ip)) {
                 config();
                 connection=handler;
+                mmo.data.configure(settings,now());
             }
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler,client) -> clearSession());
         ClientSendMessageEvents.COMMAND.register(this::outgoing);
+        ClientReceiveMessageEvents.ALLOW_GAME.register((message,overlay) ->
+            overlay || !active() || !mmo.message(message.getString()));
         ClientReceiveMessageEvents.GAME.register((message,overlay) -> {
             if (!overlay && active()) incoming(message);
         });
@@ -108,6 +113,7 @@ public final class Inventarmakros implements ClientModInitializer {
             changed.save(file);
             settings=changed;
             if (!changed.enabled) { clearRequests(); mix.reset(); }
+            else if (active()) mmo.data.configure(changed,now());
             return true;
         } catch (Exception ex) {
             LOG.error("Einstellungen konnten nicht gespeichert werden",ex);
@@ -120,6 +126,7 @@ public final class Inventarmakros implements ClientModInitializer {
         inventories.clear();
         toggles.reset();
         flightBalance.reset();
+        mmo.reset();
         radiusLookup=null;
         warps.reset();
         homes=new HomeReader();
@@ -146,6 +153,14 @@ public final class Inventarmakros implements ClientModInitializer {
 
     private boolean selected(Screen screen) {
         return screen instanceof MenuAccess<?> && active() && settings.inventories.contains(inventories.kind(screen));
+    }
+
+    public static boolean hideSidebar(net.minecraft.world.scores.Objective objective) {
+        return instance!=null && instance.active() && instance.mmo.hide(objective);
+    }
+
+    public static void actionBar(Component message) {
+        if (message!=null && instance!=null && instance.active()) instance.mmo.message(message.getString());
     }
 
     public static boolean hideHud() {
@@ -186,6 +201,7 @@ public final class Inventarmakros implements ClientModInitializer {
         if (!active()) return;
         long time=now();
         String command=raw.strip().replaceFirst("^/","");
+        mmo.outgoing(command,time);
         toggles.outgoing(command);
         if (command.equalsIgnoreCase(FlightBalance.COMMAND)) flightBalance.takeQuery();
         inventories.command(command);
@@ -285,6 +301,7 @@ public final class Inventarmakros implements ClientModInitializer {
         if (!active()) return;
         mix.tick(mc,false);
         long time=now();
+        mmo.tick(mc,time);
         if (mc.player!=null && flightBalance.takeQuery() && mc.player.chatAbilities().canSendCommands())
             connection.sendCommand(FlightBalance.COMMAND);
         // Home discovery and interactive completions share the same server suggestion provider.

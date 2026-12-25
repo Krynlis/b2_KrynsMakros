@@ -64,6 +64,7 @@ final class BuildingMix {
         warning=warn;
         until=Inventarmakros.now()+(warn?6500:2400);
     }
+    int noticeBottom() { return Inventarmakros.now()<until?42:5; }
     void drawNotice(GuiGraphicsExtractor g) {
         if (Inventarmakros.now()>=until || !mod.active()) return;
         g.nextStratum();

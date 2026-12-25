@@ -18,7 +18,7 @@ import net.minecraft.util.FormattedCharSequence;
 
 /** Cache text at framebuffer resolution. Plain labels can change theme without being rasterized again. */
 final class SharpText {
-    private enum Mode { LEFT, CENTER, CHAT, FIELD }
+    private enum Mode { LEFT, CENTER, RIGHT, CHAT, FIELD }
     private record Label(Font face,RichLine line,int width,int height,float size,Mode mode,int rgb) {}
     private record Texture(Identifier id,int pixels) {}
     private static final LinkedHashMap<Label,Texture> CACHE=new LinkedHashMap<>(128,.75f,true);
@@ -61,6 +61,10 @@ final class SharpText {
         return draw(g,font,b,RichLine.plain(text),color,size,centered?Mode.CENTER:Mode.LEFT);
     }
 
+    static boolean right(GuiGraphicsExtractor g,Font font,Ui.Box b,String text,int color,float size) {
+        return draw(g,font,b,RichLine.plain(text),color,size,Mode.RIGHT);
+    }
+
     static boolean chat(GuiGraphicsExtractor g,Font font,Ui.Box box,RichLine line,float size) {
         return draw(g,font,box,line,0xFFDEE5E8,size,Mode.CHAT);
     }
@@ -90,7 +94,7 @@ final class SharpText {
                 var face=MacroFonts.outline(font);
                 if (face==null) return false;
                 var image=rich?rasterLine(line.layout(face,label.size,label.rgb),width,height,mode)
-                    :raster(face,line.text(),width,height,label.size,mode==Mode.CENTER);
+                    :raster(face,line.text(),width,height,label.size,mode);
                 var id=Identifier.fromNamespaceAndPath("inventarmakros","labels/"+nextId++);
                 var pixels=new NativeImage(width,height,false);
                 try {
@@ -122,9 +126,13 @@ final class SharpText {
     }
 
     static BufferedImage raster(java.awt.Font face,String text,int width,int height,float size,boolean centered) {
+        return raster(face,text,width,height,size,centered?Mode.CENTER:Mode.LEFT);
+    }
+
+    private static BufferedImage raster(java.awt.Font face,String text,int width,int height,float size,Mode mode) {
         var line=face.canDisplayUpTo(text)<0?new TextLayout(text,face.deriveFont(size),RichLine.CONTEXT)
             :RichLine.plain(text).layout(face,size,0xFFFFFF);
-        return rasterLine(line,width,height,centered?Mode.CENTER:Mode.LEFT);
+        return rasterLine(line,width,height,mode);
     }
 
     static BufferedImage rasterChat(TextLayout line,int width,int height) {
@@ -142,7 +150,12 @@ final class SharpText {
         double xScale=field?width/Math.max(1,advance):Math.min(1,(width-2*inset)/Math.max(1,right-left));
         double yScale=mode==Mode.CHAT || field?1:xScale;
         yScale=Math.min(yScale,(height-1)/Math.max(1,bounds.getHeight()));
-        double x=field?0:mode==Mode.CENTER?width/2.0-(right+left)*xScale/2:inset-left*xScale;
+        double x=switch(mode) {
+            case FIELD -> 0;
+            case CENTER -> width/2.0-(right+left)*xScale/2;
+            case RIGHT -> width-inset-right*xScale;
+            default -> inset-left*xScale;
+        };
         // A shared baseline keeps words and numbers level regardless of ascenders or descenders.
         double baseline=height/2.0+(line.getAscent()-line.getDescent())*yScale/2;
         baseline=Math.max(-bounds.getMinY()*yScale,Math.min(height-bounds.getMaxY()*yScale,baseline));

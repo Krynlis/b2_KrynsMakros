@@ -29,6 +29,10 @@ Alle Maße beziehen sich auf Minecraft-GUI-Einheiten. Die GUI-Skalierung bestimm
 
 Die Schrift folgt der Auswahl in Mod Menu. Die drei Größen für Titel, Beschriftungen und kleine Hinweise sind in `Ui` festgelegt. Die Einstellungen für Listen und Chat bleiben unabhängig davon.
 
+## mcMMO im Spiel
+
+Das HUD sitzt oben rechts unter den Effektsymbolen und Baumix-Hinweisen. Namen stehen links, Level und Restzeiten rechtsbündig. Die Reihenfolge der Skills bleibt bei einem Levelaufstieg gleich. Ein kurzer Akzent markiert die geänderte Zeile. Menüs und F1 blenden beide Anzeigen aus.
+
 ## Neue Elemente einbauen
 
 - Farben aus `Theme` und Maße aus `Ui` verwenden. Buttons über `Box.control` anlegen oder die Höhe `Ui.BUTTON_H` für das gesamte Raster übernehmen.

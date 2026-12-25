@@ -19,6 +19,8 @@ final class Settings {
     static final int DEFAULT_OPACITY=50;
     int opacity=DEFAULT_OPACITY;
     boolean hideHud=true;
+    boolean mcLevels=true,mcCooldowns=true,mcAuto=true,hideSidebar=false;
+    Map<String,Integer> skillLevels=new LinkedHashMap<>();
     int mixSlot=-1;
     MixProfiles mixes=new MixProfiles();
     private Map<String,Integer> materials; // Single mix in versions through 1.7.2, read once on upgrade.
@@ -92,6 +94,7 @@ final class Settings {
         Settings s = JSON.fromJson(Files.readString(file), Settings.class);
         if (s == null) throw new IOException("Leere Konfigurationsdatei");
         // Gson maps the old PACK setting and unknown font names to null.
+        if (s.skillLevels==null) s.skillLevels=new LinkedHashMap<>();
         if (s.face==null) s.face=MacroFonts.Face.REGULAR;
         if (s.theme==null) s.theme=Theme.CLASSIC;
         s.scale=Math.clamp(s.scale,50,150);

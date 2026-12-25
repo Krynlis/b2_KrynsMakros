@@ -200,6 +200,11 @@ final class Ui {
     void fit(Box box,String label,int color,float scale) {
         label(font,box,label,color,scale,false);
     }
+    void right(Box b,String text,int color,float size) {
+        if (SharpText.right(g,font,b,text,theme.color(color),size)) return;
+        int w=Math.min(b.w,(int)Math.ceil(font.width(text)*size));
+        fit(b.part(b.w-w,0,w,b.h),text,color,size);
+    }
     void heading(Box box,String label) {
         fit(box,label,TEXT,TITLE);
     }

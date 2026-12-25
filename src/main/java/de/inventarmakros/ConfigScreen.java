@@ -10,8 +10,8 @@ import net.minecraft.network.chat.Component;
 import static de.inventarmakros.Ui.*;
 
 final class ConfigScreen extends Screen {
-    private static final String[] TABS={"Allgemein","Filter","Warps","Sortierung","Inventare"};
-    private static final int INVENTORIES=4, PER_PAGE=12;
+    private static final String[] TABS={"Allgemein","Filter","Warps","Sortierung","Inventare","mcMMO"};
+    private static final int INVENTORIES=4, MCMMO=5, PER_PAGE=12;
     private static final int PAGES=Math.ceilDiv(InventoryKind.ALL.size(),PER_PAGE);
     private static final String[] SWITCHES={"Makros auf BlocksTal.de","Homes per Tab laden","Alle Warp-Seiten abrufen","Hinweise unter dem Inventar"};
     private final Screen parent;
@@ -73,7 +73,19 @@ final class ConfigScreen extends Screen {
         stopEditing();
     }
 
-    private Box tab(int i) { return card.control(8+58*i,26,56); }
+    private Box tab(int i) { return card.control(9+48*i,26,46); }
+    private Box mmo(int index) { return card.control(9,47+17*index,286); }
+    private void drawMmo(Ui ui) {
+        ui.setting(mmo(0),"Skill-Level im Spiel",draft.mcLevels);
+        ui.setting(mmo(1),"Abklingzeiten im Spiel",draft.mcCooldowns);
+        ui.setting(mmo(2),"mcMMO automatisch abfragen",draft.mcAuto);
+        ui.setting(mmo(3),"Server-Sidebar ausblenden",draft.hideSidebar);
+        ui.fill(card.part(9,117,286,1),BORDER);
+        ui.fit(card.part(13,122,278,12),"Oben rechts im Spiel",ACCENT,TITLE);
+        ui.fit(card.part(13,136,278,12),"Level und Restzeiten aktualisieren sich über Servermeldungen.",TEXT,BODY);
+        ui.fit(card.part(13,149,278,12),"Neu laden mit /mcstats und /mccooldown.",TEXT,BODY);
+        ui.fit(card.part(13,162,278,12),"Die Sidebar lässt sich unabhängig davon ausblenden.",MUTED,BODY);
+    }
     private Box hideHud() { return card.control(9,46,166); }
     private Box allOn() { return card.control(177,46,57); }
     private Box allOff() { return card.control(236,46,59); }
@@ -204,6 +216,9 @@ final class ConfigScreen extends Screen {
             ui.fit(card.part(86,175,209,17),error.isEmpty()?info:error,error.isEmpty()?MUTED:RED,0.9f);
         } else if (tab==INVENTORIES) {
             drawInventories(ui);
+        } else if (tab==MCMMO) {
+            drawMmo(ui);
+            info=draft.mcAuto?"Beim Verbinden und nach Einsatz einer Fähigkeit":"Nur eigene Befehle und Servermeldungen";
         } else if (tab==3) {
             ui.small("Im Inventar mit gedrücktem Mausrad verschieben.",card.x()+11,card.y()+55,282,TEXT);
             for (Settings.Kind kind:Settings.Kind.values()) {
@@ -288,6 +303,7 @@ final class ConfigScreen extends Screen {
             // A pending server reply may have arrived while this screen was open.
             draft.homes=new ArrayList<>(mod.config().homes);
             draft.warps=new ArrayList<>(mod.config().warps);
+            draft.skillLevels=new LinkedHashMap<>(mod.config().skillLevels);
             if (mod.save(draft)) onClose();
             else error="Speichern fehlgeschlagen. Siehe Log.";
             return true;
@@ -303,6 +319,11 @@ final class ConfigScreen extends Screen {
             if (toggle(4).has(x,y)) draft.face=draft.face.next();
         } else if (tab==INVENTORIES) {
             clickInventories(x,y);
+        } else if (tab==MCMMO) {
+            if (mmo(0).has(x,y)) draft.mcLevels=!draft.mcLevels;
+            if (mmo(1).has(x,y)) draft.mcCooldowns=!draft.mcCooldowns;
+            if (mmo(2).has(x,y)) draft.mcAuto=!draft.mcAuto;
+            if (mmo(3).has(x,y)) draft.hideSidebar=!draft.hideSidebar;
         } else if (tab==3) {
             for (Settings.Kind kind:Settings.Kind.values()) if (reset(kind).has(x,y)) draft.reset(kind);
         } else {
@@ -328,7 +349,7 @@ final class ConfigScreen extends Screen {
             s.step(draft,(int)Math.signum(dy));
             return true;
         }
-        if (tab==0 || tab==3 || !card.has(x,y)) return false;
+        if (tab==0 || tab==3 || tab==MCMMO || !card.has(x,y)) return false;
         wheel+=dy;
         int n=(int)wheel;
         wheel-=n;

@@ -20,6 +20,16 @@ abstract class HudMixin {
         return hidden || Inventarmakros.hideHud();
     }
 
+    @Inject(method="setOverlayMessage",at=@At("HEAD"))
+    private void inventarmakros$actionBar(net.minecraft.network.chat.Component message,boolean animated,CallbackInfo ci) {
+        Inventarmakros.actionBar(message);
+    }
+
+    @Inject(method="displayScoreboardSidebar",at=@At("HEAD"),cancellable=true)
+    private void inventarmakros$sidebar(GuiGraphicsExtractor graphics,net.minecraft.world.scores.Objective objective,CallbackInfo ci) {
+        if (Inventarmakros.hideSidebar(objective)) ci.cancel();
+    }
+
     @Inject(method="extractChat", at=@At("HEAD"), cancellable=true)
     private void inventarmakros$singleChat(GuiGraphicsExtractor graphics, DeltaTracker delta, CallbackInfo ci) {
         if (Inventarmakros.visible(Minecraft.getInstance().gui.screen())) ci.cancel();
