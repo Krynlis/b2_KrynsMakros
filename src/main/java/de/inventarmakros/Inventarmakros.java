@@ -12,6 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.*;
 import org.slf4j.Logger;
@@ -22,6 +23,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 public final class Inventarmakros implements ClientModInitializer {
+    public static final int FILTER_WIDTH=88;
     static final Logger LOG=LoggerFactory.getLogger("Inventarmakros");
     static Inventarmakros instance;
     Settings settings;
@@ -37,6 +39,7 @@ public final class Inventarmakros implements ClientModInitializer {
 
     @Override public void onInitializeClient() {
         instance=this;
+        FontCache.start();
         // The game profile is available after Minecraft has initialized.
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             clearSession();
@@ -120,11 +123,20 @@ public final class Inventarmakros implements ClientModInitializer {
     }
     String status() { return now()<expires ? notification : ""; }
 
-    void send(String command, boolean close) {
-        if (!active()) return;
+    void submit(InventoryScreen inventory, String command) {
         Minecraft mc=Minecraft.getInstance();
-        if (close && mc.gui.screen() instanceof InventoryScreen inv) inv.onClose();
-        if (active()) connection.sendCommand(command);
+        if (!active() || mc.gui.screen()!=inventory || mc.player==null) return;
+        if (!mc.player.chatAbilities().canSendCommands()) {
+            notifyUser("Befehle sind hier gesperrt.");
+            return;
+        }
+        // Close the container before sending a command that might open a new menu.
+        // Keep this synchronous and only submit our own newly opened chat screen.
+        inventory.onClose();
+        if (!active() || mc.player==null || mc.gui.screen()!=null) return;
+        ChatScreen chat=new ChatScreen("/"+command,false);
+        mc.gui.setScreen(chat);
+        if (mc.gui.screen()==chat && active()) chat.keyPressed(MacroInput.enter());
     }
 
     private void outgoing(String raw) {
@@ -223,7 +235,8 @@ public final class Inventarmakros implements ClientModInitializer {
                 if (save(settings)) notifyUser(result.size()+" Warps eingelesen");
             } else {
                 int next=warps.next(time,settings.autoPages);
-                if (next>0) send("warps "+next,false);
+                // Automatic pagination must never interrupt text entry or close another menu.
+                if (next>0 && active()) connection.sendCommand("warps "+next);
             }
         }
         String error=warps.takeError();

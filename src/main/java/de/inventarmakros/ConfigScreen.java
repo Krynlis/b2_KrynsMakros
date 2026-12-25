@@ -20,9 +20,10 @@ final class ConfigScreen extends Screen {
     private EditBox field;
     private String error="";
     private double wheel;
+    private boolean draggingSize, sizeFocused;
 
     ConfigScreen(Screen parent) {
-        super(Component.literal("Inventarmakros"));
+        super(Component.literal("b2_Inventarmakros"));
         this.parent=parent;
         this.mod=Inventarmakros.instance;
         draft=mod.config().copy();
@@ -34,10 +35,16 @@ final class ConfigScreen extends Screen {
 
     private Box tab(int i) { return card.part(8+97*i,25,94,18); }
     private Box row(int i) { return card.part(8,51+20*i,274,19); }
-    private Box toggle(int i) { return card.part(9,53+i*27,286,23); }
-    private Box save() { return card.part(8,193,96,21); }
-    private Box cancel() { return card.part(109,193,94,21); }
-    private Box donate() { return card.part(229,195,66,17); }
+    private Box toggle(int i) { return card.part(9,48+i*20,286,19); }
+    private Box sizeControl() { return card.part(9,148,286,22); }
+    private Box track() { return sizeControl().part(124,0,152,22); }
+    private void adjust(double x) {
+        draft.scale=Settings.slider((x-track().x())/(track().w()-1));
+    }
+    private Box save() { return card.part(8,193,74,21); }
+    private Box cancel() { return card.part(85,193,74,21); }
+    private Box report() { return card.part(172,193,97,21); }
+    private Box donate() { return card.part(272,193,24,21); }
     private Box up() { return card.part(284,51,14,18); }
     private Box down() { return card.part(284,152,14,18); }
     private Box input(int i) { return row(i).part(112,1,160,17); }
@@ -54,7 +61,7 @@ final class ConfigScreen extends Screen {
         editing=i;
         boolean filter=tab==1;
         String id=id(offset+i);
-        field=Ui.input(font,input(i),draft.display(filter,id),"Anzeigename");
+        field=Ui.input(draft.face.select(font),input(i),draft.display(filter,id),"Anzeigename");
         field.setResponder(value -> draft.rename(filter,id,value));
     }
     private void scroll(int steps) {
@@ -67,9 +74,9 @@ final class ConfigScreen extends Screen {
     }
 
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta) {
-        Ui ui=new Ui(g,font,mx,my);
+        Ui ui=new Ui(g,draft.face.select(font),mx,my);
         ui.frame(card,PANEL);
-        ui.text("Inventarmakros",card.x()+9,card.y()+9,160,TEXT);
+        ui.text("b2_Inventarmakros",card.x()+9,card.y()+9,196,TEXT);
         ui.text("BlocksTal.de",card.x()+223,card.y()+9,78,MUTED);
         for (int i=0;i<TABS.length;i++) {
             ui.button(tab(i),TABS[i],i==tab?ACCENT:TEXT);
@@ -81,9 +88,27 @@ final class ConfigScreen extends Screen {
             for (int i=0;i<SWITCHES.length;i++) {
                 Box b=toggle(i);
                 ui.fill(b,ui.over(b)?HOVER:ROW);
-                ui.text(SWITCHES[i],b.x()+6,b.y()+8,225,TEXT);
+                ui.text(SWITCHES[i],b.x()+6,b.y()+5,225,TEXT);
                 ui.center(b.part(232,0,54,b.h()),values[i]?"An":"Aus",values[i]?ACCENT:MUTED);
             }
+            Box choose=toggle(4);
+            ui.fill(choose,ui.over(choose)?HOVER:ROW);
+            ui.text("Schriftart",choose.x()+6,choose.y()+5,112,TEXT);
+            ui.center(choose.part(123,0,163,19),draft.face.available()?draft.face.label:"Texturpaket",ACCENT);
+            Box size=sizeControl(), bar=track();
+            ui.fill(size,ui.over(size)?HOVER:ROW);
+            ui.text("Textgröße  "+draft.scale+" %",size.x()+6,size.y()+7,115,TEXT);
+            int position=(int)Math.round((draft.scale-50)*(bar.w()-1)/100.0);
+            ui.fill(bar.part(0,10,bar.w(),2),BORDER);
+            ui.fill(bar.part(0,10,position,2),ACCENT);
+            ui.fill(bar.part((bar.w()-1)/2,8,1,6),MUTED);
+            ui.fill(bar.part(position-2,4,5,14),sizeFocused||ui.over(size)?TEXT:ACCENT);
+            float scale=draft.scale*(draft.face==MacroFonts.Face.PACK?0.0085f:0.0095f);
+            ui.scaled("Basis",card.x()+15,card.y()+181-Math.round(4*scale),66,ACCENT,scale);
+            info=draft.travelRows(height)+" Zeilen je Liste";
+            if (ui.over(choose)) info=draft.face.next()==draft.face
+                ? "Nur Texturpaket verfügbar" : "Weiter zu "+draft.face.next().label;
+            ui.text(error.isEmpty()?info:error,card.x()+88,card.y()+177,207,error.isEmpty()?MUTED:RED);
         } else {
             info="Name anklicken zum Bearbeiten. Leer = Standard";
             if (count()==0) {
@@ -115,15 +140,18 @@ final class ConfigScreen extends Screen {
                 }
             }
         }
-        ui.text(error.isEmpty()?info:error,card.x()+10,card.y()+177,284,error.isEmpty()?MUTED:RED);
+        if (tab!=0) ui.text(error.isEmpty()?info:error,card.x()+10,card.y()+177,284,error.isEmpty()?MUTED:RED);
         ui.button(save(),"Speichern",ACCENT);
         ui.button(cancel(),"Abbrechen",TEXT);
-        ui.button(donate(),"Spenden",MUTED);
+        ui.button(report(),"Fehler melden",MUTED);
+        ui.sponsor(donate(),true);
     }
 
     @Override public boolean mouseClicked(MouseButtonEvent e,boolean twice) {
-        if (e.button()!=0) return false;
+        if (!MacroInput.left(e)) return false;
         double x=e.x(),y=e.y();
+        sizeFocused=draggingSize=tab==0 && track().has(x,y);
+        if (draggingSize) { adjust(x); return true; }
         if (editing>=0 && input(editing).has(x,y)) { field.mouseClicked(e,twice); return true; }
         stopEditing();
         for (int i=0;i<TABS.length;i++) if (tab(i).has(x,y)) {
@@ -139,11 +167,13 @@ final class ConfigScreen extends Screen {
         }
         if (cancel().has(x,y)) { onClose(); return true; }
         if (donate().has(x,y)) { ConfirmLinkScreen.confirmLinkNow(this,Panel.DONATE,false); return true; }
+        if (report().has(x,y)) { ConfirmLinkScreen.confirmLinkNow(this,Panel.ISSUES,false); return true; }
         if (tab==0) {
             if (toggle(0).has(x,y)) draft.enabled=!draft.enabled;
             if (toggle(1).has(x,y)) draft.autoHomes=!draft.autoHomes;
             if (toggle(2).has(x,y)) draft.autoPages=!draft.autoPages;
             if (toggle(3).has(x,y)) draft.hints=!draft.hints;
+            if (toggle(4).has(x,y)) draft.face=draft.face.next();
         } else {
             if (up().has(x,y)) scroll(-1);
             if (down().has(x,y)) scroll(1);
@@ -153,12 +183,18 @@ final class ConfigScreen extends Screen {
     }
 
     @Override public boolean mouseDragged(MouseButtonEvent e,double dx,double dy) {
+        if (draggingSize && MacroInput.left(e)) { adjust(e.x()); return true; }
         return field!=null && field.mouseDragged(e,dx,dy);
     }
     @Override public boolean mouseReleased(MouseButtonEvent e) {
+        if (draggingSize && MacroInput.left(e)) { adjust(e.x()); draggingSize=false; return true; }
         return field!=null && field.mouseReleased(e);
     }
     @Override public boolean mouseScrolled(double x,double y,double dx,double dy) {
+        if (tab==0 && sizeControl().has(x,y)) {
+            draft.scale=Math.clamp(draft.scale+5*(int)Math.signum(dy),50,150);
+            return true;
+        }
         if (tab==0 || !card.has(x,y)) return false;
         wheel+=dy;
         int n=(int)wheel;
@@ -167,6 +203,10 @@ final class ConfigScreen extends Screen {
         return true;
     }
     @Override public boolean keyPressed(KeyEvent key) {
+        if (sizeFocused && (key.isLeft() || key.isRight())) {
+            draft.scale=Math.clamp(draft.scale+(key.isLeft()?-5:5),50,150);
+            return true;
+        }
         if (field==null) return super.keyPressed(key);
         if (key.isConfirmation() || key.isEscape()) stopEditing();
         else field.keyPressed(key);

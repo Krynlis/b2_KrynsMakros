@@ -1,5 +1,8 @@
 package de.inventarmakros;
 
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import java.nio.file.*;
 import java.util.*;
 
@@ -109,6 +112,20 @@ public final class Checks {
     }
 
     public static void main(String[] args) throws Exception {
+        var left=new MouseButtonEvent(10,10,new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT,0));
+        var right=new MouseButtonEvent(10,10,new MouseButtonInfo(InputConstants.MOUSE_BUTTON_RIGHT,0));
+        var middle=new MouseButtonEvent(10,10,new MouseButtonInfo(InputConstants.MOUSE_BUTTON_MIDDLE,0));
+        eq(true,MacroInput.left(left));
+        eq(false,MacroInput.right(left));
+        eq(false,MacroInput.left(right));
+        eq(true,MacroInput.right(right));
+        eq(false,MacroInput.right(middle));
+        eq(false,MacroInput.left(middle));
+        eq(true,MacroInput.enter().isConfirmation());
+        eq(false,FontCache.valid(new byte[87996]));
+        eq(50,Settings.slider(-1));
+        eq(100,Settings.slider(0.5));
+        eq(150,Settings.slider(2));
         eq(true,Rules.server("BlocksTal.de"));
         eq(true,Rules.server("BLOCKSTAL.DE.:25565"));
         for (String bad:List.of("x.BlocksTal.de","example.org","blockstal.de:25566","blockstal.de.net","127.0.0.1","","blockstal.de@host"))
@@ -123,6 +140,12 @@ public final class Checks {
         warps();
         homes();
         Settings s=new Settings();
+        int rows=s.travelRows(326);
+        eq(24,rows);
+        s.scale=50;
+        eq(2*rows,s.travelRows(326));
+        eq(9,s.filterRows());
+        s.face=MacroFonts.Face.ARCHIVO;
         s.warps.add("Farm");
         s.rename(false,"Farm","Meine Felder");
         s.rename(true,"9","Erze");
@@ -131,6 +154,8 @@ public final class Checks {
         try {
             s.save(file);
             Settings restored=Settings.load(file);
+            eq(50,restored.scale);
+            eq(MacroFonts.Face.ARCHIVO,restored.face);
             eq("Meine Felder",restored.display(false,"farm"));
             eq("warp Farm",Rules.command("warp",restored.warps.getFirst()));
             eq("Erze",restored.display(true,"9"));

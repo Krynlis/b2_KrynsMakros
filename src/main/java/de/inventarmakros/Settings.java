@@ -10,6 +10,13 @@ final class Settings {
     private static final Gson JSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     boolean enabled = true, autoHomes = true, autoPages = true, hints = true;
+    MacroFonts.Face face=MacroFonts.Face.PACK;
+    int scale=100;
+
+    int rowHeight(int normal) { return Math.max(1,Math.round(normal*scale/100f)); }
+    int travelRows(int height) { return Math.max(1,(height-38)/rowHeight(12)); }
+    int filterRows() { return Math.max(1,Math.min(9,120/rowHeight(15))); }
+    static int slider(double ratio) { return 50+5*(int)Math.round(20*Math.clamp(ratio,0.0,1.0)); }
     List<String> homes = new ArrayList<>(), warps = new ArrayList<>();
     Map<String,String> warpNames = new LinkedHashMap<>(), filterNames = new LinkedHashMap<>();
 
@@ -17,6 +24,8 @@ final class Settings {
         if (!Files.exists(file)) return new Settings();
         Settings s = JSON.fromJson(Files.readString(file), Settings.class);
         if (s == null) throw new IOException("Leere Konfigurationsdatei");
+        if (s.face==null) s.face=MacroFonts.Face.PACK;
+        s.scale=Math.clamp(s.scale,50,150);
         s.homes = Rules.names(s.homes);
         s.warps = Rules.names(s.warps);
         s.warpNames = tidy(s.warpNames);

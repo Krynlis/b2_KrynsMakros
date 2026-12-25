@@ -4,10 +4,13 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.network.chat.Component;
+import net.minecraft.ChatFormatting;
+import net.minecraft.resources.Identifier;
 
 final class Ui {
-    static final int PANEL=0xF41A1D21, ROW=0xFF25292E, HOVER=0xFF343E42, BORDER=0xFF41474E;
-    static final int TEXT=0xFFF2F4F5, MUTED=0xFFB2B9C1, ACCENT=0xFF88E1CC, RED=0xFFFF9995, INPUT=0xFF121519;
+    private static final Identifier GITHUB=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/github.png");
+    static final int PANEL=0xCC000000, ROW=0xFF121416, HOVER=0xF01B2928, BORDER=0x2FFFFFFF;
+    static final int TEXT=0xFFE9EDEC, MUTED=0xFFADB6B5, ACCENT=0xFF88E1CC, RED=0xFFFF9995, INPUT=0xFF070809;
     record Box(int x, int y, int w, int h) {
         boolean has(double px, double py) { return px>=x && px<x+w && py>=y && py<y+h; }
         Box part(int dx,int dy,int width,int height) { return new Box(x+dx,y+dy,width,height); }
@@ -35,7 +38,10 @@ final class Ui {
         g.text(font,s,x,y,color,false);
     }
     void small(String label,int x,int y,int maxWidth,int color) {
-        final float scale=0.85f;
+        float factor=Math.min(0.85f,maxWidth/(float)Math.max(1,font.width(label)));
+        scaled(label,x,y,maxWidth,color,factor);
+    }
+    void scaled(String label,int x,int y,int maxWidth,int color,float scale) {
         var matrix=g.pose();
         matrix.pushMatrix();
         try {
@@ -54,10 +60,29 @@ final class Ui {
     }
     boolean button(Box b, String label, int color) {
         boolean hover=over(b);
-        fill(b,hover ? HOVER : ROW);
-        g.outline(b.x,b.y,b.w,b.h,hover ? ACCENT : BORDER);
-        center(b,label,color);
+        fill(b,hover ? HOVER : PANEL);
+        if (font.width(label)>b.w-4 || b.h<=16) {
+            float scale=Math.clamp((b.w-4f)/Math.max(1,font.width(label)),0.68f,0.85f);
+            String s=clip(label,(int)((b.w-4)/scale));
+            scaled(s,b.x+(b.w-Math.round(font.width(s)*scale))/2,b.y+(b.h-7)/2,b.w-4,hover?ACCENT:color,scale);
+        } else center(b,label,hover && color!=RED?ACCENT:color);
         return hover;
+    }
+    void sponsor(Box b,boolean allowHover) {
+        boolean hover=allowHover && over(b);
+        fill(b,hover?HOVER:PANEL);
+        int side=Math.min(14,b.h()-3);
+        int x=b.x()+(b.w()-side)/2, y=b.y()+(b.h()-side)/2;
+        g.blit(GITHUB,x,y,x+side,y+side,0f,1f,0f,1f);
+        if (!hover) return;
+        g.nextStratum();
+        Component one=Component.literal("Du unterstützt den Mod-Ersteller").withStyle(ChatFormatting.BOLD);
+        Component two=Component.literal("Krynlis, nicht BlocksTal.").withStyle(ChatFormatting.BOLD);
+        int w=Math.max(font.width(one),font.width(two))+14;
+        int left=Math.max(0,b.x()+b.w()-w),top=b.y()-36;
+        fill(new Box(left,top,w,33),0xFA050303);
+        g.text(font,one,left+7,top+6,0xFFFF5454,false);
+        g.text(font,two,left+7,top+19,0xFFFF5454,false);
     }
     void refresh(Box b) {
         if (over(b)) fill(b,HOVER);

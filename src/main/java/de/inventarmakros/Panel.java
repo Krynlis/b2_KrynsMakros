@@ -13,6 +13,7 @@ import static de.inventarmakros.Ui.*;
 
 final class Panel {
     static final URI DONATE=URI.create("https://github.com/sponsors/Krynlis");
+    static final URI ISSUES=URI.create("https://github.com/Krynlis/Inventarmakros/issues/new");
     private static final List<String> SLOTS=List.of("1","2","3","4","5","6","7","8","9");
     private static final String[] LABELS={"Spawn","Rucksack","Enderchest","Filter an/aus","Autotool","Angenomme Quests"};
     private static final String[] ACTIONS={"spawn","pv","ec","invfilter toggle","autotool","quests tagebuch"};
@@ -20,7 +21,7 @@ final class Panel {
     private final InventoryScreen screen;
     private final Inventarmakros mod;
     private final Box[] actions;
-    private final Box donate,footer;
+    private final Box donate,report,footer;
     private final Section homes,warps,filters;
     private final List<Section> sections;
     private Section drag;
@@ -31,16 +32,19 @@ final class Panel {
     Panel(Inventarmakros mod, InventoryScreen screen) {
         this.screen=screen;
         this.mod=mod;
-        int center=screen.width/2, right=screen.width-104, bottom=screen.height;
-        actions=new Box[]{new Box(0,0,152,19),new Box(center-88,0,86,19),
-                          new Box(center+2,0,86,19),new Box(right,0,104,19),
-                          new Box(right,bottom-16,53,16),new Box(right,168,104,19)};
-        int rows=Math.max(1,(bottom-44)/12);
-        homes=new Section("Homes","home",new Box(0,23,75,bottom-23),rows,12);
-        warps=new Section("Warps","warp",new Box(77,23,75,bottom-23),rows,12);
-        filters=new Section("Inventarfilter","filter",new Box(right,23,104,141),8,15);
+        int rightWidth=Inventarmakros.FILTER_WIDTH;
+        int center=screen.width/2, right=screen.width-rightWidth, bottom=screen.height;
+        actions=new Box[]{new Box(0,0,133,16),new Box(center-73,0,72,16),
+                          new Box(center+1,0,72,16),new Box(right,0,rightWidth,16),
+                          new Box(right,176,rightWidth,16),new Box(right,159,rightWidth,16)};
+        Settings cfg=mod.settings;
+        int rows=cfg.travelRows(bottom);
+        homes=new Section("Homes","home",new Box(0,17,66,bottom-17),rows,cfg.rowHeight(12));
+        warps=new Section("Warps","warp",new Box(67,17,66,bottom-17),rows,cfg.rowHeight(12));
+        filters=new Section("Inventarfilter","filter",new Box(right,17,rightWidth,141),cfg.filterRows(),cfg.rowHeight(15));
         sections=List.of(homes,warps,filters);
-        donate=new Box(right+56,bottom-16,48,16);
+        report=new Box(right,bottom-17,67,17);
+        donate=new Box(right+68,bottom-17,rightWidth-68,17);
         footer=new Box(center-88,bottom-30,176,30);
     }
 
@@ -95,7 +99,7 @@ final class Panel {
     }
 
     private boolean hit(double x,double y) {
-        if (donate.has(x,y)) return true;
+        if (donate.has(x,y) || report.has(x,y)) return true;
         for (Box b:actions) if (b.has(x,y)) return true;
         for (Section section:sections) if (section.box.has(x,y)) return true;
         return false;
@@ -104,20 +108,21 @@ final class Panel {
     private void draw(GuiGraphicsExtractor g,int mx,int my,float delta) {
         if (!Inventarmakros.visible(screen)) return;
         g.nextStratum();
-        Ui ui=new Ui(g,mc.font,mx,my);
+        var font=mod.settings.face.select(mc.font);
+        Ui ui=new Ui(g,font,mx,my);
         hint="";
         for (int i=0;i<actions.length;i++)
             if (ui.button(actions[i],LABELS[i],TEXT)) hint="/"+ACTIONS[i];
         for (Section section:sections) section.draw(ui);
-        if (ui.button(donate,"Spenden",MUTED)) hint="GitHub Sponsors   /   Krynlis";
+        if (ui.button(report,"Fehler melden",MUTED)) hint="GitHub   Neues Ticket öffnen";
         if (editor!=null) editor.draw(ui,g,mx,my,delta);
         String info=editor==null && !mod.status().isEmpty() ? mod.status() :
             (mod.settings.hints || editor!=null ? hint : "");
         if (!info.isEmpty()) {
             ui.fill(footer,PANEL);
             int cut=info.indexOf("   ");
-            if (cut<0 && mc.font.width(info)>166) {
-                int n=mc.font.plainSubstrByWidth(info,166).length();
+            if (cut<0 && font.width(info)>166) {
+                int n=font.plainSubstrByWidth(info,166).length();
                 cut=info.lastIndexOf(' ',n);
             }
             if (cut>0) {
@@ -125,17 +130,18 @@ final class Panel {
                 ui.center(footer.part(0,15,176,12),info.substring(cut).strip(),MUTED);
             } else ui.center(footer,info,MUTED);
         }
+        ui.sponsor(donate,editor==null);
     }
 
     private void click(MouseButtonEvent e) {
         if (editor!=null) { editor.click(e); return; }
-        if (e.button()==0) {
-            if (donate.has(e.x(),e.y())) {
-                ConfirmLinkScreen.confirmLinkNow(screen,DONATE,false);
+        if (MacroInput.left(e)) {
+            if (donate.has(e.x(),e.y()) || report.has(e.x(),e.y())) {
+                ConfirmLinkScreen.confirmLinkNow(screen,donate.has(e.x(),e.y())?DONATE:ISSUES,false);
                 return;
             }
             for (int i=0;i<actions.length;i++) if (actions[i].has(e.x(),e.y())) {
-                mod.send(ACTIONS[i],i<3 || i==5);
+                mod.submit(screen,ACTIONS[i]);
                 return;
             }
         }
@@ -155,9 +161,9 @@ final class Panel {
         Section(String title,String verb,Box box,int visible,int rowH) {
             this.title=title; this.verb=verb; this.box=box;
             this.visible=visible; this.rowH=rowH;
-            reload=box.part(box.w()-18,2,16,16);
-            add=box.part(box.w()-34,2,16,16);
-            track=box.part(box.w()-7,20,6,rowH*visible);
+            reload=box.part(box.w()-16,2,16,16);
+            add=box.part(box.w()-32,2,16,16);
+            track=box.part(box.w()-5,20,5,rowH*visible);
         }
         List<String> items() {
             if (this==homes) return mod.settings.homes;
@@ -173,17 +179,17 @@ final class Panel {
         Box thumb() {
             int length=Math.max(9,track.h()*visible/Math.max(visible,items().size()));
             int top=(track.h()-length)*offset/Math.max(1,limit());
-            return track.part(1,top,3,length);
+            return track.part(2,top,1,length);
         }
         void move(double top) {
             int range=track.h()-thumb().h();
             if (range>0) offset=Math.clamp(Math.round((top-track.y())*limit()/range),0,limit());
         }
-        Box row(int i) { return box.part(2,20+i*rowH,box.w()-9,rowH); }
+        Box row(int i) { return box.part(0,20+i*rowH,box.w()-(limit()>0?5:0),rowH); }
         String titleFor(String id) { return this==homes ? id : mod.settings.display(this==filters,id); }
         void draw(Ui ui) {
-            ui.frame(box,PANEL);
-            ui.small(title,box.x()+5,box.y()+6,this==filters?94:36,ACCENT);
+            ui.fill(box,PANEL);
+            ui.small(title,box.x()+3,box.y()+6,this==filters?box.w()-6:32,ACCENT);
             if (this!=filters) {
                 ui.refresh(reload);
                 if (ui.over(reload)) hint=this==homes?"/homes   Liste aktualisieren":"/warps   Liste aktualisieren";
@@ -191,11 +197,11 @@ final class Panel {
                     if (ui.over(add)) { ui.fill(add,HOVER); hint="Home am aktuellen Standort setzen"; }
                     ui.center(add,"+",TEXT);
                 } else if (mod.warps.busy()) {
-                    ui.text("...",box.x()+41,box.y()+5,15,ACCENT);
+                    ui.text("...",box.x()+34,box.y()+5,15,ACCENT);
                     if (ui.over(box)) hint=mod.warps.progress();
                 }
             }
-            ui.fill(box.part(1,18,box.w()-2,1),BORDER);
+            ui.fill(box.part(3,18,box.w()-6,1),BORDER);
             List<String> entries=items();
             offset=Math.clamp(offset,0,limit());
             if (entries.isEmpty()) {
@@ -213,10 +219,11 @@ final class Panel {
                     hint=(label.equals(id)?"":ui.clip(label,70)+"  ")+cmd+
                         (this==homes?"   Rechtsklick zum Löschen":"   Rechtsklick zum Umbenennen");
                 }
-                int y=r.y()+(rowH-7)/2;
+                float scale=mod.settings.scale*(mod.settings.face==MacroFonts.Face.PACK?0.0085f:0.0095f);
+                int y=r.y()+Math.max(0,Math.round((rowH-8*scale)/2f));
                 boolean slot=this==filters;
-                if (slot) ui.small(id,r.x()+4,y,10,ACCENT);
-                ui.small(titleFor(id),r.x()+(slot?16:3),y,r.w()-(slot?18:5),hot?ACCENT:TEXT);
+                if (slot) ui.scaled(id,r.x()+3,y,11,ACCENT,scale);
+                ui.scaled(titleFor(id),r.x()+(slot?15:3),y,r.w()-(slot?17:5),hot?ACCENT:TEXT,scale);
             }
             if (limit()>0) {
                 ui.fill(track.part(2,0,1,track.h()),BORDER);
@@ -227,11 +234,11 @@ final class Panel {
         void click(MouseButtonEvent e) {
             double x=e.x(),y=e.y();
             offset=Math.min(offset,limit());
-            if (e.button()==0) {
+            if (MacroInput.left(e)) {
                 if (this==homes && add.has(x,y)) { editor=new Editor(this,""); return; }
                 if (this!=filters && reload.has(x,y)) {
                     if (this==warps && mod.warps.busy()) return;
-                    mod.send(this==homes?"homes":"warps",false);
+                    mod.submit(screen,this==homes?"homes":"warps");
                     return;
                 }
                 if (limit()>0 && track.has(x,y)) {
@@ -242,14 +249,14 @@ final class Panel {
                     return;
                 }
                 if (items().isEmpty() && y>=box.y()+20) {
-                    if (this!=warps || !mod.warps.busy()) mod.send(this==homes?"homes":"warps",false);
+                    if (this!=warps || !mod.warps.busy()) mod.submit(screen,this==homes?"homes":"warps");
                     return;
                 }
             }
             for (int i=0;i<visible && i+offset<items().size();i++) if (row(i).has(x,y)) {
                 String id=items().get(i+offset);
-                if (e.button()==0) mod.send(Rules.command(verb,id),this!=filters);
-                else if (e.button()==1) editor=new Editor(this,id);
+                if (MacroInput.left(e)) mod.submit(screen,Rules.command(verb,id));
+                else if (MacroInput.right(e)) editor=new Editor(this,id);
                 return;
             }
         }
@@ -267,12 +274,12 @@ final class Panel {
             this.section=section;
             this.id=id;
             target=id;
-            area=section==filters ? section.box.part(0,0,104,81) : new Box(24,23,104,81);
+            area=section==filters ? new Box(screen.width-104,17,104,81) : new Box(14,17,104,81);
             input=area.part(5,25,94,20);
             cancel=area.part(5,54,30,20);
             ok=area.part(38,54,61,20);
             if (section!=homes || id.isEmpty()) {
-                field=Ui.input(mc.font,input,id.isEmpty()?"":section.titleFor(id),"Name");
+                field=Ui.input(mod.settings.face.select(mc.font),input,id.isEmpty()?"":section.titleFor(id),"Name");
             }
         }
 
@@ -298,14 +305,14 @@ final class Panel {
         }
 
         void click(MouseButtonEvent e) {
-            if (e.button()!=0) return;
+            if (!MacroInput.left(e)) return;
             if (cancel.has(e.x(),e.y())) { editor=null; return; }
             if (ok.has(e.x(),e.y())) { apply(); return; }
             if (field!=null && input.has(e.x(),e.y())) field.mouseClicked(e,false);
         }
 
         void apply() {
-            if (field==null) mod.send(Rules.command(replace?"sethome":"delhome",target),false);
+            if (field==null) mod.submit(screen,Rules.command(replace?"sethome":"delhome",target));
             else if (section==homes) {
                 target=field.getValue().strip();
                 if (!Rules.name(target)) return;
@@ -314,7 +321,7 @@ final class Panel {
                     replace=true;
                     return;
                 }
-                mod.send(Rules.command("sethome",target),false);
+                mod.submit(screen,Rules.command("sethome",target));
             } else {
                 Settings changed=mod.config().copy();
                 changed.rename(section==filters,id,field.getValue());
