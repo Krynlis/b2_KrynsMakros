@@ -1,18 +1,26 @@
-# b2_Inventarmakros
+# <img src="src/main/resources/assets/inventarmakros/textures/gui/icephoenix.png" width="56" alt="IcePhoenix"> Kryn´s Makros
 
 Client-Mod für Minecraft Java 26.3 mit Fabric. Die Makros erscheinen im normalen Spielerinventar auf **BlocksTal.de**. Im Einzelspieler und auf anderen Servern bleiben sie aus.
 
-[Mod herunterladen](https://github.com/Krynlis/Inventarmakros/releases/latest) · [Alle benötigten Downloads](#installation) · [Fehler melden](https://github.com/Krynlis/Inventarmakros/issues/new) · [GitHub Sponsors](https://github.com/sponsors/Krynlis)
+**[Schritt für Schritt mit Bildern installieren](docs/Installation.md)** · [JAR herunterladen](https://github.com/Krynlis/Inventarmakros/releases/download/v1.2.0/b2_KrynsMakros-1.2.0%2Bmc26.3.jar) · [Update von b2_Inventarmakros](docs/Installation.md#update) · [Fehler melden](https://github.com/Krynlis/Inventarmakros/issues/new)
+
+Klicke auf ein Home, einen Warp oder einen Filter, um den Befehl direkt zu senden. Dein Inventar bleibt dabei offen. Verschiebe mit gedrücktem Mausrad deine häufigsten Ziele nach oben.
+
+![Makros mit Spawn, Farmwelt und Nether über den beiden linken Listen](docs/Vorschau.png)
+
+*Layoutvorschau mit Arial, Beispielnamen und schematischem Inventar. Der rote Hinweis erscheint beim Überfahren des €-Symbols.*
 
 ## Installation
+
+Noch nie eine Mod installiert? Die **[Windows-Anleitung mit Bildern](docs/Installation.md)** begleitet dich vom ersten Start des Launchers bis zum Test auf BlocksTal.de.
 
 | Download für Minecraft Java 26.3 | Wofür brauche ich das? |
 | --- | --- |
 | [Minecraft Launcher](https://www.minecraft.net/de-de/download) | Starte die Java Edition in Version **26.3**. |
 | [Fabric Installer](https://fabricmc.net/use/installer/) | Installiere **Fabric Loader ab 0.20.1** für Minecraft **26.3** im Reiter **Client**. |
 | [Fabric API 0.170.0+26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) | Erforderliche Bibliothek. Lege die JAR in den Ordner `mods`. |
-| [b2_Inventarmakros 1.1.0 herunterladen](https://github.com/Krynlis/Inventarmakros/releases/download/v1.1.0/b2_Inventarmakros-1.1.0%2Bmc26.3.jar) | Lege die Mod-JAR ebenfalls in `mods`. Ersetze eine frühere Version. Deine Einstellungen bleiben erhalten. |
-| [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) | **Optional, für die Einstellungen im Spiel.** Lege die JAR in `mods`. Öffne dann **Mods → b2_Inventarmakros → Einstellungen**. |
+| [Kryn´s Makros 1.2.0](https://github.com/Krynlis/Inventarmakros/releases/download/v1.2.0/b2_KrynsMakros-1.2.0%2Bmc26.3.jar) | Lege die JAR in `mods`. Ersetze dort die alte `b2_Inventarmakros`-JAR. Deine Einstellungen bleiben erhalten. |
+| [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) | **Optional für die Einstellungen im Spiel.** Lege die JAR in `mods`. Öffne dann **Mods → Kryn´s Makros → Einstellungen**. |
 
 Der [offizielle Launcher bringt Java mit](https://docs.fabricmc.net/players/installing-java/windows). Falls dein Launcher eine eigene Java-Installation verlangt, verwende [Java 25](https://adoptium.net/temurin/releases/?version=25).
 
@@ -20,21 +28,17 @@ Unter Windows liegt der Standardordner bei `%APPDATA%\.minecraft\mods`. Bei eine
 
 Beim ersten Start wird die optionale Schrift Archivo Black von Google geladen. Hinweise zur lokalen Speicherung und zum Offline-Betrieb stehen unter [Schriften](#schriften).
 
-## Vorschau
-
-![Vorschau der Makros am Bildschirmrand](docs/Vorschau.png)
-
-*Layoutvorschau mit Archivo Black bei 85 %, Beispielnamen und schematischem Inventar. Die Seitenleisten haben einen schwarzen Hintergrund mit 80 % Deckkraft.*
-
 Die Spalten sind fest am Bildschirmrand verankert. Bei weniger als 442 GUI-Pixeln Breite können sie ins Inventar ragen. Verkleinere in diesem Fall die GUI-Skalierung. Die beiden linken Listen nutzen die verfügbare Höhe.
 
 ## Bedienung
 
-Ein Linksklick auf ein Befehlsmakro schließt das Inventar, öffnet den Chat mit dem Befehl und bestätigt ihn mit Enter. Der Befehl steht danach im Chatverlauf. Ein Rechtsklick auf einen Listeneintrag öffnet die Bearbeitung oder Löschbestätigung.
+Ein **Linksklick** sendet den Befehl sofort und trägt ihn in den Chatverlauf ein. Die Mod lässt das Inventar offen und öffnet keinen Chat. Wenn der Server ein eigenes Menü öffnet, etwa bei `/ec` oder `/pv`, ersetzt dieses das Inventar. **Rechtsklick** öffnet die Bearbeitung oder Löschbestätigung.
 
 | Element | Linksklick | Weitere Funktionen |
 | --- | --- | --- |
 | Spawn | `/spawn` | |
+| Farmwelt | `/warp farm` | Funktioniert auch bei leerer Warp-Liste. |
+| Nether | `/warp nether` | Funktioniert auch bei leerer Warp-Liste. |
 | Homes | `/home Name` | **+** setzt ein Home am Standort mit `/sethome Name`. Rechtsklick und Bestätigung senden `/delhome Name`. |
 | Warps | `/warp Name` | Rechtsklick ändert den lokalen Anzeigenamen. |
 | Rucksack | `/pv` | |
@@ -44,29 +48,42 @@ Ein Linksklick auf ein Befehlsmakro schließt das Inventar, öffnet den Chat mit
 | Angenomme Quests | `/quests tagebuch` | |
 | Autotool | `/autotool` | |
 | Fehler melden | Neues GitHub-Ticket | Du entscheidest, welche Angaben du abschickst. |
-| GitHub-Logo | GitHub Sponsors | Spenden gehen an den Mod-Ersteller Krynlis. BlocksTal erhält keine Spende über diesen Button. |
+| GitHub-Logo | [Repository](https://github.com/Krynlis/Inventarmakros) | Quellcode, Anleitung und Downloads |
+| € | [GitHub Sponsors](https://github.com/sponsors/Krynlis) | Der rote Hinweis erklärt, dass die Spende an den Mod-Ersteller Krynlis geht. BlocksTal erhält keine Spende über diesen Button. |
 
 Scrolle mit dem Mausrad über der jeweiligen Liste oder ziehe den Scrollbalken. Beim Bearbeiten übernimmt **Enter** die Eingabe, **Esc** bricht ab. Ein leerer Anzeigename stellt den Standard wieder her. Löschen und Überschreiben bereits bekannter Homes brauchen eine Bestätigung per Klick. Lege einen Gegenstand am Mauszeiger vor dem Benutzen der Makros ab.
+
+## Sortierung
+
+Halte auf einem Home, Warp oder Filter die **mittlere Maustaste** gedrückt. Ziehe den Eintrag in derselben Liste bis zur gewünschten Position und lasse ihn an der Markierung los. Am Listenrand scrollt die Ansicht weiter. **Esc** oder Loslassen außerhalb der Liste bricht ab.
+
+Die Mod speichert die Reihenfolge direkt. Neue Ziele erscheinen am Ende. Verschobene Filter behalten ihre Slotnummer. Auch nach einer Aktualisierung wird der ursprüngliche Befehl gesendet.
+
+Unter **Mods → Kryn´s Makros → Einstellungen → Sortierung** kannst du jede Liste einzeln **zurücksetzen**. Bestätige mit **Speichern**. Homes und Warps nutzen dann die zuletzt eingelesene Serverreihenfolge, die Filter wieder die Slots 1 bis 9. Die Anzeigenamen bleiben erhalten.
+
+![Sortierung der drei Listen unabhängig zurücksetzen](docs/Sortierung.png)
 
 ## Aktualisierung und Einstellungen
 
 - **Homes** werden beim Öffnen über die Tab-Vervollständigung von `/home ` abgefragt. Für eine manuelle Aktualisierung kannst du `/homes` oder die Pfeile neben **Homes** verwenden. Der Chat-Import erkennt unter anderem Listen wie `Homes: Basis, Mine` und anklickbare Home-Befehle.
 - **Warps** werden nach `/warps` aus der deutschen Serverausgabe gelesen. Die Mod liest die Anzahl der Seiten und ruft fehlende Seiten nacheinander ab. Stimmen die Anzahl der Namen und die angekündigte Gesamtzahl nicht überein, bleibt die letzte vollständige Liste erhalten. Warps werden mit ihren ursprünglichen Namen gesendet.
-- Unter **Mod Menu → b2_Inventarmakros → Einstellungen** kannst du die Mod, Tab-Abfrage, automatische Folgeseiten und Hinweise umschalten. Unter **Filter** und **Warps** änderst du die Anzeigenamen. Mit **Speichern** übernimmst du die Änderungen.
+- Unter **Mods → Kryn´s Makros → Einstellungen** kannst du die Mod, Tab-Abfrage, automatische Folgeseiten und Hinweise umschalten. Unter **Filter** und **Warps** änderst du die Anzeigenamen. Mit **Speichern** übernimmst du die Änderungen.
 - Namen, Einstellungen und die zuletzt geladenen Listen liegen pro Minecraft-Profil lokal unter `config/inventarmakros/<UUID>.json`. Der Server ist fest auf `BlocksTal.de` mit Standardport beschränkt.
 
 ### Schriften
 
-![Einstellungen mit Schriftwahl und Größenregler](docs/Einstellungen.png)
+![Einstellungen mit IcePhoenix-Logo, Schriftwahl, Größenregler und Deckkraft](docs/Einstellungen.png)
 
 Klicke unter **Allgemein** auf **Schriftart**, um die verfügbaren Schriften durchzuschalten. Der Regler **Textgröße** ändert Schrift und Zeilenhöhe der drei Listen von 50 bis 150 %. Bei 50 % passen etwa doppelt so viele Homes und Warps in dieselbe Fläche. Ziehe am Regler oder verwende das Mausrad. Nach dem Anklicken funktionieren auch die Pfeiltasten.
 
-- **Texturpaket** verwendet die aktive Minecraft-Schrift und ist voreingestellt.
+Die **Deckkraft** der schwarzen Inventarleisten lässt sich in 5-Prozent-Schritten von 20 bis 100 % einstellen. Voreingestellt sind 80 %. Bei 100 % ist der Hintergrund vollständig schwarz. Die Textfarbe bleibt unverändert.
+
+- **Arial** ist die Standardschrift für alle Makros und Einstellungen. Eine frühere Auswahl von „Texturpaket“ wechselt automatisch zu Arial. Die Mod nutzt die lokal installierte Schrift oder eine eigene Datei unter `config/inventarmakros/arial.ttf`.
 - **Arial Black** wird bei lokaler Verfügbarkeit angeboten. Die Mod liest die installierte Datei unter Windows aus dem Schriftordner. Alternativ kann eine eigene Kopie unter `config/inventarmakros/ariblk.ttf` liegen.
 - **[Archivo Black](https://fonts.google.com/specimen/Archivo+Black)** wird einmalig per HTTPS von `fonts.gstatic.com` abgerufen. Dabei sieht Google die IP-Adresse. Die Mod sendet keine Minecraft- oder Serverdaten mit. Nach Prüfung von Dateigröße und SHA-256 verwendet die Mod die lokale Kopie `config/inventarmakros/ArchivoBlack-Regular.ttf`. Ohne gültige Kopie wird der Download beim nächsten Start erneut versucht. Für den Offline-Betrieb lege vor dem Start eine leere Datei namens `config/inventarmakros/kein-font-download` an. [Schriftlizenz](src/main/resources/OFL-ArchivoBlack.txt)
 
-Die Schriftwahl ist auf die Mod beschränkt. Das [GitHub-Symbol](https://brand.github.com/foundations/logo) öffnet nach Bestätigung das Sponsorenprofil von Krynlis.
+Die Schriftwahl betrifft nur die Mod. Fehlt Arial, greift die Mod auf eine verfügbare Alternative zurück. Fehlen alle drei Schriften oder einzelne Zeichen, verwendet sie die Unicode-Ersatzschrift. Die JAR enthält keine Arial-Dateien.
 
 ## Selbst bauen
 
-Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft Maustasten, Befehle, Zeilenhöhen, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_Inventarmakros-1.1.0+mc26.3.jar`.
+Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.2.0+mc26.3.jar`.

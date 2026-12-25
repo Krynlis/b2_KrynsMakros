@@ -1,0 +1,114 @@
+# Kryn´s Makros zum ersten Mal installieren
+
+**Windows · Offizieller Minecraft Launcher · Minecraft Java Edition 26.3**
+
+Am Ende öffnest du auf **BlocksTal.de** mit **E** dein Inventar und siehst links die Homes und Warps. Du brauchst keine Erfahrung mit Mods. Die Abbildungen zeigen die wichtigen Felder vereinfacht. Je nach Sprache und Launcher-Version können die Bezeichnungen leicht abweichen.
+
+**Du hast schon b2_Inventarmakros installiert?** Dann reicht das [Update](#update). Wer bereits mit Fabric für 26.3 spielt, kann direkt [die Mods herunterladen](#3-die-mods-herunterladen).
+
+## 1. Minecraft 26.3 einmal starten
+
+1. Installiere bei Bedarf den [Minecraft Launcher für Windows](https://www.minecraft.net/de-de/download) und melde dich mit dem Microsoft-Konto an, mit dem du Minecraft spielst.
+2. Wähle links **Minecraft: Java Edition**. Die Mod funktioniert nur mit der Java Edition. Wenn du bereits Version **26.3** gestartet hast, beende Minecraft und den Launcher und gehe zu Schritt 2.
+3. Klicke oben auf **Installationen** und dann auf **Neue Installation**. Eine Installation ist ein Startprofil für eine bestimmte Spielversion.
+4. Gib dem Profil einen Namen, etwa `Minecraft 26.3`. Öffne **Version**, wähle **release 26.3** und klicke auf **Erstellen**.
+5. Wechsle zu **Spielen**. Wähle unten links dein eben erstelltes Profil und klicke auf **Spielen**. Warte, bis das Hauptmenü erscheint. Du brauchst keine Welt zu öffnen.
+6. Beende Minecraft und schließe auch den Launcher vollständig.
+
+![Im Launcher unter Installationen eine neue Installation für release 26.3 anlegen.](Launcher.png)
+
+## 2. Fabric installieren
+
+**Fabric Loader** lädt deine Mods beim Spielstart. Der Installer legt dafür ein zweites Startprofil an. Deine normale Installation kannst du weiter benutzen.
+
+1. Öffne den [offiziellen Fabric-Installer](https://fabricmc.net/use/installer/) und klicke auf **Download for Windows**. Du erhältst eine Datei mit der Endung `.exe`. Mit dem offiziellen Launcher ist normalerweise keine separate Java-Installation nötig. [Hinweise von Fabric zu Java](https://docs.fabricmc.net/players/installing-java/windows)
+2. Öffne im Windows-Explorer den Ordner **Downloads**. Starte die heruntergeladene Datei `fabric-installer-….exe` per Doppelklick.
+3. Bleibe im Reiter **Client**. Wähle bei **Minecraft Version** genau **26.3**. Bei **Loader Version** brauchst du mindestens **0.20.1**.
+4. Behalte das voreingestellte Verzeichnis bei, wenn du Minecraft bisher ganz normal über den Launcher startest. Setze den Haken bei **Create Profile** bzw. **Profil erstellen**.
+5. Klicke auf **Install** bzw. **Installieren**. Warte auf die Erfolgsmeldung, bestätige mit **OK** und schließe den Installer.
+
+![Im Fabric-Installer Client, Minecraft 26.3, Loader 0.20.1 und Create Profile auswählen.](Fabric.png)
+
+[Hier findest du auch die Originalbilder von Fabric.](https://docs.fabricmc.net/players/installing-fabric/windows)
+
+## 3. Die Mods herunterladen
+
+Die **Fabric API** ist eine Bibliothek, die Kryn´s Makros zum Starten braucht. Sie wird zusätzlich zum Loader installiert. **Mod Menu** fügt das Menü zum Ändern der Einstellungen hinzu. Für den ersten Start empfehlen wir alle drei Dateien.
+
+| Was du anklickst | Welche Datei in Downloads liegen sollte |
+| --- | --- |
+| [Fabric API für 26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) → **Download** | `fabric-api-0.170.0+26.3.jar` |
+| [Kryn´s Makros 1.2.0 direkt herunterladen](https://github.com/Krynlis/Inventarmakros/releases/download/v1.2.0/b2_KrynsMakros-1.2.0%2Bmc26.3.jar) | `b2_KrynsMakros-1.2.0+mc26.3.jar` |
+| [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) → **Download** | `modmenu-21.0.3.jar` (optional) |
+
+Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die [GitHub-Veröffentlichung](https://github.com/Krynlis/Inventarmakros/releases/tag/v1.2.0) kommst, steht die JAR unter **Assets**. Die **Source code**-Archive enthalten den Quellcode für Entwickler.
+
+**Die JAR-Dateien bleiben geschlossen.** Auch wenn Windows ein Archivsymbol anzeigt, kannst du sie unverändert kopieren.
+
+## 4. Den Ordner mods öffnen und die Dateien hineinkopieren
+
+1. Drücke die **Windows-Taste und R** gleichzeitig. Das kleine Fenster **Ausführen** öffnet sich.
+2. Kopiere `%APPDATA%\.minecraft` einschließlich der beiden Prozentzeichen in das Feld und drücke **Enter**.
+3. Öffne den Ordner `mods`. Fehlt er, klicke mit der rechten Maustaste auf eine freie Stelle und wähle **Neu → Ordner**. Nenne ihn `mods` und öffne ihn.
+4. Öffne mit **Windows-Taste + E** ein weiteres Explorer-Fenster und gehe zu **Downloads**. Halte **Strg** gedrückt und klicke nacheinander auf die JAR-Dateien aus Schritt 3.
+5. Drücke **Strg + C**. Wechsle zurück in den geöffneten Ordner `mods` und drücke **Strg + V**. Die Dateien liegen direkt in diesem Ordner. Der Fabric-Installer bleibt in **Downloads**.
+
+![Mit Win und R den Ordner %APPDATA%\.minecraft öffnen. Im Unterordner mods liegen die JAR-Dateien für Fabric API, Kryn´s Makros und Mod Menu.](Ordner.png)
+
+**Eigenes Spielverzeichnis?** Öffne im Launcher **Installationen** und klicke neben deinem Fabric-Profil auf das Ordnersymbol. Verwende den Ordner `mods` in diesem Spielverzeichnis. [So erklärt Fabric den Mods-Ordner.](https://docs.fabricmc.net/players/installing-mods)
+
+**Hinweis zum ersten Start** — Die Mod verwendet lokal installiertes Arial und lädt zusätzlich die optionale Schrift Archivo Black von Google. Wenn du diesen Abruf vermeiden möchtest, findest du [hier die Offline-Option](../README.md#schriften).
+
+## 5. Mit Fabric starten
+
+1. Öffne den Launcher erneut. Wähle **Minecraft: Java Edition → Spielen**.
+2. Öffne unten links neben dem großen grünen Spielen-Knopf die Liste. Wähle das Profil, dessen Name **fabric-loader** und **26.3** enthält. Die Loader-Nummer dazwischen kann höher sein als auf dem Bild.
+3. Klicke auf **Spielen**. Beim ersten Start kann der Launcher einen Hinweis zu einer modifizierten Installation anzeigen. Prüfe, ob du das richtige Profil gewählt hast.
+4. Wenn du Mod Menu mitinstalliert hast, öffne im Hauptmenü **Mods**. Suche nach **Kryn**. Am blauen IcePhoenix-Logo erkennst du **Kryn´s Makros**.
+
+![Unten links das Profil fabric-loader-0.20.1-26.3 wählen und auf Spielen klicken.](Start.png)
+
+## 6. Die Makros auf BlocksTal.de ausprobieren
+
+1. Gehe im Hauptmenü auf **Mehrspieler → Server hinzufügen**. Gib als Namen etwa `BlocksTal` und als Serveradresse genau `BlocksTal.de` ein. Klicke auf **Fertig**. Falls du den Server schon gespeichert hast, kannst du ihn direkt auswählen.
+2. Verbinde dich mit dem Server. Öffne mit **T** den Chat, gib `/warps` ein und drücke **Enter**. Warte, bis alle Seiten eingelesen sind. Später geht das auch über die Pfeile neben **Warps**.
+3. Öffne mit **E** dein Spielerinventar. Falls das Rezeptbuch offen ist, schließe es über sein Buchsymbol. Deine Homes lädt die Mod über die Tab-Vervollständigung. Fehlt ein Home, probiere im Chat `/homes`.
+4. Fahre zum Testen mit der Maus über **Farmwelt**. Bei aktivierten Hinweisen siehst du unten `/warp farm`. **Linksklick führt den Befehl sofort aus.** Du kannst die Anzeige so auch prüfen, ohne dich zu teleportieren.
+
+![Vorschau des Spielerinventars mit Spawn, Farmwelt und Nether links oben und den Inventarfiltern rechts.](Vorschau.png)
+
+*Die Vorschau verwendet Beispielnamen. Auf anderen Servern und im Einzelspieler bleiben die Makros ausgeblendet.*
+
+## 7. Schrift und Listen einrichten
+
+Öffne **Mods → Kryn´s Makros** und klicke auf das Zahnrad für die Einstellungen. Unter **Allgemein** kannst du mit einem Klick auf **Schriftart** die verfügbare Schrift wechseln. Ziehe **Textgröße** für mehr oder weniger Listeneinträge und **Deckkraft** für einen helleren oder dunkleren Hintergrund. Klicke auf **Speichern**.
+
+![Einstellungen mit Arial, 100 Prozent Textgröße und 80 Prozent Deckkraft.](Einstellungen.png)
+
+- **Umbenennen** — Klicke im Inventar mit rechts auf einen Warp oder Filter. Gib deinen Anzeigenamen ein und bestätige mit **Enter**. Ein Rechtsklick auf ein Home öffnet die Löschbestätigung.
+- **Sortieren** — Drücke auf einem Listeneintrag das Mausrad herunter und halte es gedrückt. Ziehe den Eintrag an die neue Position in derselben Liste und lasse los. Die Linie zeigt die Zielposition. Am oberen und unteren Rand scrollt die Liste beim Ziehen weiter. Mit **Esc** brichst du ab.
+- **Zurücksetzen** — Öffne in den Einstellungen **Sortierung**, wähle bei der gewünschten Liste **Zurücksetzen** und klicke auf **Speichern**. Deine Anzeigenamen und die anderen Listen bleiben erhalten.
+
+![Drei getrennte Schaltflächen für die Sortierung der Homes, Warps und Inventarfilter.](Sortierung.png)
+
+## Update
+
+1. Beende Minecraft und öffne den Ordner `mods` wie in Schritt 4.
+2. Verschiebe die bisherige Datei `b2_Inventarmakros-….jar` oder `b2_KrynsMakros-….jar` aus diesem Ordner, beispielsweise in einen Sicherungsordner. Es darf nur eine Version dieser Mod in `mods` sein.
+3. Lege die [neue JAR](https://github.com/Krynlis/Inventarmakros/releases/download/v1.2.0/b2_KrynsMakros-1.2.0%2Bmc26.3.jar) hinein. **Behalte den Ordner `config/inventarmakros`**. Er enthält deine Einstellungen und Anzeigenamen.
+4. Starte mit dem Fabric-Profil für 26.3. Bereits passende Versionen von Fabric API und Mod Menu kannst du weiterverwenden.
+
+## Wenn etwas nicht klappt
+
+| Problem | Das kannst du prüfen |
+| --- | --- |
+| Das Fabric-Profil fehlt. | Sieh unter **Installationen** nach, ob modifizierte Profile eingeblendet sind. Schließe den Launcher ganz und wiederhole Schritt 2 mit **Create Profile**. |
+| Minecraft meldet „Incompatible mods“. | Vergleiche die Versionen mit Schritt 3. Prüfe besonders, ob die Fabric API fehlt, doppelte Dateien vorliegen oder eine Mod für eine andere Minecraft-Version dabei ist. |
+| Der Knopf **Mods** fehlt. | Prüfe, ob du das Fabric-Profil gestartet hast und die Mod-Menu-JAR im richtigen Spielverzeichnis liegt. Starte Minecraft nach jeder Änderung neu. |
+| Das Inventar zeigt keine Makros. | Verbinde dich über `BlocksTal.de`, öffne das normale Spielerinventar und schließe das Rezeptbuch. Kontrolliere in **Allgemein**, ob die Makros aktiviert sind. |
+| Die Listen überdecken das Inventar. | Verkleinere in den Grafikeinstellungen die GUI-Skalierung von Minecraft. |
+| Warps oder Homes fehlen. | Gib `/warps` bzw. `/homes` ein. Warte auf die Antwort und prüfe unter **Allgemein**, ob das Abrufen aller Warp-Seiten aktiviert ist. |
+
+Falls du weiter Hilfe brauchst, [melde den Fehler auf GitHub](https://github.com/Krynlis/Inventarmakros/issues/new). Nenne die verwendeten Versionen, was du angeklickt hast und was passiert ist. Entferne persönliche Daten aus Screenshots und Logauszügen.
+
+[Zurück zur Übersicht und zu allen Befehlen](../README.md#bedienung)
