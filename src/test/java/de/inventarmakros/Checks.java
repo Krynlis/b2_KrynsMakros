@@ -201,6 +201,29 @@ public final class Checks {
         }
     }
 
+    private static void mixSearch() {
+        var index=new MixSearch();
+        var gravel=net.minecraft.world.item.Items.GRAVEL;
+        var wool=net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+            net.minecraft.resources.Identifier.withDefaultNamespace("white_wool"));
+        for (String json:List.of(
+                "{\"block.minecraft.gravel\":\"Kies\",\"block.minecraft.white_wool\":\"Weiße Wolle\"}",
+                "{\"block.minecraft.gravel\":\"Gravel\",\"block.minecraft.white_wool\":\"White Wool\"}",
+                "{\"block.minecraft.gravel\":\"Wegekies\"}"))
+            index.add(new java.io.ByteArrayInputStream(json.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+        for (String label:List.of("Kies","Gravel","Gravier","砂利")) {
+            String terms=index.terms(BuildingMix.id(gravel),label,gravel.getDescriptionId());
+            for (String q:List.of("  KIES ","GravEL","wegEKies",label,"minecraft:gravel","ies",""))
+                eq(true,terms.contains(MixSearch.normalize(q)));
+            eq(false,terms.contains(MixSearch.normalize("Andesit")));
+        }
+        String terms=index.terms(BuildingMix.id(wool),"Laine blanche",wool.getDescriptionId());
+        for (String q:List.of("weiße Wolle","WEISSE WOLLE","White Wool","white_wool","Laine"))
+            eq(true,terms.contains(MixSearch.normalize(q)));
+        eq(MixSearch.normalize("Grüne Wolle"),MixSearch.normalize("GRUENE WOLLE"));
+        eq(true,new MixSearch().terms("mod:demo_block","Testblock","block.mod.demo").contains("testblock"));
+    }
+
     private static void buildingMix() {
         eq(MixPlan.AUTO,MixPlan.parse(""));
         eq(5900,MixPlan.parse("59"));
@@ -338,6 +361,7 @@ public final class Checks {
 
     public static void main(String[] args) throws Exception {
         minecraftInventory();
+        mixSearch();
         buildingMix();
         shortcuts();
         chatHistory();

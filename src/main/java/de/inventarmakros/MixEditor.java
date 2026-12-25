@@ -14,7 +14,7 @@ import static de.inventarmakros.Ui.*;
 final class MixEditor {
     private static final int ROWS=6;
     private static final String[] TABS={"Vorrat","Auswahl","Alle"};
-    private record Entry(String id,String name,ItemStack icon,int count) {}
+    private record Entry(String id,String name,ItemStack icon,int count,String terms) {}
     private final Inventarmakros mod;
     private final Screen screen;
     private final Box area;
@@ -37,13 +37,15 @@ final class MixEditor {
         var player=Minecraft.getInstance().player;
         var stock=BuildingMix.inventory(player.getInventory(),mod.settings.mixSlot,true);
         var remaining=new LinkedHashSet<>(draft.keySet());
+        var search=MixSearch.current();
         for (Item item:BuiltInRegistries.ITEM) if (item instanceof BlockItem) {
             String id=BuildingMix.id(item);
             var icon=item.getDefaultInstance();
-            all.add(new Entry(id,icon.getHoverName().getString(),icon,stock.getOrDefault(id,0)));
+            String name=icon.getHoverName().getString();
+            all.add(new Entry(id,name,icon,stock.getOrDefault(id,0),search.terms(id,name,item.getDescriptionId())));
             remaining.remove(id);
         }
-        for (String id:remaining) all.add(new Entry(id,id,ItemStack.EMPTY,0));
+        for (String id:remaining) all.add(new Entry(id,id,ItemStack.EMPTY,0,MixSearch.normalize(id)));
         all.sort(Comparator.comparing((Entry e)->e.count==0).thenComparing(e->e.name,String.CASE_INSENSITIVE_ORDER));
         tab=draft.isEmpty()?(stock.isEmpty()?2:0):1;
         filter();
@@ -58,9 +60,9 @@ final class MixEditor {
     private Box save() { return area.part(216,201,82,19); }
     private Box page(int direction) { return area.part(direction<0?91:187,201,21,19); }
     private void filter() {
-        String term=Rules.key(query.strip());
+        String term=MixSearch.normalize(query);
         shown=all.stream().filter(e -> tab==2 || (tab==0?e.count>0:draft.containsKey(e.id)))
-            .filter(e -> Rules.key(e.name).contains(term) || e.id.contains(term)).toList();
+            .filter(e -> e.terms.contains(term)).toList();
         offset=Math.clamp(offset,0,Math.max(0,shown.size()-ROWS));
     }
     void closeField() {
@@ -71,8 +73,8 @@ final class MixEditor {
         closeField();
         editing=id;
         field=Ui.input(mod.settings.face.select(Minecraft.getInstance().font),box,value,
-            id.isEmpty()?"Material suchen":"Prozent");
-        field.setMaxLength(id.isEmpty()?40:6);
+            id.isEmpty()?"Block suchen (DE/EN)":"Prozent");
+        field.setMaxLength(id.isEmpty()?128:6);
         field.setCursorPosition(value.length());
         field.setHighlightPos(0);
         field.setResponder(s -> {
@@ -166,7 +168,7 @@ final class MixEditor {
         ui.fit(area.part(156,2,142,20),slot<0?"Slot im Inventar mittelklicken":"Hotbar-Slot "+(slot+1)+
             (mod.mix.active()?"   ·   an":"   ·   aus"),MUTED,0.78f);
         ui.rounded(search(),INPUT);
-        if (!"".equals(editing)) ui.text(query.isEmpty()?"Block suchen …":query,search().x()+5,search().y()+5,125,query.isEmpty()?MUTED:TEXT);
+        if (!"".equals(editing)) ui.text(query.isEmpty()?"Block suchen (DE/EN)":query,search().x()+5,search().y()+5,125,query.isEmpty()?MUTED:TEXT);
         for (int i=0;i<TABS.length;i++) {
             ui.rounded(tab(i),i==tab?SELECTED:ui.over(tab(i))?HOVER:ROW);
             ui.center(tab(i),TABS[i],i==tab?ACCENT:TEXT);

@@ -4,10 +4,10 @@ Client-Mod für Minecraft Java 26.3 mit Fabric. Die Makros erscheinen auf **Bloc
 
 Links kannst du [im Inventar chatten](#inventarchat). Rechts sendest du per Klick einen Befehl, ohne das Inventar zu schließen. Mit dem [Baumix](#baumix) verteilst du beim Bauen verschiedene Blockarten nach deinen eigenen Prozentangaben.
 
-![Kryn´s Makros auf BlocksTal.de mit Inventarchat unten links, geöffnetem Spielerinventar in der Mitte und Makros, Inventarfiltern, Homes und Warps rechts](docs/Blockstal-Inventar-fef2360a.png)
+![Inventarvorschau von Kryn´s Makros mit Chat links, markiertem fünften Hotbar-Slot und aktivem Baumix unter den Werkstationen rechts neben Homes und Warps](docs/Blockstal-Inventar-Baumix-e9a85808.png)
 
 <p align="center">
-  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.7.0/b2_KrynsMakros-1.7.0%2Bmc26.3.jar"><img src="docs/download-1.7.0.svg" width="384" alt="JAR herunterladen · v1.7.0"></a>
+  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.7.1/b2_KrynsMakros-1.7.1%2Bmc26.3.jar"><img src="docs/download-1.7.1.svg" width="384" alt="JAR herunterladen · v1.7.1"></a>
 </p>
 
 <p align="center">
@@ -26,7 +26,7 @@ Noch nie eine Mod installiert? Die **[Windows-Anleitung](docs/Installation.md)**
 | [Minecraft Launcher](https://www.minecraft.net/de-de/download) | Starte die Java Edition in Version **26.3**. |
 | [Fabric Installer](https://fabricmc.net/use/installer/) | Installiere **Fabric Loader ab 0.20.1** für Minecraft **26.3** im Reiter **Client**. |
 | [Fabric API 0.170.0+26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) | Erforderliche Bibliothek. Lege die JAR in den Ordner `mods`. |
-| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.7.0/b2_KrynsMakros-1.7.0%2Bmc26.3.jar) | Lege `b2_KrynsMakros-1.7.0+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
+| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.7.1/b2_KrynsMakros-1.7.1%2Bmc26.3.jar) | Lege `b2_KrynsMakros-1.7.1+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) | **Optional für die Einstellungen im Spiel.** Lege die JAR in `mods`. Öffne dann **Mods → Kryn´s Makros → Einstellungen**. |
 
 Der [offizielle Launcher bringt Java mit](https://docs.fabricmc.net/players/installing-java/windows). Falls dein Launcher eine eigene Java-Installation verlangt, verwende [Java 25](https://adoptium.net/temurin/releases/?version=25).
@@ -45,6 +45,8 @@ Für einen Weg mit zufällig gemischten Blöcken brauchst du im Survival-Modus n
 2. Klicke neben **Baumix aus** auf das kleine **Reglersymbol** unter Smithingtable. Wähle unter **Vorrat** die Materialien durch Anklicken aus. **Alle** enthält den durchsuchbaren Blockkatalog. Unter **Auswahl** siehst du deine Mischung. Nutze das Mausrad oder die Pfeile zum Blättern.
 3. Klicke auf ein Prozentfeld und gib den gewünschten Anteil ein. Mit **Rest** oder einem leeren Feld teilt sich der Block den übrigen Anteil gleichmäßig mit allen anderen Restblöcken. Dezimalstellen kannst du mit Komma oder Punkt eingeben.
 4. Klicke auf **Speichern**, dann auf **Baumix aus**. Wenn der Schalter **Baumix an** zeigt, schließe das Inventar und scrolle zum markierten Slot. Baue wie gewohnt. In einem anderen Slot pausiert der Materialwechsel.
+
+**Block suchen (DE/EN)** findet in allen drei Tabs deutsche und englische Blocknamen, unabhängig von deiner Spielsprache. `Kies` und `gravel` führen zum selben Block. Du kannst auch `weisse Wolle`, den Namen in deiner Spielsprache oder eine Block-ID wie `minecraft:white_wool` eingeben.
 
 | Beispiel für einen Weg | Eingabe | Chance pro Platzierung |
 | --- | --- | --- |
@@ -161,7 +163,7 @@ Das [Geldschein-Emoji von Twemoji](https://github.com/jdecked/twemoji/blob/main/
 
 ## Selbst bauen
 
-Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.7.0+mc26.3.jar`.
+Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.7.1+mc26.3.jar`.
 
 ## Veröffentlichungen
 
