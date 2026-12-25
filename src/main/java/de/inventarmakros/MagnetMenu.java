@@ -118,9 +118,6 @@ final class MagnetMenu extends OverlayDialog {
             ui.rounded(bar.part(pos,4,8,10),dragging || ui.over(bar)?TEXT:HIGHLIGHT);
         }
         ui.button(close,"Schließen",MUTED);
-        if (pending!=null) {
-            ui.rounded(apply,ROW);
-            ui.center(apply,"Lädt …",MUTED);
-        } else ui.button(apply,choices.isEmpty()?"Erneut laden":"Übernehmen",ACCENT);
+        ui.button(apply,pending!=null?"Lädt …":choices.isEmpty()?"Erneut laden":"Übernehmen",ACCENT,pending==null);
     }
 }

@@ -222,8 +222,8 @@ final class MixLibrary {
             ui.button(back(),quick?"Schließen":"Zurück",MUTED);
             if (names.size()>ROWS) {
                 ui.center(area.part(88,201,area.w()-178,19),(offset+1)+"–"+Math.min(offset+ROWS,names.size())+" / "+names.size(),MUTED);
-                ui.button(page(-1),"<",offset>0?TEXT:MUTED);
-                ui.button(page(1),">",offset+ROWS<names.size()?TEXT:MUTED);
+                ui.button(page(-1),"<",TEXT,offset>0);
+                ui.button(page(1),">",TEXT,offset+ROWS<names.size());
             }
             return;
         }
@@ -236,7 +236,7 @@ final class MixLibrary {
             default -> "Mischung speichern als";
         });
         if (field!=null) {
-            ui.rounded(input(),INPUT);
+            ui.dialogInput(input(),true);
             field.extractRenderState(g,mx,my,delta);
         } else ui.fit(input(),deleting?target:name.isEmpty()?"Neue Mischung":name,TEXT,0.95f);
         String note=deleting?"Die gespeicherte Mischung wird entfernt.":unsaved?"Änderungen vor dem Verlassen speichern?":
@@ -250,6 +250,6 @@ final class MixLibrary {
         ui.fit(dialog.part(10,51,268,17),error.isEmpty()?note:error,error.isEmpty() && allowed?MUTED:RED,0.8f);
         ui.button(cancel(),"Abbrechen",MUTED);
         if (unsaved) ui.button(discard(),"Verwerfen",RED);
-        ui.button(confirm(),deleting?"Löschen":view==View.RENAME?"Umbenennen":"Speichern",deleting?RED:allowed?ACCENT:MUTED);
+        ui.button(confirm(),deleting?"Löschen":view==View.RENAME?"Umbenennen":"Speichern",deleting?RED:ACCENT,allowed);
     }
 }

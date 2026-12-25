@@ -98,9 +98,9 @@ final class ConfigScreen extends Screen {
         }
         String status=draft.inventories.size()+" von "+InventoryKind.ALL.size()+" aktiv";
         ui.small(error.isEmpty()?status:error,card.x()+11,card.y()+178,176,error.isEmpty()?MUTED:RED);
-        ui.button(previous(),"<",page>0?TEXT:BORDER);
+        ui.button(previous(),"<",TEXT,page>0);
         ui.center(card.part(216,172,53,18),(page+1)+" / "+PAGES,TEXT);
-        ui.button(next(),">",page+1<PAGES?TEXT:BORDER);
+        ui.button(next(),">",TEXT,page+1<PAGES);
     }
 
     private void clickInventories(double x,double y) {
@@ -176,10 +176,7 @@ final class ConfigScreen extends Screen {
         ui.logo(card.x()+7,card.y()+2);
         ui.text("Kryn´s Makros",card.x()+31,card.y()+9,185,TEXT);
         ui.text("BlocksTal.de",card.x()+223,card.y()+9,78,MUTED);
-        for (int i=0;i<TABS.length;i++) {
-            ui.button(tab(i),TABS[i],i==tab?ACCENT:TEXT);
-            if (i==tab) ui.fill(tab(i).part(0,17,tab(i).w(),1),ACCENT);
-        }
+        for (int i=0;i<TABS.length;i++) ui.choice(tab(i),TABS[i],i==tab);
         String info="Nur auf BlocksTal.de aktiv";
         if (tab==0) {
             boolean[] values={draft.enabled,draft.autoHomes,draft.autoPages,draft.hints};
@@ -254,8 +251,8 @@ final class ConfigScreen extends Screen {
                     } else ui.text(draft.display(tab==1,id),input.x()+4,input.y()+5,152,TEXT);
                 }
                 if (count()>6) {
-                    ui.button(up(),"▲",offset>0?TEXT:BORDER);
-                    ui.button(down(),"▼",offset+6<count()?TEXT:BORDER);
+                    ui.button(up(),"▲",TEXT,offset>0);
+                    ui.button(down(),"▼",TEXT,offset+6<count());
                     ui.fill(card.part(290,73,2,75),BORDER);
                     int size=Math.max(6,75*6/count());
                     ui.fill(card.part(289,73+offset*(75-size)/(count()-6),4,size),ACCENT);

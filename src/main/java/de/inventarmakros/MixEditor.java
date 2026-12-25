@@ -252,13 +252,10 @@ final class MixEditor {
         ui.rounded(picker,ui.over(picker)?HOVER:SELECTED);
         ui.fit(picker.part(5,0,picker.w()-21,18),ui.clip(label+(library.dirty()?" *":""),picker.w()-12),HIGHLIGHT,0.85f);
         for (int i=0;i<3;i++) ui.fill(picker.part(picker.w()-11+i,8+i,5-2*i,1),ACCENT);
-        ui.button(saveAs(),"Speichern als",plan.ready()?TEXT:MUTED);
-        ui.rounded(search(),INPUT);
+        ui.button(saveAs(),"Speichern als",TEXT,plan.ready());
+        ui.dialogInput(search(),"".equals(editing));
         if (!"".equals(editing)) ui.text(query.isEmpty()?"Block suchen (DE/EN)":query,search().x()+5,search().y()+5,search().w()-10,query.isEmpty()?MUTED:TEXT);
-        for (int i=0;i<TABS.length;i++) {
-            ui.rounded(tab(i),i==tab?SELECTED:ui.over(tab(i))?HOVER:ROW);
-            ui.center(tab(i),TABS[i],i==tab?ACCENT:TEXT);
-        }
+        for (int i=0;i<TABS.length;i++) ui.choice(tab(i),TABS[i],i==tab);
         ui.fit(area.part(10,43,142,14),"Block anklicken zum Auswählen",MUTED,0.71f);
         ui.fit(area.part(159,43,32,14),"Anzahl",MUTED,0.69f);
         ui.fit(area.part(195,43,area.w()-206,14),"Regler ziehen oder Zahl anklicken",MUTED,0.71f);
@@ -280,8 +277,7 @@ final class MixEditor {
             ui.rounded(percent,ui.over(percent)?HOVER:INPUT);
             if (!item.id.equals(editing))
                 ui.center(percent,(auto?plan.autoPercent():value(item.id))+" %",auto?ACCENT:TEXT);
-            ui.rounded(rest,ui.over(rest)?HOVER:auto?SELECTED:ROW);
-            ui.center(rest,"Rest",auto?ACCENT:MUTED);
+            ui.choice(rest,"Rest",auto);
         }
         if (shown.size()>rows) {
             int length=Math.max(7,119*rows/shown.size());
@@ -298,11 +294,10 @@ final class MixEditor {
         ui.fit(area.part(10,180,area.w()-126,17),info,plan.error.isEmpty()&&error.isEmpty()?ACCENT:RED,0.82f);
         ui.fit(area.part(area.w()-112,180,104,17),status,MUTED,0.75f);
         ui.button(close(),"Schließen",MUTED);
-        ui.button(page(-1),"<",offset>0?TEXT:MUTED);
+        ui.button(page(-1),"<",TEXT,offset>0);
         ui.center(area.part(area.w()/2-39,201,71,19),shown.isEmpty()?"0 / 0":(offset+1)+"–"+Math.min(shown.size(),offset+rows)+" / "+shown.size(),MUTED);
-        ui.button(page(1),">",offset+rows<shown.size()?TEXT:MUTED);
-        ui.rounded(save(),!plan.ready()?ROW:ui.over(save())?HOVER:SELECTED);
-        ui.center(save(),"Speichern",plan.ready()?HIGHLIGHT:MUTED);
+        ui.button(page(1),">",TEXT,offset+rows<shown.size());
+        ui.button(save(),"Speichern",ACCENT,plan.ready());
         if (field!=null) field.extractRenderState(g,mx,my,delta);
     }
 }

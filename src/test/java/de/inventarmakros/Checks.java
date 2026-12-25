@@ -291,12 +291,54 @@ public final class Checks {
         }
     }
 
+    private static double luminance(int color) {
+        double result=0;
+        for (int n=0;n<3;n++) {
+            double c=(color>>(16-n*8)&255)/255.0;
+            double linear=c<=0.04045?c/12.92:Math.pow((c+0.055)/1.055,2.4);
+            result+=linear*(n==0?0.2126:n==1?0.7152:0.0722);
+        }
+        return result;
+    }
+
+    private static double contrast(int a,int b) {
+        double x=luminance(a),y=luminance(b);
+        return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05);
+    }
+
+    private static void buttonVisibility(Theme t) {
+        int panel=t.color(0xFF192128);
+        for (int label:new int[]{Ui.TEXT,Ui.MUTED,Ui.ACCENT,Ui.HIGHLIGHT,Ui.RED}) {
+            // Close uses MUTED but is always clickable. Disabled paging arrows must stay legible.
+            var normal=t.action(label,true,false);
+            var hover=t.action(label,true,true);
+            var disabled=t.action(label,false,false);
+            eq(disabled,t.action(label,false,true));
+            eq(true,contrast(normal.fill(),panel)>1.55);
+            eq(true,contrast(normal.fill(),t.color(Ui.ROW))>1.25);
+            eq(true,contrast(hover.fill(),normal.fill())>1.15);
+            eq(true,contrast(disabled.fill(),panel)>1.30);
+            for (var style:List.of(normal,hover,disabled)) {
+                eq(255,style.fill()>>>24);
+                eq(255,style.text()>>>24);
+                eq(true,contrast(style.fill(),style.text())>=4.5);
+                if (t==Theme.GRAY) {
+                    for (int c:new int[]{style.fill(),style.text()}) {
+                        eq(c&255,c>>8&255);
+                        eq(c&255,c>>16&255);
+                    }
+                }
+            }
+        }
+    }
+
     private static void appearances() {
         eq(20,Theme.values().length);
         eq(20L,Arrays.stream(Theme.values()).map(t->t.label).distinct().count());
         var saved=new ArrayList<Theme>();
         var menu=new ThemeMenu(320,240,Theme.CLASSIC,saved::add);
         for (var t:Theme.values()) {
+            buttonVisibility(t);
             var box=menu.tile(t.ordinal());
             eq(false,menu.click(box.x()+3,box.y()+3));
             eq(t,menu.palette(Theme.CLASSIC));

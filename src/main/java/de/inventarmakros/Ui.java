@@ -104,9 +104,14 @@ final class Ui {
     private void corner(int x,int y,int u,int v,int color) {
         g.blit(RenderPipelines.GUI_TEXTURED,CORNERS,x,y,u,v,2,2,radius,radius,272,272,color);
     }
+    private void railButton(Box b,boolean toggle) {
+        boolean hot=over(b);
+        int fill=theme.action(toggle?ACCENT:TEXT,true,hot).fill();
+        swatch(b,hot?fill:shade(fill & 0xFFFFFF));
+    }
     void key(OverlayLayout.Action action) {
         Box b=action.box();
-        rounded(b,over(b)?HOVER:shade(0x36434C));
+        railButton(b,false);
         int pad=b.w<85?4:6;
         int size=b.h<16?8:10, textX=pad+size+pad;
         glyph(action.icon(),b.x+pad,b.y+(b.h-size)/2,size,over(b));
@@ -120,7 +125,7 @@ final class Ui {
         return detail.isBlank()?label:label+" · "+detail;
     }
     void switchKey(Box b,Icon icon,String label,String detail,ServerToggles.State state) {
-        rounded(b,over(b)?HOVER:shade(0x30474B));
+        railButton(b,true);
         int pad=b.w<74?3:b.w<85?4:6;
         int size=b.w<74 || b.h<16?8:10, textX=pad+size+pad;
         glyph(icon,b.x+pad,b.y+(b.h-size)/2,size,over(b));
@@ -211,17 +216,21 @@ final class Ui {
     void center(Box b,String label,int color) {
         label(font,b.part(2,0,b.w-4,b.h),clip(label,b.w-4),color,1,true);
     }
-    boolean button(Box b, String label, int color) {
-        return button(b,label,color,over(b));
+    void button(Box b,String label,int color) {
+        button(b,label,color,true);
     }
-    private boolean button(Box b,String label,int color,boolean hover) {
-        rounded(b,hover ? HOVER : background);
-        if (font.width(label)>b.w-4 || b.h<=16) {
-            float scale=Math.clamp((b.w-4f)/Math.max(1,font.width(label)),0.68f,0.85f);
-            String s=clip(label,(int)((b.w-4)/scale));
-            label(font,b.part(2,0,b.w-4,b.h),s,hover?ACCENT:color,scale,true);
-        } else center(b,label,hover && color!=RED?ACCENT:color);
-        return hover;
+    void button(Box b,String label,int color,boolean enabled) {
+        var style=theme.action(color,enabled,over(b));
+        swatch(b,style.fill());
+        label(font,b.part(2,0,b.w-4,b.h),label,style.text(),b.h<=16?0.85f:1f,true);
+    }
+    void choice(Box b,String label,boolean selected) {
+        button(b,label,selected?ACCENT:TEXT);
+        if (selected) fill(b.part(3,b.h-1,b.w-6,1),ACCENT);
+    }
+    void dialogInput(Box b,boolean focused) {
+        rounded(b,over(b)?HOVER:ROW);
+        if (focused) fill(b.part(3,b.h-1,b.w-6,1),ACCENT);
     }
     URI links(Links links,boolean enabled) {
         URI hover=enabled?links.at(mx,my):null;
