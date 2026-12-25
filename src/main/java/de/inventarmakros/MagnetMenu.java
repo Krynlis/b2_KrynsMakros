@@ -89,7 +89,7 @@ final class MagnetMenu extends OverlayDialog {
         int span=bar.w()-8;
         return choices.size()==1?span/2:Math.round(span*(i/(float)(choices.size()-1)));
     }
-    private Box tick(int i) { return bar.part(position(i)-6,19,20,11); }
+    private Box tick(int i) { return bar.control(position(i)-6,19,20); }
 
     void draw(Ui ui,int width,int height) {
         update();
@@ -101,12 +101,12 @@ final class MagnetMenu extends OverlayDialog {
             String message=pending!=null?"Lade Radien vom Server …":"Keine Radien vom Server erhalten.";
             ui.fit(area.part(11,35,188,22),message,pending!=null?MUTED:RED,0.8f);
         } else {
-            ui.badge(area.part(152,7,48,16),Integer.toString(value()),true);
+            ui.caption(area.part(146,6,56,18),value()+(value()==1?" Block":" Blöcke"),ACCENT);
             int n=choices.size(), span=bar.w()-8;
             int pos=position(index);
             for (int i=0;i<n && n<=9;i++) {
                 ui.fill(bar.part(4+position(i),7,1,4),i<=index?ACCENT:MUTED);
-                ui.badge(tick(i),choices.get(i).toString(),i==index || ui.over(tick(i)));
+                ui.choice(tick(i),choices.get(i).toString(),i==index);
             }
             if (n>9) {
                 ui.badge(area.part(9,51,48,11),choices.getFirst().toString(),false);

@@ -135,9 +135,10 @@ final class Ui {
         Box inside=b.part(textX,0,track.x-b.x-textX-pad,b.h);
         String full=switchLabel(label,detail);
         // The full profile is also shown in the hover hint.
-        if (!detail.isBlank() && font.width(full)*0.65f>inside.w) {
-            String shortened=clip(full,(int)(inside.w/0.65f));
-            full=shortened.length()>label.length()+6?shortened:label;
+        if (detail.length()>4 && font.width(full)*0.65f>inside.w) {
+            int space=(int)(inside.w/0.65f)-font.width(label+" · ");
+            String prefix=detail.substring(0,detail.offsetByCodePoints(0,Math.min(3,detail.codePointCount(0,detail.length()))));
+            full=switchLabel(label,clip(detail,Math.max(space,font.width(prefix+"..."))));
         }
         fit(inside,full,TEXT,BODY);
     }
