@@ -121,7 +121,7 @@ public final class Checks {
         eq(true,MacroInput.right(right));
         eq(false,MacroInput.right(middle));
         eq(false,MacroInput.left(middle));
-        eq(true,MacroInput.enter().isConfirmation());
+        eq(false,MacroInput.left(new MouseButtonEvent(10,10,new MouseButtonInfo(0,0))));
         eq(false,FontCache.valid(new byte[87996]));
         eq(50,Settings.slider(-1));
         eq(100,Settings.slider(0.5));

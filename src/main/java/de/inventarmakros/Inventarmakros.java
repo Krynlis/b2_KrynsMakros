@@ -12,7 +12,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.*;
 import org.slf4j.Logger;
@@ -130,13 +129,14 @@ public final class Inventarmakros implements ClientModInitializer {
             notifyUser("Befehle sind hier gesperrt.");
             return;
         }
-        // Close the container before sending a command that might open a new menu.
-        // Keep this synchronous and only submit our own newly opened chat screen.
-        inventory.onClose();
-        if (!active() || mc.player==null || mc.gui.screen()!=null) return;
-        ChatScreen chat=new ChatScreen("/"+command,false);
-        mc.gui.setScreen(chat);
-        if (mc.gui.screen()==chat && active()) chat.keyPressed(MacroInput.enter());
+        // Same history and command path as ChatScreen.handleChatInput. Leave the
+        // current menu and cursor untouched. A server may open a different menu.
+        mc.gui.hud.getChat().addRecentChat("/"+command);
+        connection.sendCommand(command);
+        if (settings.hints) {
+            notification="Befehl gesendet   /"+command;
+            expires=now()+1200;
+        }
     }
 
     private void outgoing(String raw) {
