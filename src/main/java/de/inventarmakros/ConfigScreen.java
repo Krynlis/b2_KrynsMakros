@@ -10,13 +10,15 @@ import net.minecraft.network.chat.Component;
 import static de.inventarmakros.Ui.*;
 
 final class ConfigScreen extends Screen {
-    private static final String[] TABS={"Allgemein","Filter","Warps","Sortierung"};
+    private static final String[] TABS={"Allgemein","Filter","Warps","Sortierung","Inventare"};
+    private static final int INVENTORIES=4, PER_PAGE=12;
+    private static final int PAGES=Math.ceilDiv(InventoryKind.ALL.size(),PER_PAGE);
     private static final String[] SWITCHES={"Makros auf BlocksTal.de","Homes per Tab laden","Alle Warp-Seiten abrufen","Hinweise unter dem Inventar"};
     private final Screen parent;
     private final Inventarmakros mod;
     private final Settings draft;
     private final List<String> listedWarps;
-    private int tab,offset,editing=-1;
+    private int tab,offset,page,editing=-1;
     private Box card;
     private EditBox field;
     private String error="";
@@ -36,7 +38,49 @@ final class ConfigScreen extends Screen {
         stopEditing();
     }
 
-    private Box tab(int i) { return card.part(9+72*i,25,70,18); }
+    private Box tab(int i) { return card.part(8+58*i,25,56,18); }
+    private Box hideHud() { return card.part(9,46,166,19); }
+    private Box allOn() { return card.part(177,46,57,19); }
+    private Box allOff() { return card.part(236,46,59,19); }
+    private Box inventory(int i) { return card.part(9+144*(i%2),68+17*(i/2),142,16); }
+    private Box previous() { return card.part(190,172,26,18); }
+    private Box next() { return card.part(269,172,26,18); }
+    private void turnPage(int change) { page=Math.clamp(page+change,0,PAGES-1); }
+    private void drawInventories(Ui ui) {
+        Box hud=hideHud();
+        ui.fill(hud,ui.over(hud)?HOVER:ROW);
+        ui.small("Spiel-HUD ausblenden (F1)",hud.x()+5,hud.y()+6,130,TEXT);
+        ui.center(hud.part(135,0,31,19),draft.hideHud?"An":"Aus",draft.hideHud?ACCENT:MUTED);
+        ui.button(allOn(),"Alle an",ACCENT);
+        ui.button(allOff(),"Alle aus",TEXT);
+        for (int i=0;i<PER_PAGE && page*PER_PAGE+i<InventoryKind.ALL.size();i++) {
+            InventoryKind kind=InventoryKind.ALL.get(page*PER_PAGE+i);
+            Box b=inventory(i);
+            boolean on=draft.inventories.contains(kind);
+            ui.fill(b,ui.over(b)?HOVER:ROW);
+            ui.small(kind.label,b.x()+5,b.y()+5,106,on?TEXT:MUTED);
+            ui.center(b.part(112,0,30,16),on?"An":"Aus",on?ACCENT:MUTED);
+        }
+        String status=draft.inventories.size()+" von "+InventoryKind.ALL.size()+" aktiv";
+        ui.small(error.isEmpty()?status:error,card.x()+11,card.y()+178,176,error.isEmpty()?MUTED:RED);
+        ui.button(previous(),"<",page>0?TEXT:BORDER);
+        ui.center(card.part(216,172,53,18),(page+1)+" / "+PAGES,TEXT);
+        ui.button(next(),">",page+1<PAGES?TEXT:BORDER);
+    }
+
+    private void clickInventories(double x,double y) {
+        if (hideHud().has(x,y)) draft.hideHud=!draft.hideHud;
+        else if (allOn().has(x,y)) draft.inventories.addAll(InventoryKind.ALL);
+        else if (allOff().has(x,y)) draft.inventories.clear();
+        else if (previous().has(x,y)) turnPage(-1);
+        else if (next().has(x,y)) turnPage(1);
+        else for (int i=0;i<PER_PAGE && page*PER_PAGE+i<InventoryKind.ALL.size();i++) {
+            if (!inventory(i).has(x,y)) continue;
+            InventoryKind kind=InventoryKind.ALL.get(page*PER_PAGE+i);
+            if (!draft.inventories.remove(kind)) draft.inventories.add(kind);
+            return;
+        }
+    }
     private Box orderRow(Settings.Kind kind) { return card.part(9,74+32*kind.ordinal(),286,29); }
     private Box reset(Settings.Kind kind) { return orderRow(kind).part(185,4,97,21); }
     private Box row(int i) { return card.part(8,51+20*i,274,19); }
@@ -63,7 +107,7 @@ final class ConfigScreen extends Screen {
         int position=(int)Math.round(ratio*(bar.w()-1));
         ui.fill(bar.part(0,9,bar.w(),2),BORDER);
         ui.fill(bar.part(0,9,position,2),ACCENT);
-        int normal=(int)Math.round((bar.w()-1)*(size?0.5:0.75));
+        int normal=(int)Math.round((bar.w()-1)*(size?0.5:(Settings.DEFAULT_OPACITY-20)/80.0));
         ui.fill(bar.part(normal,7,1,6),MUTED);
         ui.fill(bar.part(position-2,3,5,14),focused==s||ui.over(row)?TEXT:ACCENT);
     }
@@ -108,7 +152,7 @@ final class ConfigScreen extends Screen {
         ui.text("BlocksTal.de",card.x()+223,card.y()+9,78,MUTED);
         for (int i=0;i<TABS.length;i++) {
             ui.button(tab(i),TABS[i],i==tab?ACCENT:TEXT);
-            if (i==tab) ui.fill(tab(i).part(0,17,70,1),ACCENT);
+            if (i==tab) ui.fill(tab(i).part(0,17,tab(i).w(),1),ACCENT);
         }
         String info="Nur auf BlocksTal.de aktiv";
         if (tab==0) {
@@ -136,6 +180,8 @@ final class ConfigScreen extends Screen {
                 ? "Keine weitere Schrift verfügbar" : "Weiter zu "+draft.face.next().label;
             if (ui.over(control(Slider.OPACITY))) info="100 % = schwarzer Hintergrund";
             ui.text(error.isEmpty()?info:error,card.x()+86,card.y()+179,209,error.isEmpty()?MUTED:RED);
+        } else if (tab==INVENTORIES) {
+            drawInventories(ui);
         } else if (tab==3) {
             ui.small("Im Inventar mit gedrücktem Mausrad verschieben.",card.x()+11,card.y()+55,282,TEXT);
             for (Settings.Kind kind:Settings.Kind.values()) {
@@ -180,7 +226,7 @@ final class ConfigScreen extends Screen {
                 }
             }
         }
-        if (tab!=0) ui.text(error.isEmpty()?info:error,card.x()+10,card.y()+177,284,error.isEmpty()?MUTED:RED);
+        if (tab!=0 && tab!=INVENTORIES) ui.text(error.isEmpty()?info:error,card.x()+10,card.y()+177,284,error.isEmpty()?MUTED:RED);
         ui.button(save(),"Speichern",ACCENT);
         ui.button(cancel(),"Abbrechen",TEXT);
         ui.button(report(),"Fehler melden",MUTED);
@@ -220,6 +266,8 @@ final class ConfigScreen extends Screen {
             if (toggle(2).has(x,y)) draft.autoPages=!draft.autoPages;
             if (toggle(3).has(x,y)) draft.hints=!draft.hints;
             if (toggle(4).has(x,y)) draft.face=draft.face.next();
+        } else if (tab==INVENTORIES) {
+            clickInventories(x,y);
         } else if (tab==3) {
             for (Settings.Kind kind:Settings.Kind.values()) if (reset(kind).has(x,y)) draft.reset(kind);
         } else {
@@ -247,10 +295,17 @@ final class ConfigScreen extends Screen {
         wheel+=dy;
         int n=(int)wheel;
         wheel-=n;
-        if (n!=0) scroll(-n);
+        if (n!=0) {
+            if (tab==INVENTORIES) turnPage(-Integer.signum(n));
+            else scroll(-n);
+        }
         return true;
     }
     @Override public boolean keyPressed(KeyEvent key) {
+        if (tab==INVENTORIES && (key.isLeft() || key.isRight())) {
+            turnPage(key.isLeft()?-1:1);
+            return true;
+        }
         if (focused!=null && (key.isLeft() || key.isRight())) {
             step(focused,key.isLeft()?-5:5);
             return true;

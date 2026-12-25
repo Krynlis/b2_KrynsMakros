@@ -9,7 +9,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -26,6 +26,7 @@ public final class Inventarmakros implements ClientModInitializer {
     static final Logger LOG=LoggerFactory.getLogger("Inventarmakros");
     static Inventarmakros instance;
     Settings settings;
+    final InventoryDetector inventories=new InventoryDetector();
     final WarpReader warps = new WarpReader();
     private HomeReader homes = new HomeReader();
     private Path file;
@@ -38,6 +39,7 @@ public final class Inventarmakros implements ClientModInitializer {
 
     @Override public void onInitializeClient() {
         instance=this;
+        inventories.register(this);
         FontCache.start();
         // The game profile is available after Minecraft has initialized.
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
@@ -54,8 +56,8 @@ public final class Inventarmakros implements ClientModInitializer {
         });
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         ScreenEvents.AFTER_INIT.register((client,screen,width,height) -> {
-            if (screen instanceof InventoryScreen inv && active()) {
-                new Panel(this,inv).attach();
+            if (selected(screen)) {
+                new Panel(this,screen).attach();
                 if (settings.autoHomes && nextHomeCheck==0 && now()-lastLookup>4500) nextHomeCheck=now();
             }
         });
@@ -90,6 +92,7 @@ public final class Inventarmakros implements ClientModInitializer {
     }
 
     private void clearRequests() {
+        inventories.clear();
         warps.reset();
         homes=new HomeReader();
         nextHomeCheck=0;
@@ -110,8 +113,17 @@ public final class Inventarmakros implements ClientModInitializer {
             && connection.getServerData()!=null && Rules.server(connection.getServerData().ip);
     }
 
+    private boolean selected(Screen screen) {
+        return screen instanceof MenuAccess<?> && active() && settings.inventories.contains(inventories.kind(screen));
+    }
+
+    public static boolean hideHud() {
+        if (instance==null || instance.settings==null || !instance.settings.hideHud) return false;
+        return instance.selected(Minecraft.getInstance().gui.screen());
+    }
+
     public static boolean visible(Screen screen) {
-        if (!(screen instanceof InventoryScreen) || instance==null || !instance.active()) return false;
+        if (instance==null || !instance.selected(screen)) return false;
         for (var child:screen.children()) if (child instanceof RecipeBookComponent<?> book && book.isVisible()) return false;
         return true;
     }
@@ -122,9 +134,9 @@ public final class Inventarmakros implements ClientModInitializer {
     }
     String status() { return now()<expires ? notification : ""; }
 
-    void submit(InventoryScreen inventory, String command) {
+    void submit(Screen inventory, String command) {
         Minecraft mc=Minecraft.getInstance();
-        if (!active() || mc.gui.screen()!=inventory || mc.player==null) return;
+        if (mc.gui.screen()!=inventory || mc.player==null || !visible(inventory)) return;
         if (!mc.player.chatAbilities().canSendCommands()) {
             notifyUser("Befehle sind hier gesperrt.");
             return;
@@ -143,6 +155,7 @@ public final class Inventarmakros implements ClientModInitializer {
         if (!active()) return;
         long time=now();
         String command=raw.strip().replaceFirst("^/","");
+        inventories.command(command);
         warps.request(command,time);
         if (command.equalsIgnoreCase("homes")) {
             homes.start(time);
@@ -214,7 +227,7 @@ public final class Inventarmakros implements ClientModInitializer {
     private void tick(Minecraft mc) {
         if (!active()) return;
         long time=now();
-        if (nextHomeCheck!=0 && time>=nextHomeCheck && mc.gui.screen() instanceof InventoryScreen) {
+        if (nextHomeCheck!=0 && time>=nextHomeCheck && selected(mc.gui.screen())) {
             nextHomeCheck=0;
             if (settings.autoHomes && !homes.active()) lookup();
         }

@@ -7,7 +7,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.input.*;
 import static de.inventarmakros.Ui.*;
 
@@ -18,7 +19,7 @@ final class Panel {
     private static final String[] LABELS={"Spawn","Rucksack","Enderchest","Filter an/aus","Autotool","Angenomme Quests","Farmwelt","Nether"};
     private static final String[] ACTIONS={"spawn","pv","ec","invfilter toggle","autotool","quests tagebuch","warp farm","warp nether"};
     private final Minecraft mc=Minecraft.getInstance();
-    private final InventoryScreen screen;
+    private final Screen screen;
     private final Inventarmakros mod;
     private final Box[] actions;
     private final Box donate,repo,report,footer;
@@ -34,7 +35,7 @@ final class Panel {
         return new Box(0,row*Settings.TRAVEL_STEP,133,Settings.TRAVEL_STEP-1);
     }
 
-    Panel(Inventarmakros mod, InventoryScreen screen) {
+    Panel(Inventarmakros mod, Screen screen) {
         this.screen=screen;
         this.mod=mod;
         int rightWidth=Inventarmakros.FILTER_WIDTH;
@@ -63,7 +64,7 @@ final class Panel {
             if (sorting!=null || drag!=null) return false;
             if (!hit(e.x(),e.y()) && editor==null) return true;
             held=e.button();
-            if (!screen.getMenu().getCarried().isEmpty()) {
+            if (!((MenuAccess<?>)screen).getMenu().getCarried().isEmpty()) {
                 mod.notifyUser("Lege zuerst den Gegenstand ab.");
                 return false;
             }
@@ -251,7 +252,9 @@ final class Panel {
             if (range>0) offset=Math.clamp(Math.round((top-track.y())*limit()/range),0,limit());
         }
         Box row(int i) { return box.part(0,20+i*rowH,box.w()-(limit()>0?5:0),rowH); }
-        String titleFor(String id) { return this==homes ? id : mod.settings.display(this==filters,id); }
+        String titleFor(String id) {
+            return this==homes ? Rules.homeLabel(id,mc.getLanguageManager().getSelected()) : mod.settings.display(this==filters,id);
+        }
         void draw(Ui ui) {
             ui.panel(box);
             ui.small(title,box.x()+3,box.y()+6,this==filters?box.w()-6:32,ACCENT);
@@ -348,10 +351,10 @@ final class Panel {
             this.section=section;
             this.id=id;
             target=id;
-            area=section==filters ? new Box(screen.width-104,17,104,81) : new Box(14,Settings.TRAVEL_TOP,104,81);
-            input=area.part(5,25,94,20);
-            cancel=area.part(5,54,30,20);
-            ok=area.part(38,54,61,20);
+            area=section==filters ? new Box(screen.width-133,17,133,81) : new Box(0,Settings.TRAVEL_TOP,133,81);
+            input=area.part(5,25,123,20);
+            cancel=area.part(5,54,60,20);
+            ok=area.part(68,54,60,20);
             if (section!=homes || id.isEmpty()) {
                 field=Ui.input(mod.settings.face.select(mc.font),input,id.isEmpty()?"":section.titleFor(id),"Name");
             }
@@ -362,19 +365,19 @@ final class Panel {
             String title=home?(field==null?(replace?"Hier ersetzen?":"Home löschen?"):"Home setzen"):
                 (section==filters?"Slot "+id:"Warp-Name");
             ui.frame(area,ROW);
-            ui.text(title,area.x()+6,area.y()+8,95,ACCENT);
+            ui.text(title,area.x()+6,area.y()+8,121,ACCENT);
             if (field==null) {
-                ui.center(input,target,TEXT);
+                ui.center(input,section.titleFor(target),TEXT);
                 hint="/"+Rules.command(replace?"sethome":"delhome",target);
             } else {
                 ui.fill(input,INPUT);
                 field.extractRenderState(g,x,y,t);
-                hint=home?"Name ohne Leerzeichen   /   Esc zum Abbrechen":
+                hint=home?"Name ohne Leerzeichen   Schließen zum Abbrechen":
                     "/"+Rules.command(section.verb,id)+"   Leeren setzt den Namen zurück";
                 if (home && !field.getValue().isBlank() && !Rules.name(field.getValue().strip()))
                     hint="Erlaubt sind Buchstaben, Ziffern und _ . + -";
             }
-            ui.button(cancel,"Esc",MUTED);
+            ui.button(cancel,"Schließen",MUTED);
             ui.button(ok,field==null?(replace?"Ersetzen":"Löschen"):(home?"Setzen":"Speichern"),field==null?RED:TEXT);
         }
 

@@ -97,13 +97,25 @@ final class Ui {
         g.blit(BANKNOTE,x,y,x+side,y+side,0f,1f,0f,1f);
         if (!hover) return;
         g.nextStratum();
-        Component one=Component.literal("Du unterstützt den Mod-Ersteller").withStyle(ChatFormatting.BOLD);
-        Component two=Component.literal("Krynlis, nicht BlocksTal.").withStyle(ChatFormatting.BOLD);
-        int w=Math.max(font.width(one),font.width(two))+28;
-        int left=Math.max(0,b.x()+b.w()-w),top=b.y()-36;
-        fill(new Box(left,top,w,33),0xFA050303);
-        g.text(font,one,left+9,top+6,0xFFFF5454,false);
-        g.text(font,two,left+9,top+19,0xFFFF5454,false);
+        Component[] lines={
+            Component.literal("Dieser Link führt zur Spendenseite").withStyle(ChatFormatting.BOLD),
+            Component.literal("des Mod-Erstellers Krynlis.").withStyle(ChatFormatting.BOLD),
+            Component.literal("Die Spende geht nicht an BlocksTal.").withStyle(ChatFormatting.BOLD)
+        };
+        int width=1;
+        for (Component line:lines) width=Math.max(width,font.width(line));
+        float scale=Math.min(0.8f,(b.x()+b.w()-24f)/width);
+        int w=(int)Math.ceil(width*scale)+24;
+        int left=b.x()+b.w()-w,top=b.y()-41;
+        fill(new Box(left,top,w,38),0xFA050303);
+        var matrix=g.pose();
+        matrix.pushMatrix();
+        try {
+            matrix.translate(left+7,top+5).scale(scale);
+            for (int i=0;i<lines.length;i++) g.text(font,lines[i],0,i*13,0xFFFF5454,false);
+        } finally {
+            matrix.popMatrix();
+        }
     }
     void refresh(Box b) {
         if (over(b)) fill(b,HOVER);

@@ -12,7 +12,10 @@ final class Settings {
     boolean enabled = true, autoHomes = true, autoPages = true, hints = true;
     MacroFonts.Face face=MacroFonts.Face.REGULAR;
     int scale=100;
-    int opacity=80;
+    static final int DEFAULT_OPACITY=50;
+    int opacity=DEFAULT_OPACITY;
+    boolean hideHud=true;
+    Set<InventoryKind> inventories=new LinkedHashSet<>(List.of(InventoryKind.PLAYER));
 
     int rowHeight(int normal) { return Math.max(1,Math.round(normal*scale/100f)); }
     static final int TRAVEL_STEP=17, TRAVEL_TOP=3*TRAVEL_STEP;
@@ -81,6 +84,8 @@ final class Settings {
         if (s.face==null) s.face=MacroFonts.Face.REGULAR;
         s.scale=Math.clamp(s.scale,50,150);
         s.opacity=opacitySlider((s.opacity-20.0)/80);
+        if (s.inventories==null) s.inventories=new LinkedHashSet<>(List.of(InventoryKind.PLAYER));
+        s.inventories.remove(null);
         s.homes = Rules.names(s.homes);
         s.warps = Rules.names(s.warps);
         s.warpNames = tidy(s.warpNames);
@@ -121,13 +126,15 @@ final class Settings {
     }
 
     String display(boolean filter, String id) {
-        return (filter ? filterNames : warpNames).getOrDefault(Rules.key(id), defaultName(filter,id));
+        String label=(filter ? filterNames : warpNames).getOrDefault(Rules.key(id),defaultName(filter,id));
+        return filter?label:Rules.capitalized(label);
     }
 
     void rename(boolean filter, String id, String alias) {
         Map<String,String> names = filter ? filterNames : warpNames;
         String cleaned = Rules.label(alias);
-        if (cleaned.isEmpty() || cleaned.equals(defaultName(filter,id))) names.remove(Rules.key(id));
+        if (cleaned.isEmpty() || cleaned.equals(defaultName(filter,id)) || (!filter && cleaned.equals(Rules.capitalized(id))))
+            names.remove(Rules.key(id));
         else names.put(Rules.key(id), cleaned);
     }
 }

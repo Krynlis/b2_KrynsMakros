@@ -152,6 +152,24 @@ public final class Checks {
         warps();
         homes();
         Settings s=new Settings();
+        eq("Bett",Rules.homeLabel("bed","de_de"));
+        eq("Bett",Rules.homeLabel("BED","de_ch"));
+        eq("Bett",Rules.homeLabel("Bed","de_at"));
+        eq("Bed",Rules.homeLabel("bed","en_us"));
+        eq("Bed",Rules.homeLabel("bed","en_gb"));
+        eq("Bedrock",Rules.homeLabel("bedrock","de_de"));
+        eq("Äpfel",Rules.homeLabel("äpfel","de_de"));
+        eq("MeinHaus",Rules.homeLabel("meinHaus","en_us"));
+        eq("2_Lager",Rules.capitalized("2_lager"));
+        eq("Bed",s.display(false,"bed"));
+        eq("Bahnhof",s.display(false,"bahnhof"));
+        s.rename(false,"stadt","mein Platz");
+        eq("Mein Platz",s.display(false,"stadt"));
+        s.rename(true,"1","mein Filter");
+        eq("mein Filter",s.display(true,"1"));
+        eq("home bed",Rules.command("home","bed"));
+        eq("delhome bed",Rules.command("delhome","bed"));
+        eq("warp stadt",Rules.command("warp","stadt"));
         Settings sorted=new Settings();
         var homesKind=Settings.Kind.HOMES;
         var warpsKind=Settings.Kind.WARPS;
@@ -186,7 +204,32 @@ public final class Checks {
         eq("markt",sorted.ordered(warpsKind).getFirst());
         eq("Tiere",sorted.display(false,"zoo"));
         eq(MacroFonts.Face.REGULAR,s.face);
-        eq(0xCC000000,s.panelColor());
+        eq(0x80000000,s.panelColor());
+        eq(Set.of(InventoryKind.PLAYER),s.inventories);
+        eq(true,s.hideHud);
+        eq(InventoryKind.CHEST,InventoryKind.storage(3,"chest","container.chest"));
+        eq(InventoryKind.DOUBLE_CHEST,InventoryKind.storage(6,"","container.chestDouble"));
+        eq(InventoryKind.BARREL,InventoryKind.storage(3,"barrel",""));
+        eq(InventoryKind.BARREL,InventoryKind.storage(3,"","container.barrel"));
+        eq(InventoryKind.TRAPPED,InventoryKind.storage(3,"trapped_chest","container.chest"));
+        eq(InventoryKind.DOUBLE_TRAPPED,InventoryKind.storage(6,"trapped_chest","container.chestDouble"));
+        for (String wax:List.of("","waxed_")) for (String state:List.of("","exposed_","weathered_","oxidized_")) {
+            String id=wax+state+"copper_chest";
+            eq(InventoryKind.COPPER,InventoryKind.storage(3,id,"container.chest"));
+            eq(InventoryKind.DOUBLE_COPPER,InventoryKind.storage(6,id,"container.chestDouble"));
+        }
+        eq(InventoryKind.ENDER,InventoryKind.storage(3,"ender_chest",""));
+        eq(InventoryKind.CHEST_BOAT,InventoryKind.storage(3,"oak_chest_boat",""));
+        eq(InventoryKind.CHEST_RAFT,InventoryKind.storage(3,"bamboo_chest_raft",""));
+        eq(InventoryKind.CHEST_CART,InventoryKind.storage(3,"chest_minecart",""));
+        eq(InventoryKind.ENDER,InventoryKind.storage(6,"/ec",""));
+        eq(InventoryKind.BACKPACK,InventoryKind.storage(4,"/pv",""));
+        eq(InventoryKind.QUESTS,InventoryKind.storage(6,"/quests",""));
+        eq(InventoryKind.ROW_5,InventoryKind.storage(5,"barrel",""));
+        for (int n=1;n<=6;n++) eq(InventoryKind.valueOf("ROW_"+n),InventoryKind.storage(n,"",""));
+        for (String id:List.of("horse","donkey","mule","llama","trader_llama","skeleton_horse","zombie_horse",
+                "camel","camel_husk","nautilus","zombie_nautilus"))
+            eq(InventoryKind.valueOf(id.toUpperCase(Locale.ROOT)),InventoryKind.mount(id));
         for (int i=0;i<=16;i++) eq(20+5*i,Settings.opacitySlider(i/16.0));
         eq(20,Settings.opacitySlider(-1));
         eq(100,Settings.opacitySlider(2));
@@ -225,7 +268,24 @@ public final class Checks {
             Files.writeString(file,"{\"scale\":85,\"face\":\"PACK\"}");
             Settings old=Settings.load(file);
             eq(MacroFonts.Face.REGULAR,old.face);
-            eq(80,old.opacity);
+            eq(50,old.opacity);
+            eq(Set.of(InventoryKind.PLAYER),old.inventories);
+            eq(true,old.hideHud);
+            old.inventories.clear();
+            old.opacity=80;
+            old.hideHud=false;
+            old.save(file);
+            eq(80,Settings.load(file).opacity);
+            eq(false,Settings.load(file).hideHud);
+            eq(Set.of(),Settings.load(file).inventories);
+            for (InventoryKind selected:InventoryKind.ALL) {
+                old.inventories.clear();
+                old.inventories.add(selected);
+                eq(Set.of(selected),old.copy().inventories);
+            }
+            old.inventories.addAll(InventoryKind.ALL);
+            old.save(file);
+            eq(new HashSet<>(InventoryKind.ALL),Settings.load(file).inventories);
             eq(85,old.scale);
             old.opacity=20;
             eq(0x33000000,old.panelColor());

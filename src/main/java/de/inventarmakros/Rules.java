@@ -17,6 +17,24 @@ final class Rules {
 
     static String key(String s) { return s.toLowerCase(Locale.ROOT); }
 
+    static String capitalized(String value) {
+        for (int i=0;i<value.length();) {
+            int cp=value.codePointAt(i);
+            int end=i+Character.charCount(cp);
+            if (Character.isLetter(cp)) {
+                if (!Character.isLowerCase(cp)) return value;
+                return value.substring(0,i)+value.substring(i,end).toUpperCase(Locale.ROOT)+value.substring(end);
+            }
+            i=end;
+        }
+        return value;
+    }
+
+    static String homeLabel(String id,String language) {
+        if (!id.equalsIgnoreCase("bed")) return capitalized(id);
+        return language.equals("de") || language.startsWith("de_") ? "Bett" : "Bed";
+    }
+
     static String label(String s) {
         if (s == null) return "";
         String clean = s.replaceAll("[\\p{C}§]", "").strip();

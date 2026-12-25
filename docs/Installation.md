@@ -38,10 +38,10 @@ Die **Fabric API** ist eine Bibliothek, die Kryn´s Makros zum Starten braucht. 
 | Was du anklickst | Welche Datei in Downloads liegen sollte |
 | --- | --- |
 | [Fabric API für 26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) → **Download** | `fabric-api-0.170.0+26.3.jar` |
-| [Kryn´s Makros 1.2.3 direkt herunterladen](https://github.com/Krynlis/Inventarmakros/releases/download/v1.2.3/b2_KrynsMakros-1.2.3%2Bmc26.3.jar) | `b2_KrynsMakros-1.2.3+mc26.3.jar` |
+| [Kryn´s Makros 1.3.0 direkt herunterladen](https://github.com/Krynlis/Inventarmakros/releases/download/v1.3.0/b2_KrynsMakros-1.3.0%2Bmc26.3.jar) | `b2_KrynsMakros-1.3.0+mc26.3.jar` |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) → **Download** | `modmenu-21.0.3.jar` (optional) |
 
-Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die [GitHub-Veröffentlichung](https://github.com/Krynlis/Inventarmakros/releases/tag/v1.2.3) kommst, steht die JAR unter **Assets**. Die **Source code**-Archive enthalten den Quellcode für Entwickler.
+Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die [GitHub-Veröffentlichung](https://github.com/Krynlis/Inventarmakros/releases/tag/v1.3.0) kommst, steht die JAR unter **Assets**. Die **Source code**-Archive enthalten den Quellcode für Entwickler.
 
 **Die JAR-Dateien bleiben geschlossen.** Auch wenn Windows ein Archivsymbol anzeigt, kannst du sie unverändert kopieren.
 
@@ -79,11 +79,23 @@ Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die
 
 *Die Vorschau verwendet Beispielnamen. Spawn, Farmwelt und Nether haben eigene Buttons über den Listen. Bei 31 eingelesenen Warps inklusive dieser drei Ziele zeigt die Liste daher 28 Einträge. Auf anderen Servern und im Einzelspieler bleiben die Makros ausgeblendet.*
 
-## 7. Schrift und Listen einrichten
+## 7. Inventare und Spielanzeigen auswählen
+
+1. Öffne **Mods → Kryn´s Makros** und klicke auf das Zahnrad. Wechsle zu **Inventare**.
+2. Klicke die gewünschten Einträge an. Für eine Kupfertruhe und eine Doppelkupfertruhe gibt es zwei Schalter. **Fass (Barrel)** und **Werkbank** findest du ebenfalls auf der ersten Seite. Bei der ersten Installation ist nur **Spielerinventar** an.
+3. Blättere mit dem Mausrad oder den Pfeilen zu weiteren Inventaren. **Alle an** und **Alle aus** ändern die Auswahl auf allen fünf Seiten.
+4. Möchtest du Hotbar und Herzen im Inventar weiterhin sehen, stelle **Spiel-HUD ausblenden (F1)** auf **Aus**. Die Mod merkt sich die Einstellung, ohne deine F1-Taste umzuschalten.
+5. Klicke **Speichern**. Öffne auf BlocksTal.de eine der ausgewählten Kisten. In der Werkbank und im Spielerinventar muss das Rezeptbuch geschlossen sein, damit die Makros angezeigt werden.
+
+![Beispiel mit Spielerinventar, Truhe, Kupfertruhe, Fass und Werkbank.](Inventare.png)
+
+[Welche Inventare stehen auf welcher Seite?](../README.md#inventare)
+
+## 8. Schrift und Listen einrichten
 
 Öffne **Mods → Kryn´s Makros** und klicke auf das Zahnrad für die Einstellungen. Unter **Allgemein** kannst du mit einem Klick auf **Schriftart** die verfügbare Schrift wechseln. Ziehe **Textgröße** für mehr oder weniger Listeneinträge und **Deckkraft** für einen helleren oder dunkleren Hintergrund. Klicke auf **Speichern**.
 
-![Einstellungen mit Arial, 100 Prozent Textgröße und 80 Prozent Deckkraft.](Einstellungen.png)
+![Einstellungen mit Arial, 100 Prozent Textgröße und 50 Prozent Deckkraft.](Einstellungen.png)
 
 - **Umbenennen** — Klicke im Inventar mit rechts auf einen Warp oder Filter. Gib deinen Anzeigenamen ein und bestätige mit **Enter**. Ein Rechtsklick auf ein Home öffnet die Löschbestätigung.
 - **Sortieren** — Drücke auf einem Listeneintrag das Mausrad herunter und halte es gedrückt. Ziehe den Eintrag an die neue Position in derselben Liste und lasse los. Die Linie zeigt die Zielposition. Am oberen und unteren Rand scrollt die Liste beim Ziehen weiter. Mit **Esc** brichst du ab.
@@ -95,7 +107,7 @@ Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die
 
 1. Beende Minecraft und öffne den Ordner `mods` wie in Schritt 4.
 2. Verschiebe die bisherige Datei `b2_Inventarmakros-….jar` oder `b2_KrynsMakros-….jar` aus diesem Ordner, beispielsweise in einen Sicherungsordner. Es darf nur eine Version dieser Mod in `mods` sein.
-3. Lege die [neue JAR](https://github.com/Krynlis/Inventarmakros/releases/download/v1.2.3/b2_KrynsMakros-1.2.3%2Bmc26.3.jar) hinein. **Behalte den Ordner `config/inventarmakros`**. Er enthält deine Einstellungen und Anzeigenamen.
+3. Lege die [neue JAR](https://github.com/Krynlis/Inventarmakros/releases/download/v1.3.0/b2_KrynsMakros-1.3.0%2Bmc26.3.jar) hinein. **Behalte den Ordner `config/inventarmakros`**. Er enthält deine Einstellungen und Anzeigenamen.
 4. Starte mit dem Fabric-Profil für 26.3. Bereits passende Versionen von Fabric API und Mod Menu kannst du weiterverwenden.
 
 ## Wenn etwas nicht klappt
@@ -105,7 +117,7 @@ Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die
 | Das Fabric-Profil fehlt. | Sieh unter **Installationen** nach, ob modifizierte Profile eingeblendet sind. Schließe den Launcher ganz und wiederhole Schritt 2 mit **Create Profile**. |
 | Minecraft meldet „Incompatible mods“. | Vergleiche die Versionen mit Schritt 3. Prüfe besonders, ob die Fabric API fehlt, doppelte Dateien vorliegen oder eine Mod für eine andere Minecraft-Version dabei ist. |
 | Der Knopf **Mods** fehlt. | Prüfe, ob du das Fabric-Profil gestartet hast und die Mod-Menu-JAR im richtigen Spielverzeichnis liegt. Starte Minecraft nach jeder Änderung neu. |
-| Das Inventar zeigt keine Makros. | Verbinde dich über `BlocksTal.de`, öffne das normale Spielerinventar und schließe das Rezeptbuch. Kontrolliere in **Allgemein**, ob die Makros aktiviert sind. |
+| Das Inventar zeigt keine Makros. | Verbinde dich über `BlocksTal.de` und schließe das Rezeptbuch. Prüfe unter **Allgemein**, ob die Mod aktiv ist, und unter **Inventare**, ob der passende Typ auf **An** steht. Für allgemeine Servermenüs findest du auf Seite 5 Schalter nach Zeilenzahl. |
 | Die Listen überdecken das Inventar. | Verkleinere in den Grafikeinstellungen die GUI-Skalierung von Minecraft. |
 | Warps oder Homes fehlen. | Gib `/warps` bzw. `/homes` ein. Warte auf die Antwort und prüfe unter **Allgemein**, ob das Abrufen aller Warp-Seiten aktiviert ist. |
 

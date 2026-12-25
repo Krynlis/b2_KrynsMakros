@@ -1,8 +1,8 @@
 # <img src="src/main/resources/assets/inventarmakros/textures/gui/icephoenix.png" width="56" alt="IcePhoenix"> Kryn´s Makros
 
-Client-Mod für Minecraft Java 26.3 mit Fabric. Die Makros erscheinen im normalen Spielerinventar auf **BlocksTal.de**. Im Einzelspieler und auf anderen Servern bleiben sie aus.
+Client-Mod für Minecraft Java 26.3 mit Fabric. Die Makros erscheinen auf **BlocksTal.de** zunächst im Spielerinventar. Unter [Inventare](#inventare) kannst du sie auch für Truhen, Werkbänke und weitere Menüs einzeln einschalten. Im Einzelspieler und auf anderen Servern bleiben sie aus.
 
-**[Schritt für Schritt mit Bildern installieren](docs/Installation.md)** · [JAR herunterladen](https://github.com/Krynlis/Inventarmakros/releases/download/v1.2.3/b2_KrynsMakros-1.2.3%2Bmc26.3.jar) · [Update von b2_Inventarmakros](docs/Installation.md#update) · [Fehler melden](https://github.com/Krynlis/Inventarmakros/issues/new)
+**[Schritt für Schritt mit Bildern installieren](docs/Installation.md)** · [JAR herunterladen](https://github.com/Krynlis/Inventarmakros/releases/download/v1.3.0/b2_KrynsMakros-1.3.0%2Bmc26.3.jar) · [Update von b2_Inventarmakros](docs/Installation.md#update) · [Fehler melden](https://github.com/Krynlis/Inventarmakros/issues/new)
 
 Klicke auf ein Home, einen Warp oder einen Filter, um den Befehl direkt zu senden. Dein Inventar bleibt dabei offen. Verschiebe mit gedrücktem Mausrad deine häufigsten Ziele nach oben.
 
@@ -19,7 +19,7 @@ Noch nie eine Mod installiert? Die **[Windows-Anleitung mit Bildern](docs/Instal
 | [Minecraft Launcher](https://www.minecraft.net/de-de/download) | Starte die Java Edition in Version **26.3**. |
 | [Fabric Installer](https://fabricmc.net/use/installer/) | Installiere **Fabric Loader ab 0.20.1** für Minecraft **26.3** im Reiter **Client**. |
 | [Fabric API 0.170.0+26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) | Erforderliche Bibliothek. Lege die JAR in den Ordner `mods`. |
-| [Kryn´s Makros 1.2.3](https://github.com/Krynlis/Inventarmakros/releases/download/v1.2.3/b2_KrynsMakros-1.2.3%2Bmc26.3.jar) | Lege die JAR in `mods`. Ersetze dort die alte `b2_Inventarmakros`-JAR. Deine Einstellungen bleiben erhalten. |
+| [Kryn´s Makros 1.3.0](https://github.com/Krynlis/Inventarmakros/releases/download/v1.3.0/b2_KrynsMakros-1.3.0%2Bmc26.3.jar) | Lege die JAR in `mods`. Ersetze dort die alte `b2_Inventarmakros`-JAR. Deine Einstellungen bleiben erhalten. |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) | **Optional für die Einstellungen im Spiel.** Lege die JAR in `mods`. Öffne dann **Mods → Kryn´s Makros → Einstellungen**. |
 
 Der [offizielle Launcher bringt Java mit](https://docs.fabricmc.net/players/installing-java/windows). Falls dein Launcher eine eigene Java-Installation verlangt, verwende [Java 25](https://adoptium.net/temurin/releases/?version=25).
@@ -30,7 +30,29 @@ Beim ersten Start wird die optionale Schrift Archivo Black von Google geladen. H
 
 Die Spalten sind fest am Bildschirmrand verankert. Bei weniger als 442 GUI-Pixeln Breite können sie ins Inventar ragen. Verkleinere in diesem Fall die GUI-Skalierung. Die beiden linken Listen nutzen die verfügbare Höhe.
 
+## Inventare
+
+Öffne **Mods → Kryn´s Makros → Einstellungen → Inventare**. Du kannst 55 Optionen einzeln umschalten. Mit dem Mausrad, den Pfeiltasten oder den Pfeilen unten wechselst du zwischen fünf Seiten. **Alle an** und **Alle aus** gelten für alle Seiten. Klicke abschließend auf **Speichern**.
+
+![Der Reiter Inventare mit einzeln aktivierten Truhen, Fass, Werkbank und Spielerinventar](docs/Inventare.png)
+
+*Beispiel mit fünf aktiven Inventaren. Voreingestellt ist nur das Spielerinventar.*
+
+| Seite | Auswahl |
+| --- | --- |
+| 1 | Spieler- und Kreativinventar, Truhen, Kupfertruhen und Redstone-Truhen jeweils einzeln oder groß, Fass, Endertruhe, Shulkerkiste, Werkbank |
+| 2 | Öfen, Räucherofen, Werker, Schmiedetisch, Steinsäge, Amboss, Schleifstein, Zaubertisch, Braustand, Webstuhl und Kartentisch |
+| 3 | Trichter, Werfer, Spender, Leuchtfeuer, Lesepult, Handel, Loren, Truhenboot, Truhenfloß und Rucksack |
+| 4 | Reittiere und Questtagebuch |
+| 5 | Servermenüs mit einer bis sechs Reihen sowie sonstige Inventare |
+
+**Spiel-HUD ausblenden (F1)** blendet in den ausgewählten Inventaren die normalen Minecraft-Anzeigen wie Hotbar und Herzen aus. Die Schaltflächen der Mod bleiben sichtbar. Stelle den Schalter auf **Aus**, wenn du beide Anzeigen behalten möchtest. Dein eigener F1-Zustand bleibt unverändert. Bei geöffnetem Rezeptbuch pausieren die Makros, bis du es wieder schließt.
+
+Die Auswahl gilt pro Inventartyp. Alle Oxidationsstufen der Kupfertruhe teilen sich einen Schalter je Größe. Für die Erkennung nutzt die Mod den angeklickten Block, das angeklickte Wesen oder den letzten passenden Befehl. So gehören `/pv` zum Rucksack und `/ec` zur Endertruhe. Wenn der Server ein allgemeines Truhenfenster ohne erkennbare Herkunft öffnet, kannst du es auf Seite 5 nach der Anzahl der Reihen aktivieren. Mehrere solche Fenster mit derselben Zeilenzahl teilen sich diesen Schalter.
+
 ## Bedienung
+
+Homes und Warps erscheinen mit großem Anfangsbuchstaben. Das Home `bed` heißt bei deutscher Minecraft-Sprache **Bett**, sonst **Bed**. Die Mod zeigt also zum Beispiel **Bett** und **Bahnhof** an, sendet aber weiterhin exakt `/home bed` und `/warp bahnhof`. Eigene Warp-Anzeigenamen werden ebenfalls am Anfang großgeschrieben. Filter behalten deine Schreibweise.
 
 Ein **Linksklick** sendet den Befehl sofort und trägt ihn in den Chatverlauf ein. Die Mod lässt das Inventar offen und öffnet keinen Chat. Wenn der Server ein eigenes Menü öffnet, etwa bei `/ec` oder `/pv`, ersetzt dieses das Inventar. **Rechtsklick** öffnet die Bearbeitung oder Löschbestätigung.
 
@@ -51,7 +73,7 @@ Ein **Linksklick** sendet den Befehl sofort und trägt ihn in den Chatverlauf ei
 | GitHub-Logo | [Repository](https://github.com/Krynlis/Inventarmakros) | Quellcode, Anleitung und Downloads |
 | 💵 | [GitHub Sponsors](https://github.com/sponsors/Krynlis) | Der rote Hinweis erklärt, dass die Spende an den Mod-Ersteller Krynlis geht. BlocksTal erhält keine Spende über diesen Button. |
 
-Scrolle mit dem Mausrad über der jeweiligen Liste oder ziehe den Scrollbalken. Beim Bearbeiten übernimmt **Enter** die Eingabe, **Esc** bricht ab. Ein leerer Anzeigename stellt den Standard wieder her. Löschen und Überschreiben bereits bekannter Homes brauchen eine Bestätigung per Klick. Lege einen Gegenstand am Mauszeiger vor dem Benutzen der Makros ab.
+Scrolle mit dem Mausrad über der jeweiligen Liste oder ziehe den Scrollbalken. Beim Bearbeiten übernimmt **Enter** die Eingabe. Mit **Schließen** oder der Esc-Taste brichst du ab. Ein leerer Anzeigename stellt den Standard wieder her. Löschen und Überschreiben bereits bekannter Homes brauchen eine Bestätigung per Klick. Lege einen Gegenstand am Mauszeiger vor dem Benutzen der Makros ab.
 
 ## Sortierung
 
@@ -76,7 +98,7 @@ Unter **Mods → Kryn´s Makros → Einstellungen → Sortierung** kannst du jed
 
 Klicke unter **Allgemein** auf **Schriftart**, um die verfügbaren Schriften durchzuschalten. Der Regler **Textgröße** ändert Schrift und Zeilenhöhe der drei Listen von 50 bis 150 %. Bei 50 % passen etwa doppelt so viele Homes und Warps in dieselbe Fläche. Ziehe am Regler oder verwende das Mausrad. Nach dem Anklicken funktionieren auch die Pfeiltasten.
 
-Die **Deckkraft** der schwarzen Inventarleisten lässt sich in 5-Prozent-Schritten von 20 bis 100 % einstellen. Voreingestellt sind 80 %. Bei 100 % ist der Hintergrund vollständig schwarz. Die Textfarbe bleibt unverändert.
+Die **Deckkraft** der schwarzen Inventarleisten lässt sich in 5-Prozent-Schritten von 20 bis 100 % einstellen. Voreingestellt sind 50 %. Beim Update bleibt eine bereits gespeicherte Deckkraft erhalten. Bei 100 % ist der Hintergrund vollständig schwarz. Die Textfarbe bleibt unverändert.
 
 - **Arial** ist die Standardschrift für alle Makros und Einstellungen. Eine frühere Auswahl von „Texturpaket“ wechselt automatisch zu Arial. Die Mod nutzt die lokal installierte Schrift oder eine eigene Datei unter `config/inventarmakros/arial.ttf`.
 - **Arial Black** wird bei lokaler Verfügbarkeit angeboten. Die Mod liest die installierte Datei unter Windows aus dem Schriftordner. Alternativ kann eine eigene Kopie unter `config/inventarmakros/ariblk.ttf` liegen.
@@ -88,4 +110,4 @@ Das [Geldschein-Emoji von Twemoji](https://github.com/jdecked/twemoji/blob/main/
 
 ## Selbst bauen
 
-Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.2.3+mc26.3.jar`.
+Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.3.0+mc26.3.jar`.
