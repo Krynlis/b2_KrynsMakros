@@ -25,10 +25,11 @@ final class Settings {
     boolean mcLevels=true,mcCooldowns=true,mcAuto=true,joinSync=true;
     // New default for existing profiles too. The user's next choice is persisted separately.
     boolean hideServerSidebar=true;
-    static final int DEFAULT_MC_OPACITY=80;
+    static final int DEFAULT_HUD_OPACITY=50;
+    static final McMmoHud.Position DEFAULT_MC_POSITION=new McMmoHud.Position(1,0);
     static final int DEFAULT_HUD_SCALE=70;
-    int mcScale=DEFAULT_HUD_SCALE,mcOpacity=DEFAULT_MC_OPACITY;
-    McMmoHud.Position mcPosition; // null keeps automatic placement below status effects.
+    int mcScale=DEFAULT_HUD_SCALE,mcOpacity=DEFAULT_HUD_OPACITY;
+    McMmoHud.Position mcPosition=DEFAULT_MC_POSITION;
     boolean mcXp=true;
     enum SkillOrder {
         DEFAULT("Standard"), LOW("Level ↑"), HIGH("Level ↓"), AZ("Name A–Z"), ZA("Name Z–A");
@@ -42,8 +43,7 @@ final class Settings {
     MixProfiles mixes=new MixProfiles();
     private Map<String,Integer> materials; // Single mix in versions through 1.7.2, read once on upgrade.
     private static Set<InventoryKind> defaultInventories() {
-        return new LinkedHashSet<>(List.of(InventoryKind.PLAYER, InventoryKind.CRAFTING,
-            InventoryKind.STONE, InventoryKind.SMITH, InventoryKind.BACKPACK, InventoryKind.ENDER));
+        return new LinkedHashSet<>(InventoryKind.ALL);
     }
     Set<InventoryKind> inventories=defaultInventories();
 

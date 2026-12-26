@@ -1004,14 +1004,14 @@ public final class Checks {
         live.message("(Baumfäller ist für 152s pausiert)","",100);
         var editor=new McMmoEditor(cfg,live,42,640,360,100,false);
         var box=editor.bounds();
-        eq(640-5,box.x()+box.w());
-        eq(42,box.y());
+        eq(640,box.x()+box.w());
+        eq(0,box.y());
         eq(false,editor.click(box.x()+12,box.y()+8));
         live.reset(); // the preview stays stable while the server data changes
         editor.drag(42,53);
         editor.release(42,53);
         eq(new Ui.Box(30,45,box.w(),box.h()),editor.bounds());
-        eq(null,cfg.mcPosition);
+        eq(new McMmoHud.Position(1,0),cfg.mcPosition);
         var tools=editor.toolbox();
         eq(true,editor.click(tools.x()+tools.w()-12,tools.y()+tools.h()-12));
         var stored=cfg.mcPosition;
@@ -1033,11 +1033,11 @@ public final class Checks {
         eq(240,editor.bounds().y()+editor.bounds().h());
         tools=editor.toolbox();
         eq(false,editor.click(tools.x()+20,tools.y()+tools.h()-26));
-        eq(315,editor.bounds().x()+editor.bounds().w());
-        eq(5,editor.bounds().y());
+        eq(320,editor.bounds().x()+editor.bounds().w());
+        eq(0,editor.bounds().y());
         tools=editor.toolbox();
         eq(true,editor.click(tools.x()+tools.w()-12,tools.y()+tools.h()-12));
-        eq(null,cfg.mcPosition);
+        eq(new McMmoHud.Position(1,0),cfg.mcPosition);
         eq(new McMmoHud.Position(1,0),new McMmoHud.Position(1.7,-0.5));
         eq(new McMmoHud.Position(1,0),new McMmoHud.Position(Double.NaN,Double.POSITIVE_INFINITY));
         for (int zoom=50;zoom<=150;zoom+=5) {
@@ -1070,8 +1070,8 @@ public final class Checks {
         cfg.scale=55;
         cfg.chatScale=120;
         eq(70,cfg.mcScale);
-        eq(80,cfg.mcOpacity);
-        eq(0xCC192128,cfg.mcPanelColor());
+        eq(50,cfg.mcOpacity);
+        eq(0x80192128,cfg.mcPanelColor());
         for (int percent=50;percent<=150;percent+=5) {
             var normal=McMmoHud.Layout.of(854,431,13,2,percent);
             eq(percent/100f,normal.scale());
@@ -1522,7 +1522,12 @@ public final class Checks {
         cfg.hideServerSidebar=false;
         eq(false,cfg.copy().hideServerSidebar);
         eq(false,SuiteData.WIDGETS.contains("Guthaben"));
-        for(String widget:SuiteData.WIDGETS)eq(70,cfg.suite.tile(widget).zoom());
+        for(String widget:SuiteData.WIDGETS){
+            eq(70,cfg.suite.tile(widget).zoom());
+            eq(50,cfg.suite.tile(widget).opacity());
+        }
+        eq(new McMmoHud.Position(0,0),cfg.suite.tile("Quests").pos());
+        eq(new McMmoHud.Position(1,0),cfg.suite.tile("mcMMO").pos());
         eq(true,cfg.suite.tile("Server").visible());
         eq(new McMmoHud.Position(1,1),cfg.suite.tile("Server").pos());
         var saved=new SuiteData.Tile(true,85,65,new McMmoHud.Position(0.75,0.9));
@@ -1843,8 +1848,7 @@ public final class Checks {
         eq("Tiere",sorted.display(false,"zoo"));
         eq(MacroFonts.Face.REGULAR,s.face);
         eq(0x80232E37,s.panelColor());
-        eq(Set.of(InventoryKind.PLAYER,InventoryKind.CRAFTING,InventoryKind.STONE,
-            InventoryKind.SMITH,InventoryKind.BACKPACK,InventoryKind.ENDER),s.inventories);
+        eq(Set.copyOf(InventoryKind.ALL),s.inventories);
         eq(true,s.hideHud);
         eq(InventoryKind.CHEST,InventoryKind.storage(3,"chest","container.chest"));
         eq(InventoryKind.DOUBLE_CHEST,InventoryKind.storage(6,"","container.chestDouble"));
@@ -1944,8 +1948,8 @@ public final class Checks {
             Settings old=Settings.load(file);
             eq(100,old.chatScale);
             eq(70,old.mcScale);
-            eq(80,old.mcOpacity);
-            eq(null,old.mcPosition);
+            eq(50,old.mcOpacity);
+            eq(new McMmoHud.Position(1,0),old.mcPosition);
             eq(true,old.mcXp);
             eq(Settings.SkillOrder.DEFAULT,old.mcOrder);
             eq(Map.of(),old.skillProgress);
@@ -1976,8 +1980,7 @@ public final class Checks {
             eq(Map.of(),old.mixes.current());
             old.mixSlot=7;
             old.mixes.create("Wege",Map.of("minecraft:gravel",5900,"minecraft:stone",MixPlan.AUTO));
-            eq(Set.of(InventoryKind.PLAYER,InventoryKind.CRAFTING,InventoryKind.STONE,
-                InventoryKind.SMITH,InventoryKind.BACKPACK,InventoryKind.ENDER),old.inventories);
+            eq(Set.copyOf(InventoryKind.ALL),old.inventories);
             eq(true,old.hideHud);
             old.inventories.clear();
             old.opacity=80;

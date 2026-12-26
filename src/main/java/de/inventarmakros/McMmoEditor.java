@@ -119,7 +119,7 @@ final class McMmoEditor {
             grabY=y-b.y();
             dragging=true;
         } else if (reset().has(x,y)) {
-            position=null;
+            position=Settings.DEFAULT_MC_POSITION;
             measure();
         } else if (apply().has(x,y)) return accept();
         else if (cancel().has(x,y)) return true;

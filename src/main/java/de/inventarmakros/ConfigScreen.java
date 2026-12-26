@@ -34,7 +34,7 @@ final class ConfigScreen extends Screen {
     private enum Slider {
         LIST("Listenschrift",100), CHAT("Chatschrift",100),
         LINES("Chatzeilen",Settings.DEFAULT_CHAT_LINES), OPACITY("Deckkraft",Settings.DEFAULT_OPACITY),
-        MC_SIZE("HUD-Größe",100), MC_ALPHA("HUD-Deckkraft",Settings.DEFAULT_MC_OPACITY);
+        MC_SIZE("HUD-Größe",Settings.DEFAULT_HUD_SCALE), MC_ALPHA("HUD-Deckkraft",Settings.DEFAULT_HUD_OPACITY);
         static final List<Slider> GENERAL=List.of(LIST,CHAT,LINES,OPACITY);
         static final List<Slider> HUD=List.of(MC_SIZE,MC_ALPHA);
         final String label;

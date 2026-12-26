@@ -78,15 +78,15 @@ final class SuiteData {
     Tile tile(String name) {
         Tile configured=layouts.getOrDefault(profile,Map.of()).get(name);
         if(configured!=null)return configured;
-        if(name.equals("mcMMO"))return new Tile(profile!=3,Settings.DEFAULT_HUD_SCALE,Settings.DEFAULT_MC_OPACITY,null);
-        if(name.equals("Server"))return new Tile(true,Settings.DEFAULT_HUD_SCALE,80,new McMmoHud.Position(1,1));
+        if(name.equals("mcMMO"))return new Tile(profile!=3,Settings.DEFAULT_HUD_SCALE,Settings.DEFAULT_HUD_OPACITY,Settings.DEFAULT_MC_POSITION);
+        if(name.equals("Server"))return new Tile(true,Settings.DEFAULT_HUD_SCALE,Settings.DEFAULT_HUD_OPACITY,new McMmoHud.Position(1,1));
         int n=WIDGETS.indexOf(name);
         boolean visible=name.equals("Quests")||switch(profile){
             case 1->name.equals("Werkzeug");
             case 3->name.equals("Finanzen");
             default->false;
         };
-        return new Tile(visible,Settings.DEFAULT_HUD_SCALE,80,new McMmoHud.Position(n==0||n==3?1:0,switch(n){case 2->0.34;case 3,4->0.72;case 5->0.52;default->0.04;}));
+        return new Tile(visible,Settings.DEFAULT_HUD_SCALE,Settings.DEFAULT_HUD_OPACITY,new McMmoHud.Position(n==0||n==3?1:0,switch(n){case 1->0;case 2->0.34;case 3,4->0.72;case 5->0.52;default->0.04;}));
     }
     void put(String name,Tile value){layouts.computeIfAbsent(profile,k->new LinkedHashMap<>()).put(name,value);}
     void switchProfile(Settings s,int next){

@@ -276,7 +276,7 @@ final class Dashboard {
             for(int i=1;i<=2;i++)if(track(i).has(x,y)){slider=i;drag(x,y);}
             if(tools.control(6,143,61).has(x,y)){
                 cfg.suite.layouts.getOrDefault(cfg.suite.profile,new HashMap<>()).remove(selected);
-                if(selected.equals("mcMMO")){cfg.mcPosition=null;cfg.mcScale=Settings.DEFAULT_HUD_SCALE;cfg.mcOpacity=Settings.DEFAULT_MC_OPACITY;}
+                if(selected.equals("mcMMO")){cfg.mcPosition=Settings.DEFAULT_MC_POSITION;cfg.mcScale=Settings.DEFAULT_HUD_SCALE;cfg.mcOpacity=Settings.DEFAULT_HUD_OPACITY;}
             }
             return tools.control(70,143,64).has(x,y);
         }
