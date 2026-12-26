@@ -1059,6 +1059,57 @@ public final class Checks {
         System.out.println("Block catalog: "+catalog);
     }
 
+    private static void bossEditor() {
+        var cfg=new Settings();
+        var hud=new Dashboard(null,cfg,true);
+        String key=SuiteData.SKILL_BAR;
+        var initial=hud.tile(key);
+        var levels=hud.tile("mcMMO");
+        hud.w=320;hud.h=240;
+        var start=McMmoHud.bossFrame(320,240,initial,1,0).bounds();
+        eq(0,start.y());
+        eq(160,start.x()+start.w()/2);
+        hud.tools=Dashboard.toolBox(320,240,start);
+        eq(false,overlap(start,hud.tools));
+        var pick=hud.pick(SuiteData.WIDGETS.indexOf(key));
+        eq(false,overlap(pick,hud.visibility()));
+        hud.click(pick.x()+1,pick.y()+1);
+        eq(key,hud.selected);
+        hud.positions.put(key,start);
+        hud.click(start.x()+5,5);
+        hud.drag(320,240);
+        hud.release();
+        eq(new McMmoHud.Position(1,1),hud.tile(key).pos());
+        for(int i=1;i<=2;i++){
+            var track=hud.track(i);
+            hud.click(track.x()+(i==1?126:2),track.y()+12);
+            hud.release();
+        }
+        eq(150,hud.tile(key).zoom());
+        eq(20,hud.tile(key).opacity());
+        eq(levels,hud.tile("mcMMO"));
+        var moved=hud.tile(key);
+        var stack=McMmoHud.bossFrame(320,240,moved,2,1).bounds();
+        eq(320,stack.x()+stack.w());
+        eq(240,stack.y()+stack.h());
+        eq(54,stack.h());
+        eq(39,McMmoHud.bossFrame(320,240,initial,1,2).bounds().y());
+        eq(0,McMmoHud.bossFrame(320,240,initial,1,0).bounds().y());
+        var left=new SuiteData.Tile(true,70,50,new McMmoHud.Position(0,0));
+        eq(0,McMmoHud.bossFrame(854,462,left,1,2).bounds().y());
+        eq(moved,cfg.copy().suite.tile(key));
+        cfg.suite.switchProfile(cfg,1);
+        eq(initial,hud.tile(key));
+        cfg.suite.switchProfile(cfg,0);
+        eq(moved,hud.tile(key));
+        hud.click(hud.visibility().x()+1,hud.visibility().y()+1);
+        eq(false,hud.tile(key).visible());
+        hud.click(hud.resetButton().x()+1,hud.resetButton().y()+1);
+        eq(initial,hud.tile(key));
+        eq(levels,hud.tile("mcMMO"));
+        eq(true,hud.click(hud.doneButton().x()+1,hud.doneButton().y()+1));
+    }
+
     private static void mcMmoExperience() {
         for(String title:List.of("Wither","Enderdrache","Ender Dragon","Raid","Überfall",
                 "Wither Level: 80","Miner Level: 19","Holzfällen","Bergbau Level 12 (20/0)"))
@@ -2042,6 +2093,7 @@ public final class Checks {
             return;
         }
         if(Arrays.equals(args,new String[]{"bossbars"})){
+            bossEditor();
             mcMmoExperience();
             System.out.println("mcMMO boss bars + XP OK");
             return;
@@ -2159,6 +2211,7 @@ public final class Checks {
         mcMmoBars();
         mcMmoScaling();
         mcMmoPosition();
+        bossEditor();
         mcMmoExperience();
         minecraftInventory();
         mixSearch();

@@ -170,7 +170,10 @@ final class Dashboard {
             var t=tile(name);
             if(!t.visible()&&!(editing&&selected.equals(name)))continue;
             Box b;
-            if(name.equals("Jobs")){
+            if(name.equals(SKILL_BAR)){
+                if(!editing)continue; // In play this belongs to the boss overlay, even with the chat open.
+                b=McMmoHud.bossPreview(g,ui,t);
+            }else if(name.equals("Jobs")){
                 var reward=editing?JobRewards.SAMPLE:mod.suite.rewards.current(now);
                 var jobs=jobLines(mod.suite.sidebar,editing);
                 if(reward==null&&jobs.isEmpty())continue;
@@ -243,12 +246,12 @@ final class Dashboard {
         }
         if(moving!=null)return;
         Box target=positions.get(selected);
-        if(slider==0||tools==null)tools=new Box(target==null||target.x()+target.w()/2>=w/2?5:w-145,5,140,161);
-        ui.dialog(tools,122);
+        if(slider==0||tools==null)tools=toolBox(w,h,target);
+        ui.dialog(tools,controlsY()+60);
         ui.fit(tools.part(6,2,128,14),"HUD · "+PROFILES.get(cfg.suite.profile),ACCENT,TITLE);
         for(int i=0;i<WIDGETS.size();i++)ui.choice(pick(i),WIDGETS.get(i),selected.equals(WIDGETS.get(i)));
         var t=tile(selected);
-        ui.setting(tools.control(6,78,128),"Sichtbar",t.visible());
+        ui.setting(visibility(),"Sichtbar",t.visible());
         for(int i=1;i<=2;i++){
             int v=i==1?t.zoom():t.opacity();
             Box track=track(i);
@@ -259,8 +262,8 @@ final class Dashboard {
             ui.fill(track.part(0,13,x,2),ACCENT);ui.rounded(track.part(x,11,4,6),TEXT);
             if(ui.over(track))ui.hand();
         }
-        ui.button(tools.control(6,143,61),"Zurücksetzen");
-        ui.button(tools.control(70,143,64),"Fertig");
+        ui.button(resetButton(),"Zurücksetzen");
+        ui.button(doneButton(),"Fertig");
     }
     private static void drawStats(Ui ui,GuiGraphicsExtractor g,List<Line> lines,int width,boolean server,int y){
         var bars=McMmoHud.Bars.of(g);
@@ -299,20 +302,32 @@ final class Dashboard {
             if(l.fraction>=0)bars.draw(ui,row,0,l.task.isEmpty()?left:row.w(),l.fraction,ACCENT);
         }
     }
-    Box pick(int i){return tools.control(6+65*(i%2),18+15*(i/2),63);}
-    Box track(int i){return tools.part(6,93+21*(i-1),128,19);}
+    static int controlsY(){return 18+15*Math.ceilDiv(WIDGETS.size(),2);}
+    static Box toolBox(int w,int h,Box target){
+        int height=controlsY()+83;
+        int x=target==null||target.x()+target.w()/2>=w/2?5:w-145;
+        int y=5;
+        if(target!=null && target.x()<x+140 && target.x()+target.w()>x && target.y()<5+height
+                && target.y()+target.h()/2<h/2)y=Math.max(5,h-height-5);
+        return new Box(x,y,140,height);
+    }
+    Box pick(int i){return tools.control(6+65*(i%2),18+15*(i/2),i%2==0&&i==WIDGETS.size()-1?128:63);}
+    Box visibility(){return tools.control(6,controlsY(),128);}
+    Box track(int i){return tools.part(6,controlsY()+15+21*(i-1),128,19);}
+    Box resetButton(){return tools.control(6,controlsY()+65,61);}
+    Box doneButton(){return tools.control(70,controlsY()+65,64);}
     boolean click(double x,double y){
         if(tools==null)return false;
         if(tools.has(x,y)){
             for(int i=0;i<WIDGETS.size();i++)if(pick(i).has(x,y)){selected=WIDGETS.get(i);return false;}
             var t=tile(selected);
-            if(tools.control(6,78,128).has(x,y))change(new Tile(!t.visible(),t.zoom(),t.opacity(),t.pos()));
+            if(visibility().has(x,y))change(new Tile(!t.visible(),t.zoom(),t.opacity(),t.pos()));
             for(int i=1;i<=2;i++)if(track(i).has(x,y)){slider=i;drag(x,y);}
-            if(tools.control(6,143,61).has(x,y)){
+            if(resetButton().has(x,y)){
                 cfg.suite.layouts.getOrDefault(cfg.suite.profile,new HashMap<>()).remove(selected);
                 if(selected.equals("mcMMO")){cfg.mcPosition=Settings.DEFAULT_MC_POSITION;cfg.mcScale=Settings.DEFAULT_HUD_SCALE;cfg.mcOpacity=Settings.DEFAULT_HUD_OPACITY;}
             }
-            return tools.control(70,143,64).has(x,y);
+            return doneButton().has(x,y);
         }
         for(var name:positions.sequencedKeySet().reversed()){
             var b=positions.get(name);

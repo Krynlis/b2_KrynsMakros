@@ -5,6 +5,7 @@ import de.inventarmakros.mixin.BossBarsAccessor;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.LerpingBossEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.numbers.StyledFormat;
 import net.minecraft.resources.Identifier;
@@ -113,31 +114,84 @@ public final class McMmoHud {
         finally { sending=false; }
     }
 
-    // Retain vanilla's position, order and vertical budget (19 units per boss).
-    public static boolean drawBossBar(GuiGraphicsExtractor g,int x,int y,net.minecraft.world.BossEvent event) {
-        var mod=Inventarmakros.instance;
-        if(mod==null || !mod.active() || event.shouldPlayBossMusic() ||
-            event.shouldDarkenScreen() || event.shouldCreateWorldFog())return false;
-        var titles=mod.mmo.titles;
+    record BossFrame(Box bounds,float zoom) {}
+    record SkillBar(McMmo.XpBar xp,double fraction) {}
+    private static final int BAR_WIDTH=182,BAR_HEIGHT=17,BAR_STEP=19;
+    private static final SkillBar EXAMPLE=new SkillBar(new McMmo.XpBar("Bergbau",42,650,1000),0.65);
+
+    static BossFrame bossFrame(int w,int h,SuiteData.Tile tile,int count,int vanillaCount) {
+        int height=BAR_HEIGHT+BAR_STEP*(count-1);
+        float zoom=Math.min(tile.zoom()/100f,Math.min(w/(float)BAR_WIDTH,h/(float)height));
+        int bw=Math.min(w,(int)Math.ceil(BAR_WIDTH*zoom));
+        int bh=Math.min(h,(int)Math.ceil(height*zoom));
+        int x=(int)Math.round(tile.pos().x()*(w-bw));
+        int y=(int)Math.round(tile.pos().y()*(h-bh));
+        // Vanilla starts at y=12 and stops before the next row reaches one third of the screen.
+        if(vanillaCount>0 && x<w/2+91 && x+bw>w/2-91){
+            int shown=Math.min(vanillaCount,Math.max(1,Math.ceilDiv(h/3-12,BAR_STEP)));
+            y=Math.min(h-bh,Math.max(y,shown*BAR_STEP+1));
+        }
+        return new BossFrame(new Box(x,y,bw,bh),zoom);
+    }
+
+    private SkillBar skillBar(LerpingBossEvent event) {
+        if(event.shouldPlayBossMusic() || event.shouldDarkenScreen() || event.shouldCreateWorldFog())return null;
         String title=event.getName().getString();
         if(!titles.containsKey(title)){
             if(titles.size()>=16)titles.clear();
             titles.put(title,McMmo.parseBar(title));
         }
         var bar=titles.get(title);
-        if(bar==null)return false;
+        if(bar==null)return null;
         float progress=event.getProgress();
-        if(!Float.isFinite(progress))return false;
-        double fraction=bar.fraction(progress);
+        return Float.isFinite(progress)?new SkillBar(bar,bar.fraction(progress)):null;
+    }
+
+    public static Collection<LerpingBossEvent> drawBossBars(GuiGraphicsExtractor g,Collection<LerpingBossEvent> events) {
+        var mod=Inventarmakros.instance;
+        if(mod==null || !mod.active())return events;
         var cfg=mod.settings;
-        Ui ui=new Ui(g,cfg.face.select(Minecraft.getInstance().font),-1,-1,PANEL,cfg.theme);
-        Box panel=new Box(x,y-11,182,17);
-        ui.rounded(panel,cfg.mcPanelColor());
-        ui.fit(panel.part(5,1,86,11),bar.skill()+" · Level "+bar.level(),TEXT,BODY);
-        if(bar.target()>0)ui.right(panel.part(92,1,61,11),bar.current()+" / "+bar.target()+" XP",MUTED,CAPTION);
-        ui.right(panel.part(154,1,23,11),Math.round(fraction*100)+" %",ACCENT,BODY);
-        Bars.of(g).draw(ui,panel.part(5,12,172,2),0,172,fraction,ACCENT);
-        return true;
+        var tile=cfg.suite.tile(SuiteData.SKILL_BAR);
+        var vanilla=new ArrayList<LerpingBossEvent>(events.size());
+        var skills=new ArrayList<SkillBar>();
+        for(var event:events){
+            var skill=mod.mmo.skillBar(event);
+            if(skill==null)vanilla.add(event);
+            else skills.add(skill);
+        }
+        if(skills.isEmpty())return events;
+        if(tile.visible()){
+            var ui=new Ui(g,cfg.face.select(Minecraft.getInstance().font),-1,-1,PANEL,cfg.theme);
+            paintBossBars(g,ui,tile,skills,vanilla.size());
+        }
+        return vanilla;
+    }
+
+    static Box bossPreview(GuiGraphicsExtractor g,Ui ui,SuiteData.Tile tile) {
+        return paintBossBars(g,ui,tile,List.of(EXAMPLE),0);
+    }
+
+    private static Box paintBossBars(GuiGraphicsExtractor g,Ui ui,SuiteData.Tile tile,List<SkillBar> skills,int vanillaCount) {
+        var frame=bossFrame(g.guiWidth(),g.guiHeight(),tile,skills.size(),vanillaCount);
+        var pose=g.pose();
+        pose.pushMatrix();
+        try {
+            pose.translate(frame.bounds().x(),frame.bounds().y()).scale(frame.zoom());
+            var bars=Bars.of(g);
+            int color=(Math.round(tile.opacity()*2.55f)<<24)|0x192128;
+            int y=0;
+            for(var skill:skills){
+                var bar=skill.xp();
+                var panel=new Box(0,y,BAR_WIDTH,BAR_HEIGHT);
+                ui.rounded(panel,color);
+                ui.fit(panel.part(5,1,86,11),bar.skill()+" · Level "+bar.level(),TEXT,BODY);
+                if(bar.target()>0)ui.right(panel.part(92,1,61,11),bar.current()+" / "+bar.target()+" XP",MUTED,CAPTION);
+                ui.right(panel.part(154,1,23,11),Math.round(skill.fraction()*100)+" %",ACCENT,BODY);
+                bars.draw(ui,panel.part(5,12,172,2),0,172,skill.fraction(),ACCENT);
+                y+=BAR_STEP;
+            }
+        }finally{pose.popMatrix();}
+        return frame.bounds();
     }
 
     void readBars(BossBarsAccessor overlay) {

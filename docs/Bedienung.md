@@ -98,7 +98,9 @@ Falls eine Aktualisierung fehlt, kannst du das Buch jederzeit selbst aufrufen. W
 
 ## mcMMO beim Spielen
 
-Die XP-Leiste oben in der Mitte zeigt die Fertigkeit, das Level und den Fortschritt im gewählten Theme. Wenn BlocksTal auch die genauen XP übermittelt, stehen sie neben dem Prozentwert. Die Deckkraft folgt dem mcMMO-HUD. Andere Bossleisten wie Wither und Enderdrache behalten ihr Minecraft-Design, auch wenn sie gleichzeitig erscheinen.
+Die XP-Leiste zeigt die Fertigkeit, das Level und den Fortschritt im gewählten Theme. Wenn BlocksTal auch die genauen XP übermittelt, stehen sie neben dem Prozentwert. Andere Bossleisten wie Wither und Enderdrache behalten ihr Minecraft-Design. Bei einer Überschneidung weicht die XP-Leiste für die Dauer des Kampfes nach unten aus.
+
+Öffne **HUD bearbeiten → mcMMO-Bossbar** und ziehe die Vorschau an die gewünschte Stelle. Sie erscheint auch ohne aktive Fertigkeit. **Größe** (50–150 %), **Deckkraft** (20–100 %) und **Sichtbar** gelten pro Profil unabhängig von der mcMMO-Levelanzeige. **Zurücksetzen** setzt nur die ausgewählte Anzeige zurück. Die Bossbar startet oben mittig mit 70 % Größe und 50 % Deckkraft.
 
 Standardmäßig siehst du oben rechts deine Skill-Level und darunter alle laufenden Abklingzeiten. Bei einem Aufstieg leuchtet die passende Zeile kurz auf. Das HUD verschwindet im Inventar, in Menüs und bei F1. Die Zeit läuft währenddessen weiter.
 
