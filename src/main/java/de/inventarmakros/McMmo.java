@@ -81,6 +81,7 @@ final class McMmo {
     final Map<String,Long> gained=new HashMap<>();
     private final Map<String,int[]> samples=new HashMap<>();
     final Map<String,Double> progress=new LinkedHashMap<>();
+    final Map<String,String> xpAmounts=new LinkedHashMap<>();
     final Map<String,XpBar> liveBars=new HashMap<>();
     private Settings.SkillOrder lastOrder;
     private List<String> sorted=List.of();
@@ -96,7 +97,8 @@ final class McMmo {
         setLevel(skill,xp.level(),false);
         if(!earnsXp(skill)||xp.fraction()<0||xp.fraction()>=1)return;
         // Never replace exact experience with rounded k-values for the same level.
-        if(xp.rounded()&&progress.containsKey(skill))return;
+        if(xp.rounded() && progress.containsKey(skill))return;
+        xpAmounts.put(skill,xp.xp());
         setProgress(skill,xp.fraction());
     }
     private boolean showLevels,showTimers,automatic;
@@ -110,6 +112,7 @@ final class McMmo {
         levels.clear();
         samples.clear();gained.clear();
         liveBars.clear();
+        xpAmounts.clear();
         progress.clear();
         sortedLevels=Map.of();
         sorted=List.of();
@@ -124,12 +127,16 @@ final class McMmo {
         boolean auto=cfg.mcAuto;
         if (cfg.mcLevels && !showLevels) {
             progress.clear();
+            xpAmounts.clear();
             for (var entry:cfg.skillLevels.entrySet()) {
                 Integer value=entry.getValue();
                 if (SKILLS.containsValue(entry.getKey()) && value!=null && value>=0 && value<=999999999) {
                     levels.put(entry.getKey(),value);
                     Double ratio=cfg.skillProgress.get(entry.getKey());
                     if (ratio!=null) setProgress(entry.getKey(),ratio);
+                    String amount=cfg.skillXp.get(entry.getKey());
+                    if(amount!=null && progress.containsKey(entry.getKey()) &&
+                        Sidebar.Experience.parse("0, "+amount)!=null)xpAmounts.put(entry.getKey(),amount);
                 }
             }
         }
@@ -263,13 +270,20 @@ final class McMmo {
         Integer old=levels.put(skill,level);
         if (old==null || old==level) return;
         progress.remove(skill);
+        xpAmounts.remove(skill);
         liveBars.remove(skill);
         if (updateTotal && earnsXp(skill))
             levels.computeIfPresent(POWER,(key,power)->Math.max(0,power+level-old));
     }
 
-    private static boolean earnsXp(String skill) {
+    static boolean earnsXp(String skill) {
         return !POWER.equals(skill) && !"Bergung".equals(skill) && !"Schmelzen".equals(skill);
+    }
+
+    int detailCount() {
+        int count=0;
+        for(String skill:levels.keySet())if(earnsXp(skill))count++;
+        return count;
     }
 
     private void setProgress(String skill,double value) {
@@ -280,6 +294,7 @@ final class McMmo {
         setProgress(skill,current/(double)total);
         int level=levels.getOrDefault(skill,0);
         int[] old=samples.get(skill);
+        xpAmounts.put(skill,current+"/"+total);
         if(old!=null && old[0]==level && old[1]==current && old[2]==total)return;
         samples.put(skill,new int[]{level,current,total});
         if(old==null)return;

@@ -395,6 +395,7 @@ final class ConfigScreen extends Screen {
             draft.warps=new ArrayList<>(mod.config().warps);
             draft.skillLevels=new LinkedHashMap<>(mod.config().skillLevels);
             draft.skillProgress=new LinkedHashMap<>(mod.config().skillProgress);
+            draft.skillXp=new LinkedHashMap<>(mod.config().skillXp);
             var latest=mod.config().copy().suite;
             latest.layouts=draft.suite.layouts;
             latest.phoenix=draft.suite.phoenix;

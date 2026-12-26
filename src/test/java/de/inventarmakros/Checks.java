@@ -1087,17 +1087,37 @@ public final class Checks {
         eq(10710/23100.0,hud.data.progress.get("Bergbau"));
         hud.readBars(List.of(mining,event("Angeln Level: 9",false)));
         eq(2,hud.data.liveBars.size());
+        var before=new McMmoEditor(cfg,hud.data,0,854,462,1200,false).bounds();
+        eq(2,hud.data.detailCount());
+        eq("10710/23100",hud.data.xpAmounts.get("Bergbau"));
+        hud.readBars(List.of(event("Angeln Level: 9 (220/800XP)",false)));
+        eq(before,new McMmoEditor(cfg,hud.data,0,854,462,1300,false).bounds());
         hud.readBars(List.of(dragon));
         eq(true,hud.data.liveBars.isEmpty());
+        eq(before,new McMmoEditor(cfg,hud.data,0,854,462,1400,false).bounds());
+        eq("10710/23100",hud.data.xpAmounts.get("Bergbau"));
+        eq("220/800",hud.data.xpAmounts.get("Angeln"));
+        cfg.skillLevels.putAll(hud.data.levels);
+        cfg.skillProgress.putAll(hud.data.progress);
+        cfg.skillXp.putAll(hud.data.xpAmounts);
+        var restored=new McMmo();
+        restored.configure(cfg.copy(),1400);
+        eq(hud.data.xpAmounts,restored.xpAmounts);
+        eq(true,restored.gained.isEmpty());
         eq(10710/23100.0,hud.data.progress.get("Bergbau"));
         hud.data.message("Bergbau erhöht auf 1105.","",1500);
         hud.readBars(mixed);
         eq(null,hud.data.liveBars.get("Bergbau"));
+        eq(null,hud.data.xpAmounts.get("Bergbau"));
+        eq(before,new McMmoEditor(cfg,hud.data,0,854,462,1600,false).bounds());
         eq(null,hud.data.progress.get("Bergbau"));
         for(int zoom:new int[]{50,70,100,150}){
             var frame=McMmoHud.Frame.of(320,240,5,19,3,zoom,cfg.mcPosition,2);
             eq(true,frame.bounds().h()<=210);
             eq(18,frame.layout().extra());
+            var full=McMmoHud.Frame.of(320,240,5,19,3,zoom,cfg.mcPosition,17);
+            eq(true,full.bounds().h()<=210);
+            eq(Math.min(full.layout().rows(),17)*9,full.layout().extra());
             eq(true,frame.layout().timerTop()>frame.layout().levelHeight());
         }
         cfg.suite.put("mcMMO-Bossbar",cfg.suite.tile("mcMMO"));
@@ -1238,7 +1258,7 @@ public final class Checks {
                         eq(true,panel.x()+panel.w()<=b.x() || panel.x()>=b.x()+b.w());
                         eq(true,panel.x()>=0 && panel.x()+panel.w()<=w && panel.y()+panel.h()<=h);
                         var p=McMmoHud.Position.at(w,h,b,b.x(),b.y());
-                        eq(b,McMmoHud.Frame.of(w,h,56,13,1,zoom,p).bounds());
+                        eq(b,McMmoHud.Frame.of(w,h,56,13,1,zoom,p,13).bounds());
                         var larger=McMmoHud.Frame.of(w,h,56,McMmo.ORDER.size(),10,zoom,p).bounds();
                         eq(true,larger.x()>=0 && larger.y()>=0 && larger.x()+larger.w()<=w && larger.y()+larger.h()<=h);
                     }
@@ -2136,6 +2156,8 @@ public final class Checks {
         }
         if(Arrays.equals(args,new String[]{"bossbars"})){
             liveSkills();
+            mcMmoPosition();
+            mcMmoScaling();
             mcMmoExperience();
             System.out.println("mcMMO boss bars + XP OK");
             return;

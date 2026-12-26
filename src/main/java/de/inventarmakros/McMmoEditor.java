@@ -32,9 +32,11 @@ final class McMmoEditor {
                     String skill=McMmo.ORDER.get(i);
                     preview.levels.put(skill,examples[i]);
                     preview.progress.put(skill,(28+i*37)%100/100.0);
+                    preview.xpAmounts.put(skill,((28+i*37)%100)*10+"/1000");
                 }
             } else {
                 preview.progress.putAll(live.levels.isEmpty()?draft.skillProgress:live.progress);
+                preview.xpAmounts.putAll(live.levels.isEmpty()?draft.skillXp:live.xpAmounts);
             }
         }
         count=preview.levels.size();
@@ -56,7 +58,8 @@ final class McMmoEditor {
     }
 
     private void measure() {
-        frame=McMmoHud.Frame.of(width,height,top,count,preview.timers.size(),draft.mcScale,position);
+        frame=McMmoHud.Frame.of(width,height,top,count,preview.timers.size(),draft.mcScale,position,
+            draft.mcXp?preview.detailCount():0);
     }
 
     void sample(GuiGraphicsExtractor g,Ui ui){McMmoHud.paint(g,ui,draft,preview,frame,time);}

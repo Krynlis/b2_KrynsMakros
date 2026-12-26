@@ -100,7 +100,7 @@ Falls eine Aktualisierung fehlt, kannst du das Buch jederzeit selbst aufrufen. W
 
 ## mcMMO beim Spielen
 
-Die mcMMO-Leiste oben entfällt. Während BlocksTal XP meldet, wird der passende Skill in der mcMMO-Liste hervorgehoben. Direkt darunter stehen der Prozentwert und, sofern übertragen, die genauen XP. Der animierte Balken bleibt nach der Meldung mit dem letzten Stand sichtbar. **XP-Balken** schaltet die Anzeige gemeinsam mit den Live-Werten ein und aus. Wither, Enderdrache und andere Bossleisten behalten ihr Minecraft-Design.
+Die mcMMO-Liste zeigt unter jedem Skill mit eigenem XP-Fortschritt dauerhaft die zuletzt gemeldeten XP und den Prozentwert. Nur die Hervorhebung wechselt, wenn du eine andere Fertigkeit nutzt. Die Zahlen bleiben auch nach einem Neustart erhalten. Fehlen für das aktuelle Level noch Werte, hält **— XP** den Platz frei. **XP-Balken** schaltet Balken und Zahlen gemeinsam ein oder aus. Oben bleiben Wither, Enderdrache und andere Bossleisten im Minecraft-Design sichtbar.
 
 Standardmäßig siehst du oben rechts deine Skill-Level und darunter alle laufenden Abklingzeiten. Bei einem Aufstieg leuchtet die passende Zeile kurz auf. Das HUD verschwindet im Inventar, in Menüs und bei F1. Die Zeit läuft währenddessen weiter.
 

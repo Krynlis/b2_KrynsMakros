@@ -41,6 +41,7 @@ final class Settings {
     SkillOrder mcOrder=SkillOrder.HIGH;
     Map<String,Integer> skillLevels=new LinkedHashMap<>();
     Map<String,Double> skillProgress=new LinkedHashMap<>();
+    Map<String,String> skillXp=new LinkedHashMap<>();
     int mixSlot=-1;
     MixProfiles mixes=new MixProfiles();
     private Map<String,Integer> materials; // Single mix in versions through 1.7.2, read once on upgrade.
@@ -129,6 +130,7 @@ final class Settings {
         s.suite.normalize();
         if (s.skillLevels==null) s.skillLevels=new LinkedHashMap<>();
         if (s.skillProgress==null) s.skillProgress=new LinkedHashMap<>();
+        if (s.skillXp==null) s.skillXp=new LinkedHashMap<>();
         if (s.mcOrder==null) s.mcOrder=SkillOrder.HIGH;
         if (s.face==null) s.face=MacroFonts.Face.REGULAR;
         if (s.theme==null) s.theme=Theme.CONTRAST;

@@ -9,7 +9,7 @@ plugins {
 }
 
 group = 'de.inventarmakros'
-version = '2.1.12-dev.6+mc26.3'
+version = '2.1.12+mc26.3'
 base { archivesName = 'b2_KrynsMakros' }
 
 repositories {

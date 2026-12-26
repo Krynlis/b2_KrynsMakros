@@ -95,8 +95,9 @@ public final class McMmoHud {
             cfg.skillLevels=new LinkedHashMap<>(data.levels);
             if (saveAt==0 || saveAt>now+1500) saveAt=now+1500;
         }
-        if (cfg.mcLevels && !data.progress.equals(cfg.skillProgress)) {
+        if (cfg.mcLevels && (!data.progress.equals(cfg.skillProgress) || !data.xpAmounts.equals(cfg.skillXp))) {
             cfg.skillProgress=new LinkedHashMap<>(data.progress);
+            cfg.skillXp=new LinkedHashMap<>(data.xpAmounts);
             // Batch XP-only changes while mining or chopping, and flush on disconnect.
             if (saveAt==0) saveAt=now+20000;
         }
@@ -133,7 +134,7 @@ public final class McMmoHud {
     }
 
     void readBars(Collection<LerpingBossEvent> events) {
-        // Only live detail rows expire. Keep the last confirmed level and progress.
+        // Only the highlight expires. The figures belong to the skill's current level.
         data.liveBars.clear();
         for(var event:events){
             var bar=skillBar(event);
@@ -203,21 +204,23 @@ public final class McMmoHud {
         }
         static Layout of(int screenWidth,int height,int count,int clocks,int percent,int details) {
             int room=screenWidth/2-7;
-            int extra=details*DETAIL_HEIGHT;
-            int fixed=fixed(count,clocks)+extra;
+            int base=fixed(count,clocks);
+            int fixed=base+details*DETAIL_HEIGHT;
             float requested=percent/100f;
             float one=Math.min(room/102f,height/(float)Math.max(1,fixed+8*count+10*clocks));
             int half=Math.ceilDiv(count,2);
-            float two=Math.min(room/150f,height/(float)Math.max(1,fixed+8*half+10*clocks));
+            int splitFixed=base+Math.min(details,half)*DETAIL_HEIGHT;
+            float two=Math.min(room/150f,height/(float)Math.max(1,splitFixed+8*half+10*clocks));
             boolean split=count>1 && (fixed+count*10+clocks*13)*requested>height
                 && two>=Math.min(one,requested);
             int rows=split?half:count, columns=split?2:1;
+            if(split)fixed=splitFixed;
             float scale=Math.min(requested,split?two:one);
             int cell=Math.min(96,((int)(room/scale+0.0001f)-6)/columns);
             int space=(int)(height/scale+0.0001f)-fixed;
             int line=rows==0?10:Math.min(10,(space-10*clocks)/rows);
             int clockLine=clocks==0?13:Math.min(13,(space-line*rows)/clocks);
-            return new Layout(scale,columns,rows,cell,line,clockLine,extra);
+            return new Layout(scale,columns,rows,cell,line,clockLine,fixed-base);
         }
     }
 
@@ -266,28 +269,29 @@ public final class McMmoHud {
         ui.right(row.part(row.w()-26,0,23,row.h()),value,ACCENT,BODY);
     }
 
-    private static void liveSkill(Ui ui,Bars bars,Box row,McMmo.XpBar bar,double fraction) {
-        int line=row.h()-DETAIL_HEIGHT;
-        // Keep the existing track under the skill fixed when the extra text comes and goes.
-        skill(ui,bars,row.part(0,0,row.w(),line),bar.skill(),Integer.toString(bar.level()),true,fraction);
-        ui.fill(row.part(0,line,row.w(),DETAIL_HEIGHT),0x3828524B);
-        ui.fill(row.part(0,line,1,DETAIL_HEIGHT),ACCENT);
-        String xp=bar.target()>0?bar.current()+" / "+bar.target()+" XP":"Fortschritt";
-        ui.fit(row.part(3,line,row.w()-30,DETAIL_HEIGHT),xp,MUTED,0.61f);
-        ui.right(row.part(row.w()-26,line,23,DETAIL_HEIGHT),Math.round(fraction*100)+" %",ACCENT,CAPTION);
+    private static void xpDetails(Ui ui,Box row,String amount,Double fraction,boolean bright) {
+        if(bright){
+            ui.fill(row,0x3828524B);
+            ui.fill(row.part(0,0,1,row.h()),ACCENT);
+        }
+        String text=amount==null?"— XP":amount.replace("/"," / ")+" XP";
+        ui.fit(row.part(3,0,row.w()-30,row.h()),text,MUTED,0.61f);
+        if(fraction!=null)ui.right(row.part(row.w()-26,0,23,row.h()),Math.round(fraction*100)+" %",ACCENT,CAPTION);
     }
 
     static void preview(GuiGraphicsExtractor g,Ui ui,Settings cfg,Box area) {
         ui.rounded(area,0xFF77969B);
-        float zoom=cfg.mcScale/100f;
+        int height=27+(cfg.mcXp?DETAIL_HEIGHT:0);
+        float zoom=Math.min(cfg.mcScale/100f,area.h()/(float)height);
         var pose=g.pose();
         pose.pushMatrix();
         try {
-            pose.translate(area.x()+(area.w()-102*zoom)/2,area.y()+(area.h()-27*zoom)/2).scale(zoom);
-            ui.rounded(new Box(0,0,102,27),cfg.mcPanelColor());
+            pose.translate(area.x()+(area.w()-102*zoom)/2,area.y()+(area.h()-height*zoom)/2).scale(zoom);
+            ui.rounded(new Box(0,0,102,height),cfg.mcPanelColor());
             Bars bars=Bars.of(g);
             skill(ui,bars,new Box(3,2,96,10),"Holzfällen","96",false,cfg.mcXp?0.65:null);
-            timer(ui,bars,new Box(0,12,102,13),"Baumfäller",McMmo.Timer.example(0),0);
+            if(cfg.mcXp)xpDetails(ui,new Box(3,12,96,DETAIL_HEIGHT),"650/1000",0.65,false);
+            timer(ui,bars,new Box(0,height-15,102,13),"Baumfäller",McMmo.Timer.example(0),0);
         } finally { pose.popMatrix(); }
     }
 
@@ -295,7 +299,7 @@ public final class McMmoHud {
         int count=cfg.mcLevels?data.levels.size()-(data.levels.containsKey(McMmo.POWER)?1:0):0;
         int clocks=cfg.mcCooldowns?data.timers.size():0;
         if (count==0 && clocks==0) return;
-        int details=cfg.mcLevels && cfg.mcXp?data.liveBars.size():0;
+        int details=cfg.mcLevels && cfg.mcXp?data.detailCount():0;
         Frame frame=Frame.of(g.guiWidth(),g.guiHeight(),top,count,clocks,cfg.mcScale,cfg.mcPosition,details);
         g.nextStratum();
         Ui ui=new Ui(g,cfg.face.select(Minecraft.getInstance().font),-1,-1,PANEL,cfg.theme);
@@ -336,18 +340,21 @@ public final class McMmoHud {
         ui.right(panel.part(w-52,1,46,12),total==null?"Level":"Σ "+total,TEXT,BODY);
         ui.fill(panel.part(5,13,w-10,1),BORDER);
         ui.fill(panel.part(5,13,14,1),ACCENT);
-        if (layout.columns()==2) ui.fill(panel.part(w/2,16,1,rows*line-1),BORDER);
+        if (layout.columns()==2) ui.fill(panel.part(w/2,16,1,layout.levelHeight()-18),BORDER);
         int i=0,offset=0;
         for (String name:data.ordered(cfg.mcOrder)) {
             Integer level=data.levels.get(name);
             if (level==null) continue;
             if(i%rows==0)offset=0;
-            var live=cfg.mcXp?data.liveBars.get(name):null;
-            int extra=live==null?0:DETAIL_HEIGHT;
-            Box row=panel.part(3+i/rows*cell,15+i%rows*line+offset,cell,line+extra);
-            if(live!=null)liveSkill(ui,bars,row,live,data.progress.get(name));
-            else skill(ui,bars,row,name,level.toString(),data.highlight(name,now),cfg.mcXp?data.progress.get(name):null);
-            offset+=extra;
+            Box row=panel.part(3+i/rows*cell,15+i%rows*line+offset,cell,line);
+            boolean details=cfg.mcXp && McMmo.earnsXp(name);
+            boolean bright=data.highlight(name,now) || details && data.liveBars.containsKey(name);
+            Double fraction=details?data.progress.get(name):null;
+            skill(ui,bars,row,name,level.toString(),bright,fraction);
+            if(details){
+                xpDetails(ui,row.part(0,line,cell,DETAIL_HEIGHT),data.xpAmounts.get(name),fraction,bright);
+                offset+=DETAIL_HEIGHT;
+            }
             i++;
         }
     }
