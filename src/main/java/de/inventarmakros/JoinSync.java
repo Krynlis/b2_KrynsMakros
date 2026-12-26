@@ -59,6 +59,8 @@ final class JoinSync {
     Progress progress(long now){
         if(total==0||!running&&now>=hideAt)return null;
         String label=pending.isEmpty()?"Abgleich fertig":(running?"Lade · ":"Offen · ")+pending.iterator().next().label;
+        if(pending.size()==1&&pending.contains(Step.QUESTS)&&!sent.contains("quests"))
+            label="Quests bei Bewegung";
         if(!running&&pending.size()>1)label+=" +"+(pending.size()-1);
         return new Progress(total-pending.size(),total,label);
     }

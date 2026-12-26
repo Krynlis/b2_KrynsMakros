@@ -26,10 +26,6 @@ final class Suite {
     final Map<String,Integer> initial=new LinkedHashMap<>();
     final Set<String> ready=new HashSet<>(),sites=new LinkedHashSet<>();
     private Screen container;
-    private net.minecraft.world.entity.player.Input lastInput;
-    private float yaw,pitch;
-    private boolean attacking,using,firstJournal;
-    private long lastActivity;
     final Sidebar sidebar=new Sidebar();
     final JoinSync sync=new JoinSync();
     private static final Pattern PROGRESS=Pattern.compile("(\\d{1,7})\\s*/\\s*(\\d{1,7})");
@@ -38,7 +34,6 @@ final class Suite {
         if(saveAfter!=0 && mod.settings!=null && mod.settings.enabled)mod.save(mod.settings);
         firstBalance=lastFlight=-1;sidebar.reset();sync.reset();
         journal.reset();
-        lastInput=null;lastActivity=0;
         saveAfter=voteUntil=checkAt=noticeEnd=blockUntil=0;
         began=now();mb=ServerToggles.State.UNKNOWN;
         toolLow=false;block=current=notice=mbSlot="";
@@ -47,7 +42,6 @@ final class Suite {
     void join(){
         sync.start(mod.settings,now());
         journal.join(now());
-        firstJournal=true;
         initial.putAll(mod.mmo.data.levels);
         sites.addAll(List.of("minecraft-server.eu","minecraft-serverlist.net","serverliste.net"));
         data().day(LocalDate.now());
@@ -167,15 +161,10 @@ final class Suite {
         checkAt=time+300;
         boolean free=mc.gui.screen()==null&&mc.gui.overlay()==null&&mc.player.isAlive()
                 &&mc.isWindowActive()&&!mc.player.isUsingItem()&&mc.player.chatAbilities().canSendCommands();
-        // A periodic command must never keep an unattended player active.
         var input=mc.player.input.keyPresses;
-        boolean attack=mc.options.keyAttack.isDown(),use=mc.options.keyUse.isDown();
-        if(lastInput==null||free&&(!input.equals(lastInput)||yaw!=mc.player.getYRot()||pitch!=mc.player.getXRot()
-                ||attacking!=attack||using!=use))lastActivity=time;
-        lastInput=input;yaw=mc.player.getYRot();pitch=mc.player.getXRot();attacking=attack;using=use;
-        journal.tick(data(),time,free&&sync.ready(time)&&!mod.warps.busy()
-                &&(firstJournal||time-lastActivity<QuestJournal.REFRESH_MS),()->{
-            firstJournal=false;
+        boolean moving=QuestJournal.moving(input.forward()!=input.backward()||input.left()!=input.right(),
+                mc.player.getX()-mc.player.xo,mc.player.getZ()-mc.player.zo);
+        journal.tick(data(),time,free&&moving&&sync.ready(time)&&!mod.warps.busy(),()->{
             sync.sent(QuestJournal.COMMAND,time);
             mod.sendMacro(QuestJournal.COMMAND);
         });

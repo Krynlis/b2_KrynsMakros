@@ -1268,7 +1268,11 @@ public final class Checks {
         String b=ore+"\n- Abbauen Tiefenschiefer-Diamanterz: 0/16";
         var first=List.of(a,b);
         journal.join(0);
-        journal.tick(d,2000,true,send);
+        journal.tick(d,2000,QuestJournal.moving(false,0,0),send);
+        journal.tick(d,2050,QuestJournal.moving(false,0.2,0),send);
+        journal.tick(d,2100,QuestJournal.moving(true,0,0),send);
+        eq(0,commands[0]);
+        journal.tick(d,2150,QuestJournal.moving(true,-0.1,0),send);
         eq(1,commands[0]);
         eq(false,journal.sending());
         eq(false,journal.manualPending(2050));
@@ -1287,9 +1291,9 @@ public final class Checks {
         eq(false,d.parse("[Quest] Platzieren Zuckerrohr: 3/10",1000,false));
         eq(2,d.quests.size());
         journal.tick(d,12299,true,send);
-        journal.tick(d,12300,false,send);
+        journal.tick(d,12300,QuestJournal.moving(false,0,0),send);
         eq(1,commands[0]);
-        journal.tick(d,12500,true,send);
+        journal.tick(d,12500,QuestJournal.moving(true,0,0.1),send);
         eq(2,commands[0]);
         journal.tick(d,13000,true,send);
         eq(2,commands[0]);
@@ -1807,6 +1811,18 @@ public final class Checks {
     }
 
     public static void main(String[] args) throws Exception {
+        if(Arrays.equals(args,new String[]{"quests"})){
+            liveQuestChecks();
+            questChecks();
+            var sync=new JoinSync();
+            sync.start(new Settings(),0);
+            for(var step:JoinSync.Step.values())if(step!=JoinSync.Step.QUESTS)sync.received(step);
+            eq("Quests bei Bewegung",sync.progress(3000).label());
+            sync.sent(QuestJournal.COMMAND,3100);
+            eq("Lade · Quests",sync.progress(3200).label());
+            System.out.println("Quest checks OK: "+checked);
+            return;
+        }
         readoutChecks();
         if(Arrays.equals(args,new String[]{"readouts"})){
             System.out.println("Readout checks OK: "+checked);

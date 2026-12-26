@@ -48,7 +48,7 @@ Das Zahnrad gehört zur Makroleiste. Falls du die Leiste überall deaktivierst, 
 
 ## Startabgleich und Sidebar
 
-Beim Beitritt zeigt ein Fortschrittsbalken den aktuellen Schritt, die Zahl der erledigten Abfragen und den Fortschritt in Prozent. Du kannst direkt losspielen. Die Mod liest die Sidebar und fragt zeitversetzt Homes, Questtagebuch, mcMMO-Level, Abklingzeiten und alle Warp-Seiten ab. Fehlen Guthaben oder Flugzeit, versucht sie jeweils einmal `/bal` oder `/tempfly bal`. Bei fehlenden Antworten zeigt sie kurz **Offen**.
+Beim Beitritt zeigt ein Fortschrittsbalken den aktuellen Schritt, die Zahl der erledigten Abfragen und den Fortschritt in Prozent. Du kannst direkt losspielen. Die Mod liest die Sidebar und fragt zeitversetzt Homes, mcMMO-Level, Abklingzeiten und alle Warp-Seiten ab. Das [Questtagebuch](#quest-hud) wartet auf Bewegung. Fehlen Guthaben oder Flugzeit, versucht sie jeweils einmal `/bal` oder `/tempfly bal`. Bei fehlenden Antworten zeigt sie kurz **Offen**.
 
 Die Mod wertet erkannte Serverantworten aus und blendet sie anschließend im Minecraft- und Inventarchat lokal aus. Das gilt auch für passende Bestätigungen nach einem Klick auf einen Button oder Schalter. Spielerchat, Fehler und unbekannte Meldungen bleiben sichtbar.
 
@@ -59,15 +59,15 @@ Die Mod wertet erkannte Serverantworten aus und blendet sie anschließend im Min
 
 ## Quest-HUD
 
-Das Quest-HUD ist ab Version 2.0.2 in allen vier Profilen standardmäßig eingeschaltet. Eine bereits gespeicherte Entscheidung zum Ausblenden bleibt erhalten. Auf BlocksTal.de ruft die Mod nach dem Beitritt einmal `/quests tagebuch` auf, sobald kein Menü mehr offen ist. Sie liest alle Seiten des erkannten Questbuchs im Hintergrund und zeigt die aktiven Quests links oben an. Bei leerem Tagebuch bleibt die Anzeige frei.
+Das Quest-HUD ist ab Version 2.0.2 in allen vier Profilen standardmäßig eingeschaltet. Eine bereits gespeicherte Entscheidung zum Ausblenden bleibt erhalten. Nach dem Beitritt ruft die Mod `/quests tagebuch` erst ab, wenn du dich mit einer Richtungstaste tatsächlich fortbewegst. Das funktioniert auch nach Ende des Startabgleichs. Sie liest alle Seiten des erkannten Questbuchs im Hintergrund und zeigt die aktiven Quests links oben an. Bei leerem Tagebuch bleibt die Anzeige frei.
 
 **Eine Buchseite entspricht einer Quest.** Bei mehreren Zielen siehst du alle Aufgaben in der Reihenfolge des Tagebuchs untereinander. Jede hat einen eigenen Zähler und Fortschrittsbalken. Erledigte Aufgaben behalten ihren vollen Balken, solange sie im Buch stehen. Fehlt ein Zähler, steht dort **Aktiv** und der Balken bleibt leer. Eindeutige Meldungen aus Chat und Aktionsleiste aktualisieren nur das jeweilige Ziel.
 
 Passt die Liste nicht auf den Bildschirm, wechselt das HUD alle zehn Sekunden zur nächsten Seite. Die Aufgaben einer Quest bleiben dabei zusammen.
 
-Solange eine aktive Serverquest im HUD eingeblendet ist, gleicht die Mod die Seiten ungefähr alle zehn Sekunden über `/quests tagebuch` im Hintergrund ab. So übernimmt sie auch Fortschritte ohne eigene Meldung oder mit mehrdeutigem Zielnamen. Nach zehn Sekunden ohne Eingabe pausiert die regelmäßige Abfrage. Bei geöffneten Menüs, während der Itembenutzung und im inaktiven Fenster wartet die Mod ebenfalls. Bleibt die Serverantwort aus, behält die Mod den letzten Stand und verlängert die Wartezeit.
+Bei aktiven Serverquests im HUD gleicht die Mod das Tagebuch während der Bewegung höchstens einmal alle zehn Sekunden ab. So übernimmt sie auch Fortschritte ohne eigene Meldung oder mit mehrdeutigem Zielnamen. Im Stand pausieren die Abfragen sofort. Umschauen, Klicken, Springen auf der Stelle oder eine Bewegung ohne Richtungseingabe lösen keinen Abruf aus. Bei geöffneten Menüs, während der Itembenutzung und im inaktiven Fenster wartet die Mod ebenfalls. Bleibt die Serverantwort aus, behält die Mod den letzten Stand und verlängert die Wartezeit.
 
-Unter **Übersicht → Quests → Tagebuch im Hintergrund aktualisieren** kannst du den regelmäßigen Abruf abschalten. Der erste Abruf beim Beitritt und die Meldungen bleiben aktiv. Wenn du **Angenommene Quests** anklickst oder `/quests tagebuch` eingibst, öffnet sich das Buch weiterhin zum Durchblättern. Die vollständige [Questliste von BlocksTal](https://www.blockstal.de/plugins-anleitungen/plugin-funktionen-liste-inkl-beschreibungen/quests-liste-und-befehle) enthält auch Aufgaben, die du noch nicht angenommen hast.
+Unter **Übersicht → Quests → Tagebuch bei Bewegung · 10 s** kannst du den regelmäßigen Abruf abschalten. Der erste Abruf bei Bewegung und die Auswertung von Fortschrittsmeldungen bleiben aktiv. Wenn du **Angenommene Quests** anklickst oder `/quests tagebuch` eingibst, öffnet sich das Buch weiterhin zum Durchblättern. Die vollständige [Questliste von BlocksTal](https://www.blockstal.de/plugins-anleitungen/plugin-funktionen-liste-inkl-beschreibungen/quests-liste-und-befehle) enthält auch Aufgaben, die du noch nicht angenommen hast.
 
 - **Übersicht → Quests** blendet einzelne Einträge mit **Lösen** aus. **Anheften** macht sie wieder sichtbar.
 - **Übersicht → HUD & Profile → HUD bearbeiten → Quests** ändert Position, Größe, Deckkraft und Sichtbarkeit des gesamten Quest-HUDs.
@@ -124,7 +124,7 @@ Ziehe den Regler, klicke auf eine Zahl oder nutze Mausrad und Pfeiltasten. Erst 
 
 ## Baumix
 
-BlocksTal nennt den automatischen Blockwechsel dieser Mod nicht ausdrücklich in der [Modliste](https://www.blockstal.de/infos-regeln-faq-mehr/erlaubte-mods-verbotene-farmen). Kläre die Nutzung vor dem Einschalten mit dem Serverteam.
+Baumix ist eine lokale Alternative zu `/hotbarrandomizer`. BlocksTal führt den [HotbarRandomizer im Sideboard](https://www.blockstal.de/plugins-anleitungen/plugin-funktionen-liste-inkl-beschreibungen/sideboard). Mit Baumix legst du die Anteile selbst fest und platzierst jeden Block von Hand.
 
 Für einen Weg mit zufällig gemischten Blöcken brauchst du im Survival-Modus nur einen Hotbar-Slot. Du platzierst jeden Block selbst. Der Baumix legt das nächste Material in denselben Slot.
 

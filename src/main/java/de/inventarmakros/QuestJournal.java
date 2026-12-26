@@ -46,6 +46,10 @@ final class QuestJournal {
         }
         return false;
     }
+    // Require both directional input and horizontal travel in this tick, even on join.
+    static boolean moving(boolean steering,double dx,double dz){
+        return steering&&dx*dx+dz*dz>1e-8;
+    }
     void tick(SuiteData data,long time,boolean free,Runnable send){
         if(until!=0){
             if(pending(time))return;
