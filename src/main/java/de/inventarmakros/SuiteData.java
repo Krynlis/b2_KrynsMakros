@@ -45,7 +45,12 @@ final class SuiteData {
     String voteDay="", size="3x3x1";
     long balance=-1,goal;
     boolean reworkChat=false;
-    boolean phoenix=false;
+    boolean phoenix=false,phoenixChoice;
+    boolean askPhoenix(){return !phoenix && !phoenixChoice;}
+    void sharePhoenix(boolean share){
+        phoenixChoice=true;
+        phoenix=share;
+    }
     int warnAt=50;
     boolean ads,afk,duplicates,recordStorage=true,flightWarnings=true,preview=true,voteReminder,toolWarnings=true;
     void normalize(){

@@ -1,6 +1,7 @@
 package de.inventarmakros;
 
 import java.net.URI;
+import static de.inventarmakros.UiMotion.Kind.*;
 import com.mojang.blaze3d.platform.cursor.CursorType;
 import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.minecraft.client.Minecraft;
@@ -16,7 +17,8 @@ final class Ui {
     private static Identifier mask(String name) {
         return Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/"+name+"_mask.png");
     }
-    private static final Identifier GITHUB=mask("github"), BANKNOTE=mask("banknote"), ICEPHOENIX=mask("icephoenix");
+    private static final Identifier GITHUB=mask("github"), BANKNOTE=mask("banknote");
+    private static final Identifier ICEPHOENIX=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/icephoenix.png");
     private static final Identifier OVERLAY=mask("overlay"), PALETTE=mask("palette"), SETTINGS=mask("settings");
     private static final Identifier SMITHING=mask("smithing"), CUBE=mask("cube");
     private static final Identifier WING=mask("wing"), CLOCK=mask("clock");
@@ -47,6 +49,7 @@ final class Ui {
             return null;
         }
     }
+    private static final UiMotion motion=new UiMotion();
     private final GuiGraphicsExtractor g;
     private final Font font;
     private final int mx,my;
@@ -58,6 +61,9 @@ final class Ui {
         this.theme=theme;
         this.g=graphics;
         SharpText.begin(graphics);
+        var mod=Inventarmakros.instance;
+        motion.begin(Inventarmakros.now(),System.identityHashCode(Minecraft.getInstance().gui.screen()),
+            mod==null || mod.settings==null || mod.settings.animations);
         this.background=background;
         this.font=font;
         this.mx=mx;
@@ -128,10 +134,19 @@ final class Ui {
     private int buttonBase(Box b,boolean enabled) {
         boolean hot=enabled && over(b);
         if (hot) hand();
-        var style=theme.action(enabled,hot);
-        swatch(b,style.fill());
-        if(hot)fill(b.part(0,2,1,b.h-4),ACCENT);
-        return style.text();
+        float t=buttonSurface(b,enabled,hot);
+        if(t>0)fill(b.part(0,2,1,b.h-4),opacity(ACCENT,t));
+        return theme.action(enabled,hot).text();
+    }
+    private static int opacity(int color,float amount) {
+        return (color&0xFFFFFF) | (Math.round((color>>>24)*amount)<<24);
+    }
+    private float buttonSurface(Box b,boolean enabled,boolean hot) {
+        float t=motion.sample(BUTTON,b,hot?1:0);
+        int base=theme.action(enabled,false).fill();
+        if(t>0)base=net.minecraft.util.ARGB.srgbLerp(t,base,theme.action(enabled,true).fill());
+        swatch(b,base);
+        return t;
     }
     void key(OverlayLayout.Action action,String value) {
         Box b=action.box();
@@ -179,18 +194,25 @@ final class Ui {
 
     private void switchState(Box track,ServerToggles.State state) {
         swatch(track,theme.field());
-        if(state==ServerToggles.State.ON)rounded(track,0x2491E4C9);
+
         if (state==ServerToggles.State.UNKNOWN) {
             fill(track.part((track.w-5)/2,track.h/2,5,1),MUTED);
             return;
         }
         boolean on=state==ServerToggles.State.ON;
+        float position=motion.sample(SWITCH,track,on?1:0);
+        if(position>0)rounded(track,opacity(0x2491E4C9,position));
         int color=on?ACCENT:MUTED;
         int knob=track.w>=26?6:0;
-        if (knob>0) rounded(track.part(on?track.w-knob-2:2,(track.h-knob)/2,knob,knob),color);
+        if (knob>0) {
+            int x=2+Math.round((track.w-knob-4)*position);
+            int tint=net.minecraft.util.ARGB.srgbLerp(position,theme.color(MUTED),theme.color(ACCENT));
+            swatch(track.part(x,(track.h-knob)/2,knob,knob),tint);
+            color=opacity(color,Math.clamp(((on?position:1-position)-0.66f)*3,0f,1f));
+        }
         int space=knob>0?knob+3:0;
         Box label=track.part((on?0:space)+1,0,track.w-space-2,track.h);
-        label(font,label,on?"An":"Aus",color,CAPTION,true);
+        if((color>>>24)>0)label(font,label,on?"An":"Aus",color,CAPTION,true);
     }
     void mixHint(Box footer,String name,String help) {
         rounded(footer,PANEL);
@@ -218,10 +240,12 @@ final class Ui {
         float scale=Math.min(0.67f,(box.h-1)/9f);
         label(font,box,label,active?ACCENT:MUTED,scale,true);
     }
-    static void tabLogo(GuiGraphicsExtractor graphics,int x,int y,Theme theme){
-        graphics.blit(RenderPipelines.GUI_TEXTURED,ICEPHOENIX,x,y-1,0,0,10,10,1,1,1,1,theme.icon(false));
+    // Keep the original blue artwork independent of the selected theme.
+    private static void phoenix(GuiGraphicsExtractor graphics,int x,int y,int side) {
+        graphics.blit(RenderPipelines.GUI_TEXTURED,ICEPHOENIX,x,y,0,0,side,side,1,1,1,1,0xFFFFFFFF);
     }
-    void logo(int x,int y) { symbol(ICEPHOENIX,x,y,20,false); }
+    static void tabLogo(GuiGraphicsExtractor graphics,int x,int y) { phoenix(graphics,x,y-1,10); }
+    void logo(int x,int y) { phoenix(g,x,y,20); }
 
     void fill(Box b, int color) { g.fill(b.x,b.y,b.x+b.w,b.y+b.h,theme.color(color)); }
     // track is already in framebuffer pixels, including the HUD offset.
@@ -231,24 +255,27 @@ final class Ui {
         try {
             pose.identity().scale(1f/guiScale);
             fill(track,0x38FFFFFF);
-            int filled=(int)Math.round(track.w()*fraction);
+            int filled=progressWidth(track,(float)fraction);
             if (filled>0) fill(track.part(0,0,filled,track.h()),color);
         } finally { pose.popMatrix(); }
+    }
+    int progressWidth(Box track,float fraction) {
+        return Math.round(track.w()*motion.sample(BAR,track,Math.clamp(fraction,0f,1f)));
     }
     void dialog(Box b,int footerY) {
         // A modal obscures the hover target underneath, including vanilla text fields.
         g.requestCursor(CursorType.DEFAULT);
         rounded(b,PANEL);
         fill(b.part(1,1,b.w-2,Math.min(20,b.h-2)),0x09FFFFFF);
-        fill(b.part(INSET,0,Math.min(32,b.w-2*INSET),1),ACCENT);
+        float opening=motion.sample(DIALOG,b,1);
+        fill(b.part(INSET,0,Math.min(8+Math.round(24*opening),b.w-2*INSET),1),ACCENT);
         fill(b.part(INSET,footerY,b.w-2*INSET,1),BORDER);
     }
     void listRow(Box b,boolean selected,boolean hot) {
-        if (hot) {
-            hand();
-            swatch(b,theme.rowHover());
-        }
-        else if (selected) rounded(b,ROW);
+        if (hot) hand();
+        float t=motion.sample(ROW_HOVER,b,hot?1:0);
+        if(selected)rounded(b,ROW);
+        if(t>0)swatch(b,opacity(theme.rowHover(),t));
         if (selected) fill(b.part(0,2,1,b.h-4),ACCENT);
     }
     void slider(Box bar,int start,int end,int value,boolean focused) {
@@ -256,7 +283,8 @@ final class Ui {
         int cy=bar.y+bar.h/2;
         swatch(new Box(start,cy-1,end-start,2),theme.thumbTrack());
         if (value>start) fill(new Box(start,cy-1,value-start,2),ACCENT);
-        if (focused || over(bar)) rounded(new Box(value-5,cy-5,10,10),0x4091E4C9);
+        float halo=motion.sample(SLIDER,bar,focused || over(bar)?1:0);
+        if (halo>0) rounded(new Box(value-5,cy-5,10,10),opacity(0x4091E4C9,halo));
         rounded(new Box(value-3,cy-4,6,8),focused || over(bar)?HIGHLIGHT:TEXT);
     }
     void text(String label,int x,int y,int maxWidth,int color) {
@@ -303,7 +331,9 @@ final class Ui {
     }
     void choice(Box b,String label,boolean selected) {
         button(b,label);
-        if (selected) fill(b.part(3,b.h-2,b.w-6,2),ACCENT);
+        float t=motion.sample(SELECT,b,selected?1:0);
+        int w=Math.round((b.w-6)*t);
+        if(w>0)fill(b.part((b.w-w)/2,b.h-2,w,2),opacity(ACCENT,t));
     }
     void dialogInput(Box b,boolean focused) {
         if (over(b)) g.requestCursor(CursorTypes.IBEAM);
@@ -320,7 +350,7 @@ final class Ui {
         URI hover=enabled?links.at(mx,my):null;
         if (hover!=null || enabled && over(links.themes)) hand();
         Box report=links.report;
-        swatch(report,theme.action(true,Panel.ISSUES.equals(hover)).fill());
+        buttonSurface(report,true,Panel.ISSUES.equals(hover));
         glyph(Icon.ALERT,report.x+4,report.y+2,8,Panel.ISSUES.equals(hover));
         fit(report.part(15,0,report.w-18,report.h),report.w<62?"Fehler":"Fehler melden",TEXT,BODY);
         iconButton(links.themes,PALETTE,9,enabled && over(links.themes));
@@ -330,7 +360,7 @@ final class Ui {
     }
 
     private void iconButton(Box box,Identifier texture,int size,boolean highlighted) {
-        swatch(box,theme.action(true,highlighted).fill());
+        buttonSurface(box,true,highlighted);
         symbol(texture,box.x+(box.w-size)/2,box.y+(box.h-size)/2,size,highlighted);
     }
 

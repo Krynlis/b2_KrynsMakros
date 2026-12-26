@@ -10,7 +10,7 @@ final class Settings {
     private static final Gson JSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     SuiteData suite=new SuiteData();
-    boolean updates=true;
+    boolean updates=true, animations=true;
     String skippedRelease="";
     boolean enabled = true, autoHomes = true, autoPages = true, hints = true;
     MacroFonts.Face face=MacroFonts.Face.REGULAR;

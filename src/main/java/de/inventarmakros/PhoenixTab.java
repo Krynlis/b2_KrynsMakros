@@ -11,7 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.PlayerInfo;
 
-/** Opt-in presence. Only the local player's daily tag goes to the service. */
+/** Only participating players exchange daily tags and see the tab indicator. */
 public final class PhoenixTab {
     static final String ENDPOINT="https://server.blame-two.de/kryns-makros/v1";
     private static final long HEARTBEAT=480_000, TAB_INTERVAL=60_000, TTL=720_000;
@@ -109,12 +109,14 @@ public final class PhoenixTab {
         return true;
     }
     private boolean listed(UUID id){
-        if(id.equals(me))return true;
         if(Inventarmakros.now()>=expires)return false;
         return matches.computeIfAbsent(id,key->members.contains(tag(key,day))||members.contains(tag(key,day-1)));
     }
     public static void draw(GuiGraphicsExtractor graphics,int x,int y,PlayerInfo player){
-        if(current!=null&&current.listed(player.getProfile().id()))
-            Ui.tabLogo(graphics,x,y,Inventarmakros.instance.settings.theme);
+        if(current==null)return;
+        var mc=Minecraft.getInstance();
+        UUID id=player.getProfile().id();
+        boolean own=mc.player!=null ? id.equals(mc.player.getUUID()) : id.equals(mc.getUser().getProfileId());
+        if(own || current.listed(id)) Ui.tabLogo(graphics,x,y);
     }
 }

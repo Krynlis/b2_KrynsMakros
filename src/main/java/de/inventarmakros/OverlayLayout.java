@@ -49,13 +49,15 @@ record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
         if (!grouped()) return new Pets(new Box(toolsWidth+2,14,30,BUTTON_H),null,List.of());
         var m=metrics(height);
         int pad=m.pad(),step=m.step(),gap=m.gap(),w=84;
-        var rail=new Box(0,0,2*w+2*pad+gap,2*pad+2*step+BUTTON_H);
+        var rail=new Box(0,0,2*w+2*pad+gap,2*pad+3*step+BUTTON_H);
         var menu=rail.part(rail.w()-pad-42,pad,42,BUTTON_H);
         return new Pets(menu,rail,List.of(
             new Action(rail.part(pad,pad+step,w,BUTTON_H),Icon.FLAG,"Rufen","petcall"),
             new Action(rail.part(pad+w+gap,pad+step,w,BUTTON_H),Icon.UNDO,"Wegschicken","petsa"),
             new Action(rail.part(pad,pad+2*step,w,BUTTON_H),Icon.BOOK,"Status","petinfo"),
-            new Action(rail.part(pad+w+gap,pad+2*step,w,BUTTON_H),Icon.BAG,"Inventar","petinventory")));
+            new Action(rail.part(pad+w+gap,pad+2*step,w,BUTTON_H),Icon.BAG,"Inventar","petinventory"),
+            new Action(rail.part(pad,pad+3*step,w,BUTTON_H),Icon.CHEST,"Lager","psw"),
+            new Action(rail.part(pad+w+gap,pad+3*step,w,BUTTON_H),Icon.PLANT,"Skilltree","pcst")));
     }
 
     record Controls(List<Action> actions,Box filters,int filterRows,int filterHeight,int chatTop,

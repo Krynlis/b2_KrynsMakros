@@ -33,7 +33,7 @@ final class UpdateHint {
     static final Release NONE=new Release("","");
     private Release newer=NONE;
     private String dismissed="";
-    private boolean running;
+    private boolean running,askedPhoenix;
     private long next=Long.MIN_VALUE;
 
     UpdateHint(Inventarmakros mod){this.mod=mod;}
@@ -103,6 +103,12 @@ final class UpdateHint {
     void register(){
         ClientTickEvents.END_CLIENT_TICK.register(mc->{
             if(!(mc.gui.screen() instanceof TitleScreen title)||mc.gui.overlay()!=null||!mc.isWindowActive())return;
+            // The profile decision takes priority over an available update, even with updates disabled.
+            if(!askedPhoenix && mod.config().suite.askPhoenix()){
+                askedPhoenix=true;
+                mc.gui.setScreen(new PhoenixChoice(mod,title));
+                return;
+            }
             check(mc);
             if(!show(newer.tag(),dismissed,mod.config()))return;
             // Do not reopen on a resize, on return from the browser, or after disconnecting.

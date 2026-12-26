@@ -10,8 +10,8 @@ import net.minecraft.network.chat.Component;
 import static de.inventarmakros.Ui.*;
 
 final class ConfigScreen extends Screen {
-    private static final String[] TABS={"Allgemein","Filter","Warps","Sortierung","Inventare","mcMMO"};
-    private static final int INVENTORIES=4, MCMMO=5, PER_PAGE=12;
+    private static final String[] TABS={"Allgemein","Filter","Warps","Sortierung","Inventare","mcMMO","Phoenix"};
+    private static final int INVENTORIES=4, MCMMO=5, PHOENIX=6, PER_PAGE=12;
     private static final int PAGES=Math.ceilDiv(InventoryKind.ALL.size(),PER_PAGE);
     private static final String[] SWITCHES={"Makros auf BlocksTal.de","Homes per Tab laden","Alle Warp-Seiten abrufen","Hinweise unter dem Inventar"};
     private final Screen parent;
@@ -90,7 +90,23 @@ final class ConfigScreen extends Screen {
         stopEditing();
     }
 
-    private Box tab(int i) { return card.control(9+48*i,26,46); }
+    private Box tab(int i) {
+        int start=i*288/TABS.length;
+        return card.control(9+start,26,(i+1)*288/TABS.length-start-GAP);
+    }
+
+    private void drawPhoenix(Ui ui) {
+        var d=draft.suite;
+        ui.setting(toggle(0),"Phoenix anzeigen und teilen",d.phoenix);
+        ui.logo(card.x()+10,card.y()+67);
+        ui.heading(card.part(35,67,256,20),d.phoenix?"Gegenseitige Erkennung":"Phoenix ausgeschaltet");
+        ui.fill(card.part(9,102,286,1),BORDER);
+        ui.small("Nur wer den Phoenix aktiviert, sieht andere Teilnehmer und wird erkannt.",card.x()+11,card.y()+110,282,TEXT);
+        ui.small("Krynlis betreibt server.blame-two.de. Der Dienst sieht deine IP,",card.x()+11,card.y()+123,282,MUTED);
+        ui.small("eine tägliche Kennung aus deiner UUID und eine Sitzungskennung.",card.x()+11,card.y()+135,282,MUTED);
+        ui.small("Der Eintrag gilt 12 Minuten ab der letzten Meldung.",card.x()+11,card.y()+147,282,MUTED);
+        ui.small("Du kannst das Teilen hier jederzeit wieder ausschalten.",card.x()+11,card.y()+159,282,MUTED);
+    }
     private Box mmo(int index) {
         return index==3||index==5?card.control(index==3?9:153,98,142):card.control(index==2 || index==4?153:9,
             index==0 || index==4?47:64,142);
@@ -153,7 +169,8 @@ final class ConfigScreen extends Screen {
     private Box orderRow(Settings.Kind kind) { return card.part(9,74+32*kind.ordinal(),286,29); }
     private Box reset(Settings.Kind kind) { return orderRow(kind).control(185,8,97); }
     private Box row(int i) { return card.part(8,51+20*i,274,19); }
-    private Box toggle(int i) { return card.control(9,45+i*(BUTTON_H+GAP),286); }
+    private Box toggle(int i) { return card.control(9,45+i*(BUTTON_H+GAP),i==3?176:286); }
+    private Box motionSwitch() { return card.control(188,45+3*(BUTTON_H+GAP),107); }
     private List<Slider> sliders() {
         return switch (tab) {
             case 0 -> Slider.GENERAL;
@@ -227,6 +244,7 @@ final class ConfigScreen extends Screen {
         if (tab==0) {
             boolean[] values={draft.enabled,draft.autoHomes,draft.autoPages,draft.hints};
             for (int i=0;i<SWITCHES.length;i++) ui.setting(toggle(i),SWITCHES[i],values[i]);
+            ui.setting(motionSwitch(),"Animationen",draft.animations);
             Box choose=toggle(4);
             ui.buttonBase(choose);
             ui.fit(choose.part(5,0,112,choose.h()),"Schriftart",TEXT,BODY);
@@ -261,6 +279,9 @@ final class ConfigScreen extends Screen {
             drawInventories(ui);
         } else if (tab==MCMMO) {
             drawMmo(g,ui);
+        } else if (tab==PHOENIX) {
+            drawPhoenix(ui);
+            info=mod.active()?"Aktuelle Verbindung · "+PhoenixTab.status():"Nur auf BlocksTal.de aktiv";
         } else if (tab==3) {
             ui.small("Im Inventar mit gedrücktem Mausrad verschieben.",card.x()+11,card.y()+55,282,TEXT);
             for (Settings.Kind kind:Settings.Kind.values()) {
@@ -361,6 +382,8 @@ final class ConfigScreen extends Screen {
             draft.skillProgress=new LinkedHashMap<>(mod.config().skillProgress);
             var latest=mod.config().copy().suite;
             latest.layouts=draft.suite.layouts;
+            latest.phoenix=draft.suite.phoenix;
+            latest.phoenixChoice=draft.suite.phoenixChoice;
             draft.suite=latest;
             if (mod.save(draft)) onClose();
             else error="Speichern fehlgeschlagen. Siehe Log.";
@@ -374,9 +397,12 @@ final class ConfigScreen extends Screen {
             if (toggle(1).has(x,y)) draft.autoHomes=!draft.autoHomes;
             if (toggle(2).has(x,y)) draft.autoPages=!draft.autoPages;
             if (toggle(3).has(x,y)) draft.hints=!draft.hints;
+            if (motionSwitch().has(x,y)) draft.animations=!draft.animations;
             if (toggle(4).has(x,y)) draft.face=draft.face.next();
         } else if (tab==INVENTORIES) {
             clickInventories(x,y);
+        } else if (tab==PHOENIX) {
+            if(toggle(0).has(x,y))draft.suite.sharePhoenix(!draft.suite.phoenix);
         } else if (tab==MCMMO) {
             if (mmo(0).has(x,y)) draft.mcLevels=!draft.mcLevels;
             if (mmo(1).has(x,y)) draft.mcCooldowns=!draft.mcCooldowns;
@@ -424,7 +450,7 @@ final class ConfigScreen extends Screen {
             s.step(draft,(int)Math.signum(dy));
             return true;
         }
-        if (tab==0 || tab==3 || tab==MCMMO || !card.has(x,y)) return false;
+        if (tab==0 || tab==3 || tab==MCMMO || tab==PHOENIX || !card.has(x,y)) return false;
         wheel+=dy;
         int n=(int)wheel;
         wheel-=n;

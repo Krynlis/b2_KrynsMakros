@@ -352,8 +352,8 @@ final class ToolMenu extends OverlayDialog {
             case 13->keys();
             case 14->{
                 row("Tab-Liste · server.blame-two.de sieht IP und tägliche Kennung");
-                toggle("Phoenix anzeigen und teilen · "+PhoenixTab.status(),d.phoenix,()->{
-                    d.phoenix=!d.phoenix;
+                toggle("Phoenix mit anderen teilen · "+PhoenixTab.status(),d.phoenix,()->{
+                    d.sharePhoenix(!d.phoenix);
                     PhoenixTab.sync(mod);
                 });
                 toggle("Rework Chat",d.reworkChat,()->d.reworkChat=!d.reworkChat);

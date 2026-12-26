@@ -325,7 +325,7 @@ public final class Checks {
 
     private static void iconMasks() throws Exception {
         String path="/assets/inventarmakros/textures/gui/";
-        for (String id:List.of("overlay","cube","smithing","banknote","palette","github","icephoenix","wing","clock","settings")) {
+        for (String id:List.of("overlay","cube","smithing","banknote","palette","github","wing","clock","settings")) {
             try (var source=Ui.class.getResourceAsStream(path+id+".png");
                  var tint=Ui.class.getResourceAsStream(path+id+"_mask.png")) {
                 var art=javax.imageio.ImageIO.read(Objects.requireNonNull(source));
@@ -339,7 +339,7 @@ public final class Checks {
                         throw new AssertionError("Ungültige Symbolmaske: "+id);
                     if ((c>>>24)>0 && (c&255)<255) depth=true;
                 }
-                eq(Set.of("banknote","palette","icephoenix").contains(id),depth);
+                eq(Set.of("banknote","palette").contains(id),depth);
             }
         }
     }
@@ -572,7 +572,7 @@ public final class Checks {
                 boxes.add(pets.menu());
                 if (layout.grouped()) {
                     eq(false,overlap(pets.rail(),chat.panel()));
-                    eq(List.of("petcall","petsa","petinfo","petinventory"),
+                    eq(List.of("petcall","petsa","petinfo","petinventory","psw","pcst"),
                         pets.actions().stream().map(OverlayLayout.Action::command).toList());
                     for (var pet:pets.actions()) {
                         var b=pet.box();
@@ -1866,6 +1866,58 @@ public final class Checks {
     }
 
     public static void main(String[] args) throws Exception {
+        if(Arrays.equals(args,new String[]{"phoenix"})){
+            var file=java.nio.file.Files.createTempFile("phoenix-profile",".json");
+            try {
+                var defaults=new Settings().suite;
+                eq(true,defaults.askPhoenix());
+                eq(false,defaults.phoenix);
+                java.nio.file.Files.writeString(file,"{\"suite\":{\"phoenix\":false}}");
+                var cfg=Settings.load(file);
+                eq(true,cfg.suite.askPhoenix());
+                eq(false,cfg.suite.phoenix);
+                cfg.suite.sharePhoenix(false);
+                cfg.save(file);
+                eq(false,Settings.load(file).suite.askPhoenix());
+                cfg.suite.sharePhoenix(true);
+                eq(true,cfg.copy().suite.phoenix);
+                eq(false,cfg.suite.askPhoenix());
+                cfg.suite.sharePhoenix(false);
+                cfg.save(file);
+                eq(false,Settings.load(file).suite.askPhoenix());
+                eq(false,Settings.load(file).suite.phoenix);
+                java.nio.file.Files.writeString(file,"{\"suite\":{\"phoenix\":true}}");
+                var joined=Settings.load(file).suite;
+                eq(false,joined.askPhoenix());
+                eq(true,joined.phoenix);
+                var art=Ui.class.getResource("/assets/inventarmakros/textures/gui/icephoenix.png");
+                var logo=javax.imageio.ImageIO.read(Objects.requireNonNull(art));
+                int blue=0;
+                for(int y=0;y<logo.getHeight();y++)for(int x=0;x<logo.getWidth();x++){
+                    int c=logo.getRGB(x,y);
+                    if((c>>>24)>128 && (c&255)>(c>>16&255)+40)blue++;
+                }
+                eq(true,blue>100);
+            } finally {java.nio.file.Files.deleteIfExists(file);}
+            var motion=new UiMotion();
+            var b=new Ui.Box(1,2,30,12);
+            motion.begin(100,1,true);
+            eq(0f,motion.sample(UiMotion.Kind.BUTTON,b,1));
+            eq(0.3f,motion.sample(UiMotion.Kind.BAR,b,0.3f));
+            motion.begin(157,1,true);
+            float hover=motion.sample(UiMotion.Kind.BUTTON,b,1);
+            eq(true,hover>0 && hover<1);
+            eq(hover,motion.sample(UiMotion.Kind.BUTTON,b,0));
+            eq(0.3f,motion.sample(UiMotion.Kind.BAR,b,0.9f));
+            motion.begin(310,1,true);
+            eq(0f,motion.sample(UiMotion.Kind.BUTTON,b,0));
+            eq(0.1f,motion.sample(UiMotion.Kind.BAR,b,0.1f));
+            motion.begin(311,1,false);
+            eq(1f,motion.sample(UiMotion.Kind.BUTTON,b,1));
+            shortcuts();
+            System.out.println("Phoenix + UI transitions + Pet layout OK");
+            return;
+        }
         if(Arrays.equals(args,new String[]{"chat"})){
             var cfg=new Settings();
             eq(false,cfg.suite.reworkChat);

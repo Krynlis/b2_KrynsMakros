@@ -46,9 +46,15 @@ Klicke unten rechts auf das **Zahnrad links neben der Farbpalette**. Hier findes
 
 Das Zahnrad gehört zur Makroleiste. Falls du die Leiste überall deaktivierst, kannst du sie in Mod Menu wieder einschalten.
 
+## Animationen
+
+Unter **Einstellungen → Allgemein → Animationen** schaltest du die Übergänge für Schaltflächen, Listen, Schalter und Fortschrittsbalken ein oder aus. Die Klickflächen bleiben an ihrem Platz. Die Werte und laufende Countdown-Anzeigen aktualisieren sich sofort.
+
 ## Phoenix in der Tab-Liste
 
-Öffne **Inventar → Übersicht → Chat & Hinweise → Phoenix anzeigen und teilen**. Die Funktion ist standardmäßig ausgeschaltet. Wenn du sie einschaltest, sehen andere Teilnehmer auf BlocksTal den Phoenix vor deinem Spielerkopf. Du siehst deinen eigenen Phoenix und die gemeldeten Teilnehmer. Bei zu schmalen Spalten entfällt das Symbol, damit die Namen lesbar bleiben.
+Beim ersten Start fragt dich die Mod im Hauptmenü, ob du den blauen Phoenix möchtest. Hast du ihn schon in einer früheren Version aktiviert, bleibt er eingeschaltet. **Ja, Phoenix aktivieren** und **Nein, danke** speichern die Wahl für dein Minecraft-Profil. Mit **Esc** verschiebst du die Entscheidung bis zum nächsten Spielstart. Der [Link zu den Nutzungsbedingungen und zum Datenschutz](Nutzungsbedingungen.md) speichert keine Entscheidung.
+
+Ändere deine Wahl über **Inventar → Zahnrad → Phoenix → Speichern** oder **Mod Menu → Kryn´s Makros → Einstellungen → Phoenix**. Der Schnellschalter unter **Übersicht → Chat & Hinweise** bleibt verfügbar. Nur Teilnehmer sehen ihren eigenen Phoenix und die anderen gemeldeten Teilnehmer auf BlocksTal. Das Logo bleibt bei jedem Theme blau. Bei zu schmalen Spalten entfällt das Symbol, damit die Namen lesbar bleiben.
 
 Die Erkennung nutzt den HTTPS-Dienst unter `server.blame-two.de/kryns-makros/v1`. Der Server sieht deine IP-Adresse. Die Mod überträgt eine täglich wechselnde Kennung aus deiner Minecraft-UUID und eine zufällige Sitzungskennung. Wer deine UUID kennt, kann die Tageskennung zuordnen. Namen, Chat, Inventar und fremde UUIDs bleiben lokal. Die Mod vergleicht die Liste der gemeldeten Kennungen auf deinem Rechner. Das Symbol beruht auf einer freiwilligen Meldung und ist kein Identitätsnachweis.
 
@@ -183,7 +189,7 @@ Fehlt eine Sorte, schaltet der Baumix auf **aus** und meldet das fehlende Materi
 
 ## MyPet
 
-Oben links im Inventar rufst du dein Pet mit **Rufen** (`/petcall`) und schickst es mit **Wegschicken** (`/petsa`) zurück. **Status** (`/petinfo`) zeigt seine Daten, **Inventar** (`/petinventory`) öffnet seinen Rucksack. Über **Mehr** oder einen Rechtsklick kommst du zum MyPet-Menü mit Lager, Skilltree und Shop. Auf schmalen Bildschirmen öffnet **MyPet** das gemeinsame Menü.
+Oben links im Inventar rufst du dein Pet mit **Rufen** (`/petcall`) und schickst es mit **Wegschicken** (`/petsa`) zurück. **Status** (`/petinfo`) zeigt seine Daten, **Inventar** (`/petinventory`) öffnet seinen Rucksack. Die dritte Reihe öffnet **Lager** (`/psw`) und **Skilltree** (`/pcst`). Über **Mehr** oder einen Rechtsklick erreichst du das MyPet-Menü mit dem Shop. Auf schmalen Bildschirmen öffnet **MyPet** das gemeinsame Menü.
 
 ## Rework Chat
 
