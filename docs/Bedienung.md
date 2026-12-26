@@ -10,6 +10,11 @@ Links kannst du [im Inventar chatten](#inventarchat). Rechts sendest du per Klic
 
 Öffne im Inventar oben mittig die **[Übersicht](Version-2.md)**. Dort findest du 16 Werkzeuge in vier Gruppen. Plane zum Beispiel einen Weg, übernimm die fehlenden Blöcke in die Einkaufsliste und suche direkt nach Shops. Mit einem Rechtsklick auf **Übersicht** wechselst du zu den HUD-Profilen.
 
+### Einführung und Wetter
+
+- **Inventar → Übersicht → Einführung** startet die Tour. Mit den Pfeiltasten wechselst du zwischen den Schritten. Mit **Esc** beendest du die Tour. Die markierten Buttons lösen währenddessen keine Befehle aus.
+- **Zahnrad → Allgemein → Regen & Schnee** ändert die Größe von Flocken und Tropfen in 5-%-Schritten. Ganz links blendest du sie aus, ganz rechts siehst du die Originalgröße deines Ressourcenpakets. Klicke anschließend auf **Speichern**. Wettergeräusche und Serverwetter bleiben unverändert.
+
 ### Update im Hauptmenü
 
 Bei einer neueren stabilen Version mit passender JAR erscheint der Hinweis mittig im Minecraft-Hauptmenü. Unter **Änderungen** liest du ab Version 2.0.1 direkt die Stichpunkte des GitHub-Releases. Bei längeren Listen kannst du das Mausrad nutzen, den Scrollbalken ziehen oder mit **Bild ↑** und **Bild ↓** blättern. **Pos1** und **Ende** springen an den Anfang und ans Ende. Die drei Aktionen bleiben sichtbar.
