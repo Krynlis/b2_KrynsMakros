@@ -83,13 +83,19 @@ final class ConfigScreen extends Screen {
     }
 
     private Box tab(int i) { return card.control(9+48*i,26,46); }
-    private Box mmo(int index) { return card.control(9,47+17*index,286); }
+    private Box mmo(int index) {
+        return index==3?card.control(9,98,286):card.control(index==2 || index==4?153:9,
+            index==0 || index==4?47:64,142);
+    }
+    private Box ordering(Settings.SkillOrder order) { return card.control(9+order.ordinal()*58,81,54); }
     private Box moveHud() { return card.control(9,177,116); }
     private Box hudPreview() { return card.part(132,146,163,45); }
     private void drawMmo(GuiGraphicsExtractor g,Ui ui) {
         ui.setting(mmo(0),"Skill-Level im Spiel",draft.mcLevels);
         ui.setting(mmo(1),"Abklingzeiten im Spiel",draft.mcCooldowns);
-        ui.setting(mmo(2),"mcMMO automatisch abfragen",draft.mcAuto);
+        ui.setting(mmo(4),"XP-Balken",draft.mcXp);
+        ui.setting(mmo(2),"Automatisch abfragen",draft.mcAuto);
+        for (var order:Settings.SkillOrder.values()) ui.choice(ordering(order),order.label,draft.mcOrder==order);
         ui.setting(mmo(3),"Server-Sidebar ausblenden",draft.hideSidebar);
         ui.fill(card.part(9,113,286,1),BORDER);
         for (Slider slider:sliders()) drawSlider(ui,slider);
@@ -333,6 +339,7 @@ final class ConfigScreen extends Screen {
             draft.homes=new ArrayList<>(mod.config().homes);
             draft.warps=new ArrayList<>(mod.config().warps);
             draft.skillLevels=new LinkedHashMap<>(mod.config().skillLevels);
+            draft.skillProgress=new LinkedHashMap<>(mod.config().skillProgress);
             if (mod.save(draft)) onClose();
             else error="Speichern fehlgeschlagen. Siehe Log.";
             return true;
@@ -353,6 +360,8 @@ final class ConfigScreen extends Screen {
             if (mmo(1).has(x,y)) draft.mcCooldowns=!draft.mcCooldowns;
             if (mmo(2).has(x,y)) draft.mcAuto=!draft.mcAuto;
             if (mmo(3).has(x,y)) draft.hideSidebar=!draft.hideSidebar;
+            if (mmo(4).has(x,y)) draft.mcXp=!draft.mcXp;
+            for (var order:Settings.SkillOrder.values()) if (ordering(order).has(x,y)) draft.mcOrder=order;
             if (moveHud().has(x,y) || hudPreview().has(x,y)) {
                 placement=new McMmoEditor(draft,mod.mmo.data,mod.mmo.defaultTop(minecraft),
                     width,height,Inventarmakros.now(),hudPreview().has(x,y));

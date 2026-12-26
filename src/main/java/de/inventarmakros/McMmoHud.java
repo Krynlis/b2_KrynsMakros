@@ -1,6 +1,7 @@
 package de.inventarmakros;
 
 import java.util.*;
+import de.inventarmakros.mixin.BossBarsAccessor;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -16,6 +17,8 @@ final class McMmoHud {
     private long nextRead,saveAt;
     private boolean sending;
     private Objective automaticBoard;
+    private record Bar(String title,float value) {}
+    private final Map<UUID,Bar> observed=new HashMap<>();
 
     McMmoHud(Inventarmakros mod) { this.mod=mod; }
 
@@ -36,6 +39,7 @@ final class McMmoHud {
     }
 
     void reset() {
+        observed.clear();
         if (mod.settings!=null && mod.settings.enabled) flush();
         saveAt=0;
         data.reset();
@@ -82,10 +86,17 @@ final class McMmoHud {
             Objective objective=team==null?null:team.getColor().map(c->board.getDisplayObjective(c.displaySlot())).orElse(null);
             if (objective==null) objective=board.getDisplayObjective(DisplaySlot.SIDEBAR);
             read(objective,now);
+            if (cfg.mcLevels) readBars((BossBarsAccessor)mc.gui.hud.getBossOverlay());
+            else observed.clear();
         }
         if (cfg.mcLevels && !data.levels.equals(cfg.skillLevels)) {
             cfg.skillLevels=new LinkedHashMap<>(data.levels);
-            if (saveAt==0) saveAt=now+1500;
+            if (saveAt==0 || saveAt>now+1500) saveAt=now+1500;
+        }
+        if (cfg.mcLevels && !data.progress.equals(cfg.skillProgress)) {
+            cfg.skillProgress=new LinkedHashMap<>(data.progress);
+            // Batch XP-only changes while mining or chopping, and flush on disconnect.
+            if (saveAt==0) saveAt=now+20000;
         }
         if (saveAt!=0 && now>=saveAt) flush();
         if (mc.gui.screen()!=null || !mc.player.chatAbilities().canSendCommands()) return;
@@ -94,6 +105,15 @@ final class McMmoHud {
         sending=true;
         try { mc.player.connection.sendCommand(query); }
         finally { sending=false; }
+    }
+
+    void readBars(BossBarsAccessor overlay) {
+        var bars=overlay.inventarmakros$bars();
+        observed.keySet().retainAll(bars.keySet());
+        bars.forEach((id,event)->{
+            var sample=new Bar(event.getName().getString(),event.getProgress());
+            if (!sample.equals(observed.put(id,sample))) data.experienceBar(sample.title(),sample.value());
+        });
     }
 
     void read(Objective objective,long now) {
@@ -143,7 +163,9 @@ final class McMmoHud {
     // Layout in unscaled GUI units, measured before placing the combined HUD.
     record Layout(float scale,int columns,int rows,int cell,int line,int clockLine) {
         int width() { return columns*cell+6; }
-        int height(int clocks) { return fixed(rows,clocks)+rows*line+clocks*clockLine; }
+        int levelHeight() { return rows==0?0:17+rows*line; }
+        int timerTop() { return rows==0?0:levelHeight()+2; }
+        int height(int clocks) { return clocks==0?levelHeight():timerTop()+clocks*clockLine+5; }
         private static int fixed(int rows,int clocks) {
             return (rows>0?17:0)+(clocks>0?5:0)+(rows>0 && clocks>0?2:0);
         }
@@ -172,12 +194,20 @@ final class McMmoHud {
         ui.right(row.part(72,0,24,row.h()),value,ACCENT,BODY);
     }
 
-    private static void skill(Ui ui,Box row,String skill,String value,boolean bright) {
+    private static void skill(Ui ui,Box row,String skill,String value,boolean bright,Double xp) {
         if (bright) {
             ui.fill(row,0x3828524B);
             ui.fill(row.part(0,0,1,row.h()),ACCENT);
         }
-        ui.fit(row.part(3,0,row.w()-29,row.h()),skill,bright?HIGHLIGHT:TEXT,CAPTION);
+        int textHeight=row.h();
+        if (xp!=null) {
+            int width=row.w()-29;
+            int filled=(int)Math.round(xp*width);
+            textHeight--;
+            ui.fill(row.part(3,textHeight,width,1),0x38FFFFFF);
+            if (filled>0) ui.fill(row.part(3,textHeight,filled,1),bright?HIGHLIGHT:ACCENT);
+        }
+        ui.fit(row.part(3,0,row.w()-29,textHeight),skill,bright?HIGHLIGHT:TEXT,CAPTION);
         ui.right(row.part(row.w()-26,0,23,row.h()),value,ACCENT,BODY);
     }
 
@@ -189,8 +219,8 @@ final class McMmoHud {
         try {
             pose.translate(area.x()+(area.w()-102*zoom)/2,area.y()+(area.h()-27*zoom)/2).scale(zoom);
             ui.rounded(new Box(0,0,102,27),cfg.mcPanelColor());
-            timer(ui,new Box(0,2,102,13),"Baumfäller","2:32");
-            skill(ui,new Box(3,15,96,10),"Holzfällen","96",false);
+            skill(ui,new Box(3,2,96,10),"Holzfällen","96",false,cfg.mcXp?0.65:null);
+            timer(ui,new Box(0,12,102,13),"Baumfäller","2:32");
         } finally { pose.popMatrix(); }
     }
 
@@ -210,26 +240,28 @@ final class McMmoHud {
         pose.pushMatrix();
         try {
             pose.translate(box.x()+box.w(),box.y()).scale(frame.layout().scale());
-            drawPanels(ui,frame.layout(),data,frame.clocks(),cfg.mcPanelColor(),now);
+            drawPanels(ui,frame.layout(),data,frame.clocks(),cfg,now);
         } finally { pose.popMatrix(); }
     }
 
-    private static void drawPanels(Ui ui,Layout layout,McMmo data,int clocks,int backdrop,long now) {
-        int y=0;
+    private static void drawPanels(Ui ui,Layout layout,McMmo data,int clocks,Settings cfg,long now) {
+        int backdrop=cfg.mcPanelColor();
+        if (layout.rows()>0) drawLevels(ui,layout,data,cfg,now,backdrop);
         if (clocks>0) {
             int clockH=layout.clockLine();
-            Box card=new Box(-102,0,102,clocks*clockH+5);
+            Box card=new Box(-102,layout.timerTop(),102,clocks*clockH+5);
             ui.rounded(card,backdrop);
             int i=0;
             for (var entry:data.timers.entrySet()) {
                 timer(ui,card.part(0,2+(i++)*clockH,102,clockH),entry.getKey(),entry.getValue().text(now));
             }
-            y=card.h()+2;
         }
+    }
+
+    private static void drawLevels(Ui ui,Layout layout,McMmo data,Settings cfg,long now,int backdrop) {
         int rows=layout.rows();
-        if (rows==0) return;
         int w=layout.width(),cell=layout.cell(),line=layout.line();
-        Box panel=new Box(-w,y,w,rows*line+17);
+        Box panel=new Box(-w,0,w,layout.levelHeight());
         ui.rounded(panel,backdrop);
         ui.fit(panel.part(6,1,44,12),"mcMMO",ACCENT,BODY);
         Integer total=data.levels.get(McMmo.POWER);
@@ -237,11 +269,11 @@ final class McMmoHud {
         ui.fill(panel.part(5,13,w-10,1),BORDER);
         if (layout.columns()==2) ui.fill(panel.part(w/2,16,1,rows*line-1),BORDER);
         int i=0;
-        for (String name:McMmo.ORDER) {
+        for (String name:data.ordered(cfg.mcOrder)) {
             Integer level=data.levels.get(name);
             if (level==null) continue;
             Box row=panel.part(3+i/rows*cell,15+i%rows*line,cell,line);
-            skill(ui,row,name,level.toString(),data.highlight(name,now));
+            skill(ui,row,name,level.toString(),data.highlight(name,now),cfg.mcXp?data.progress.get(name):null);
             i++;
         }
     }

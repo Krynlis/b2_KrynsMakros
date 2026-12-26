@@ -23,7 +23,15 @@ final class Settings {
     static final int DEFAULT_MC_OPACITY=80;
     int mcScale=100,mcOpacity=DEFAULT_MC_OPACITY;
     McMmoHud.Position mcPosition; // null keeps automatic placement below status effects.
+    boolean mcXp=true;
+    enum SkillOrder {
+        DEFAULT("Standard"), LOW("Level ↑"), HIGH("Level ↓"), AZ("Name A–Z"), ZA("Name Z–A");
+        final String label;
+        SkillOrder(String label) { this.label=label; }
+    }
+    SkillOrder mcOrder=SkillOrder.DEFAULT;
     Map<String,Integer> skillLevels=new LinkedHashMap<>();
+    Map<String,Double> skillProgress=new LinkedHashMap<>();
     int mixSlot=-1;
     MixProfiles mixes=new MixProfiles();
     private Map<String,Integer> materials; // Single mix in versions through 1.7.2, read once on upgrade.
@@ -99,6 +107,8 @@ final class Settings {
         if (s == null) throw new IOException("Leere Konfigurationsdatei");
         // Gson maps the old PACK setting and unknown font names to null.
         if (s.skillLevels==null) s.skillLevels=new LinkedHashMap<>();
+        if (s.skillProgress==null) s.skillProgress=new LinkedHashMap<>();
+        if (s.mcOrder==null) s.mcOrder=SkillOrder.DEFAULT;
         if (s.face==null) s.face=MacroFonts.Face.REGULAR;
         if (s.theme==null) s.theme=Theme.CLASSIC;
         s.scale=Math.clamp(s.scale,50,150);

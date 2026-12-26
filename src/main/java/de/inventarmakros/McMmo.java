@@ -44,9 +44,15 @@ final class McMmo {
         for (String key:keys) names.put(Rules.key(key),display);
     }
     static final List<String> ORDER=SKILLS.values().stream().distinct().filter(s->!s.equals(POWER)).toList();
+    private static final List<String> ALPHABETICAL=ORDER.stream()
+        .sorted(java.text.Collator.getInstance(Locale.GERMAN)).toList();
     private static final Pattern CODES=Pattern.compile("§.");
     private static final Pattern PREFIX=Pattern.compile("(?iu)^(?:\\[\\s*mcMMO\\s*]|\\(mcMMO\\))\\s*");
     private static final String NAME="([\\p{L} .\\-]{2,36}?)", NUMBER="(\\d{1,3}(?:[.,]\\d{3}){1,2}|\\d{1,8})";
+    private static final Pattern XP=Pattern.compile("(?iu)\\b(?:XP|Erfahrung)\\s*:?\\s*[(\\[]?\\s*"+NUMBER+"\\s*/\\s*"+NUMBER+"(?![\\d.,])");
+    private static final Pattern XP_TITLE=Pattern.compile("(?iu)"+NAME+"\\s+(?:Level|Lvl|Lv)\\s*[.:]?\\s*"+NUMBER+
+        "(?:\\s+\\d+(?:[.,]\\d+)?\\s*%)?(?:\\s*\\(\\s*"+NUMBER+"\\s*/\\s*"+NUMBER+"\\s*\\))?");
+    private static final Pattern BOARD_NUMBER=Pattern.compile(NUMBER);
     private static final Pattern LEVEL=Pattern.compile("(?iu)"+NAME+" (?:erhöht auf|increased to) "+NUMBER+"[.!]?");
     private static final Pattern STAT=Pattern.compile("(?iu)"+NAME+"\\s*[:»|\\-]?\\s*(?:\\b(?:Level|Lvl)[: ]+)?"+NUMBER+
         "(?:\\s*(?:XP|Erfahrung|Höchstlevel|Max Level|Level Cap)\\b.*)?");
@@ -68,6 +74,10 @@ final class McMmo {
     }
 
     final Map<String,Integer> levels=new LinkedHashMap<>();
+    final Map<String,Double> progress=new LinkedHashMap<>();
+    private Settings.SkillOrder lastOrder;
+    private List<String> sorted=List.of();
+    private Map<String,Integer> sortedLevels=Map.of();
     final Map<String,Timer> timers=new LinkedHashMap<>();
     private boolean showLevels,showTimers,automatic;
     private long statsDue,timersDue,nextAllowed,statsUntil,timersUntil,quietStats,quietTimers;
@@ -77,6 +87,10 @@ final class McMmo {
 
     void reset() {
         levels.clear();
+        progress.clear();
+        sortedLevels=Map.of();
+        sorted=List.of();
+        lastOrder=null;
         timers.clear();
         lastBoard.clear();
         showLevels=showTimers=automatic=false;
@@ -86,10 +100,14 @@ final class McMmo {
     void configure(Settings cfg,long now) {
         boolean auto=cfg.mcAuto;
         if (cfg.mcLevels && !showLevels) {
+            progress.clear();
             for (var entry:cfg.skillLevels.entrySet()) {
                 Integer value=entry.getValue();
-                if (SKILLS.containsValue(entry.getKey()) && value!=null && value>=0 && value<=999999999)
+                if (SKILLS.containsValue(entry.getKey()) && value!=null && value>=0 && value<=999999999) {
                     levels.put(entry.getKey(),value);
+                    Double ratio=cfg.skillProgress.get(entry.getKey());
+                    if (ratio!=null) setProgress(entry.getKey(),ratio);
+                }
             }
         }
         if (cfg.mcLevels && auto && (!showLevels || !automatic)) statsDue=now+4000;
@@ -143,10 +161,14 @@ final class McMmo {
         return PREFIX.matcher(plain).replaceFirst("").replace("*","").strip();
     }
     static String boardKind(String title) {
-        return switch (Rules.key(clean(title))) {
+        String key=Rules.key(clean(title));
+        return switch (key) {
             case "mcmmo","mcmmo stats","mcmmo statistiken","mcmmo statistik","mcmmo skills","skill-statistik" -> STATS;
             case "mcmmo abklingzeiten","mcmmo cooldowns","mcmmo fähigkeiten cooldowns" -> COOLDOWNS;
-            default -> "";
+            default -> {
+                String skill=lookup(SKILLS,key);
+                yield skill==null || POWER.equals(skill)?"":skill;
+            }
         };
     }
 
@@ -164,6 +186,10 @@ final class McMmo {
     void board(String kind,Map<String,String> rows,long now) {
         Map<String,String> snapshot=new HashMap<>();
         boolean stats=kind.equals(STATS);
+        if (showLevels && ORDER.contains(kind)) {
+            rows.forEach((name,value)->snapshot.put(kind+":"+name,value));
+            if (!snapshot.equals(lastBoard)) skillBoard(kind,rows);
+        }
         if ((stats && showLevels) || (kind.equals(COOLDOWNS) && showTimers)) {
             for (var row:rows.entrySet()) {
                 String name=clean(row.getKey()),value=clean(row.getValue());
@@ -187,8 +213,75 @@ final class McMmo {
         if (!match.matches()) return false;
         String skill=lookup(SKILLS,match.group(1));
         if (skill==null) return false;
-        levels.put(skill,number(match.group(2)));
+        setLevel(skill,number(match.group(2)),false);
+        var xp=XP.matcher(line);
+        if (xp.find()) ratio(skill,number(xp.group(1)),number(xp.group(2)));
         return true;
+    }
+
+    List<String> ordered(Settings.SkillOrder order) {
+        if (order==Settings.SkillOrder.DEFAULT) return ORDER;
+        if (order==Settings.SkillOrder.AZ) return ALPHABETICAL;
+        if (order==Settings.SkillOrder.ZA) return ALPHABETICAL.reversed();
+        // Stable ties are alphabetical. XP updates alone never require a re-sort.
+        if (order!=lastOrder || !levels.equals(sortedLevels)) {
+            Comparator<String> comparator=Comparator.comparingInt(levels::get);
+            if (order==Settings.SkillOrder.HIGH) comparator=comparator.reversed();
+            sorted=ALPHABETICAL.stream().filter(levels::containsKey).sorted(comparator).toList();
+            sortedLevels=Map.copyOf(levels);
+            lastOrder=order;
+        }
+        return sorted;
+    }
+
+    private void setLevel(String skill,int level,boolean updateTotal) {
+        Integer old=levels.put(skill,level);
+        if (old==null || old==level) return;
+        progress.remove(skill);
+        if (updateTotal && earnsXp(skill))
+            levels.computeIfPresent(POWER,(key,power)->Math.max(0,power+level-old));
+    }
+
+    private static boolean earnsXp(String skill) {
+        return !POWER.equals(skill) && !"Bergung".equals(skill) && !"Schmelzen".equals(skill);
+    }
+
+    private void setProgress(String skill,double value) {
+        if (earnsXp(skill) && value>=0 && value<=1) progress.put(skill,value);
+    }
+    private void ratio(String skill,int current,int total) {
+        if (total>0) setProgress(skill,current/(double)total);
+    }
+
+    // The short boss-bar title includes the level, the long one also carries exact XP.
+    void experienceBar(String title,float value) {
+        if (!showLevels) return;
+        var match=XP_TITLE.matcher(clean(title));
+        if (!match.matches()) return;
+        String skill=lookup(SKILLS,match.group(1));
+        if (skill==null || !earnsXp(skill)) return;
+        int level=number(match.group(2));
+        if (level<levels.getOrDefault(skill,0)) return; // A fading bar from before the level-up.
+        setLevel(skill,level,true);
+        if (match.group(3)!=null) ratio(skill,number(match.group(3)),number(match.group(4)));
+        else setProgress(skill,value);
+    }
+
+    // A skill sidebar supplies remaining XP, whereas /mcstats gives the full target.
+    private void skillBoard(String skill,Map<String,String> rows) {
+        int level=-1,current=-1,remaining=-1;
+        for (var row:rows.entrySet()) {
+            String value=clean(row.getValue());
+            if (!BOARD_NUMBER.matcher(value).matches()) continue;
+            switch (Rules.key(clean(row.getKey())).replaceFirst(":$","")) {
+                case "level","lvl" -> level=number(value);
+                case "aktuelle xp","current xp" -> current=number(value);
+                case "verbleibende xp","remaining xp" -> remaining=number(value);
+            }
+        }
+        if (level<levels.getOrDefault(skill,0) || current<0 || remaining<0) return;
+        setLevel(skill,level,true);
+        ratio(skill,current,current+remaining);
     }
 
     private static int number(String value) { return Integer.parseInt(value.replace(",","").replace(".","")); }
@@ -229,9 +322,7 @@ final class McMmo {
                 String skill=lookup(SKILLS,up.group(1));
                 if (skill==null || POWER.equals(skill)) return false;
                 int level=number(up.group(2));
-                Integer old=levels.put(skill,level);
-                if (old!=null && !skill.equals("Bergung") && !skill.equals("Schmelzen"))
-                    levels.computeIfPresent(POWER,(key,power)->Math.max(0,power+level-old));
+                setLevel(skill,level,true);
                 recent=skill;
                 recentUntil=now+4500;
                 return false;

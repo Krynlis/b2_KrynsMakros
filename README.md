@@ -7,7 +7,7 @@ Links kannst du [im Inventar chatten](#inventarchat). Rechts sendest du per Klic
 ![Inventarvorschau von Kryn´s Makros mit Chat links, markiertem fünften Hotbar-Slot und aktivem Baumix unter den Werkstationen rechts neben Homes und Warps](docs/Blockstal-Inventar-Baumix-e9a85808.png)
 
 <p align="center">
-  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.10.2/b2_KrynsMakros-1.10.2%2Bmc26.3.jar"><img src="docs/download-1.10.2.svg" width="384" alt="JAR herunterladen · v1.10.2"></a>
+  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.10.3/b2_KrynsMakros-1.10.3%2Bmc26.3.jar"><img src="docs/download-1.10.3.svg" width="384" alt="JAR herunterladen · v1.10.3"></a>
 </p>
 
 <p align="center">
@@ -26,7 +26,7 @@ Noch nie eine Mod installiert? Die **[Windows-Anleitung](docs/Installation.md)**
 | [Minecraft Launcher](https://www.minecraft.net/de-de/download) | Starte die Java Edition in Version **26.3**. |
 | [Fabric Installer](https://fabricmc.net/use/installer/) | Installiere **Fabric Loader ab 0.20.1** für Minecraft **26.3** im Reiter **Client**. |
 | [Fabric API 0.170.0+26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) | Erforderliche Bibliothek. Lege die JAR in den Ordner `mods`. |
-| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.10.2/b2_KrynsMakros-1.10.2%2Bmc26.3.jar) | Lege `b2_KrynsMakros-1.10.2+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
+| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.10.3/b2_KrynsMakros-1.10.3%2Bmc26.3.jar) | Lege `b2_KrynsMakros-1.10.3+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) | **Optional für die Einstellungen im Spiel.** Lege die JAR in `mods`. Öffne dann **Mods → Kryn´s Makros → Einstellungen**. |
 
 Der [offizielle Launcher bringt Java mit](https://docs.fabricmc.net/players/installing-java/windows). Falls dein Launcher eine eigene Java-Installation verlangt, verwende [Java 25](https://adoptium.net/temurin/releases/?version=25).
@@ -37,7 +37,7 @@ Beim ersten Start wird die optionale Schrift Archivo Black von Google geladen. H
 
 ## mcMMO beim Spielen
 
-Standardmäßig siehst du oben rechts laufende Abklingzeiten und darunter deine Skill-Level. Bei einem Aufstieg leuchtet die passende Zeile kurz auf. Das HUD verschwindet im Inventar, in Menüs und bei F1. Die Zeit läuft währenddessen weiter.
+Standardmäßig siehst du oben rechts deine Skill-Level und darunter alle laufenden Abklingzeiten. Bei einem Aufstieg leuchtet die passende Zeile kurz auf. Das HUD verschwindet im Inventar, in Menüs und bei F1. Die Zeit läuft währenddessen weiter.
 
 Öffne **Mod Menu → Kryn´s Makros → Einstellungen → mcMMO**. Dort kannst du Level und Timer einzeln ein- oder ausschalten. Mit **Server-Sidebar ausblenden** blendest du das komplette Scoreboard lokal aus. Die Mod kann die empfangenen Werte weiterhin lesen.
 
@@ -47,6 +47,8 @@ Mit **HUD-Größe** stellst du die gesamte Anzeige auf 50 bis 150 % ein. **HUD-D
 
 Die Position bleibt relativ zum verfügbaren Platz gespeichert. Die Vorschau zeigt bei fehlenden Werten Beispiele. Mit **Zurücksetzen → Übernehmen → Speichern** sitzt die Anzeige wieder automatisch oben rechts unter den Effektsymbolen.
 
+- **XP-Balken** zeigen direkt unter jedem Skill-Namen den Fortschritt zum nächsten Level. Die Mod liest die XP aus der Erfahrungsleiste des Servers, aus `/mcstats` und aus der einzelnen Skill-Sidebar. Sie merkt sich den letzten bekannten Wert für das jeweilige Level. Fehlen XP-Daten, bleibt der Balken ausgeblendet. In Mod Menu kannst du alle Balken gemeinsam ausschalten.
+- **Sortierung** lässt sich im selben Reiter wählen. **Level ↑** zeigt kleine Level zuerst, **Level ↓** die höchsten. Bei gleichem Level entscheidet der Name. **Name A–Z** und **Name Z–A** sortieren alphabetisch. **Standard** stellt die ursprüngliche Reihenfolge wieder her.
 - **Level** kommen aus `/mcstats`, der eigenen mcMMO-Statistik und Aufstiegsmeldungen. Die Mod speichert die zuletzt empfangenen Werte je Minecraft-Profil. Der Wert neben **Σ** ist das Gesamtlevel. Job-Level bleiben getrennt.
 - **Timer** übernehmen die Zeit aus `/mccooldown` oder der Meldung über der Hotbar. Bei 152 Sekunden erscheint **Baumfäller 2:32**. Der Timer zählt lokal herunter und verschwindet bei null oder einer Bereitmeldung. **~** kennzeichnet eine Schätzung, wenn der Server nach dem Ende einer Fähigkeit keine Restzeit nennt.
 - **Automatische Abfragen** sind voreingestellt. Beim Verbinden fragt die Mod die eingeschalteten Bereiche einmal ab, beim Aktivieren einer Fähigkeit die Abklingzeiten erneut. Du kannst die Automatik abschalten und die beiden Befehle selbst eingeben. Manuelle Antworten bleiben sichtbar, sofern die Sidebar eingeblendet ist.
@@ -235,7 +237,7 @@ Das [Geldschein-Emoji von Twemoji](https://github.com/jdecked/twemoji/blob/main/
 
 ## Selbst bauen
 
-Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.10.2+mc26.3.jar`.
+Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.10.3+mc26.3.jar`.
 
 ## Veröffentlichungen
 

@@ -2,6 +2,6 @@
   "required": true,
   "package": "de.inventarmakros.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["EffectsMixin", "FontAccessor", "LocalFontMixin", "OverlayFontMixin", "MountAccessor", "HudMixin", "ChatAccessor", "ContainerAccessor", "PlacementMixin", "UseItemMixin"],
+  "client": ["EffectsMixin", "FontAccessor", "LocalFontMixin", "OverlayFontMixin", "MountAccessor", "HudMixin", "BossBarsAccessor", "ChatAccessor", "ContainerAccessor", "PlacementMixin", "UseItemMixin"],
   "injectors": { "defaultRequire": 1 }
 }

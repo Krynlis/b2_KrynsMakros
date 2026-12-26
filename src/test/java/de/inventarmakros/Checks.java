@@ -946,6 +946,68 @@ public final class Checks {
         System.out.println("Block catalog: "+catalog);
     }
 
+    private static void mcMmoExperience() {
+        var cfg=new Settings();
+        var data=new McMmo();
+        data.configure(cfg,1000);
+        data.requested("mcstats",2000,true);
+        eq(true,data.message("Bergbau: 2,100 XP(1.250/5.000)\nHolzfällen: 96 XP(250/500)\nAngeln: 96 XP(0/110)\nZähmen: 0\nGesamtlevel: 2.292","",2200));
+        eq(0.25,data.progress.get("Bergbau"));
+        eq(0.5,data.progress.get("Holzfällen"));
+        eq(0.0,data.progress.get("Angeln"));
+        eq(null,data.progress.get("Zähmen"));
+        eq(null,data.progress.get(McMmo.POWER));
+        eq(List.of("Zähmen","Angeln","Holzfällen","Bergbau"),data.ordered(Settings.SkillOrder.LOW));
+        eq(List.of("Bergbau","Angeln","Holzfällen","Zähmen"),data.ordered(Settings.SkillOrder.HIGH));
+        var az=data.ordered(Settings.SkillOrder.AZ).stream().filter(data.levels::containsKey).toList();
+        eq(List.of("Angeln","Bergbau","Holzfällen","Zähmen"),az);
+        eq(az.reversed(),data.ordered(Settings.SkillOrder.ZA).stream().filter(data.levels::containsKey).toList());
+        eq(McMmo.ORDER,data.ordered(Settings.SkillOrder.DEFAULT));
+        data.experienceBar("§bHolzfällen Level: §696",0.75f);
+        eq(0.75,data.progress.get("Holzfällen"));
+        data.message("Holzfällen erhöht auf 97.","",2550);
+        eq(null,data.progress.get("Holzfällen"));
+        data.experienceBar("Woodcutting Lv.96",0.98f);
+        eq(null,data.progress.get("Holzfällen"));
+        eq(List.of("Bergbau","Holzfällen","Angeln","Zähmen"),data.ordered(Settings.SkillOrder.HIGH));
+        data.experienceBar("Woodcutting Lv.97  12.5% (125/1,000)",0.99f);
+        eq(0.125,data.progress.get("Holzfällen"));
+        data.experienceBar("Woodcutting Lv.97",0.25f);
+        eq(0.25,data.progress.get("Holzfällen"));
+        data.experienceBar("Bergbau Level: 2,101",0.5f);
+        eq(2101,data.levels.get("Bergbau"));
+        eq(2294,data.levels.get(McMmo.POWER));
+        data.message("Bergbau erhöht auf 2.101.","",2600);
+        eq(2294,data.levels.get(McMmo.POWER));
+        eq(0.5,data.progress.get("Bergbau"));
+        data.experienceBar("Wither",0.85f);
+        data.experienceBar("Bergbau Level: 2,101",Float.NaN);
+        data.experienceBar("Bergbau Level: 2,101",-0.1f);
+        data.experienceBar("Smelting Lv.8",1.0f);
+        eq(0.5,data.progress.get("Bergbau"));
+        eq(3,data.progress.size());
+        data.board(McMmo.boardKind("§aBergbau"),Map.of("Level","2101","Aktuelle XP","3.000","Verbleibende XP","1.000"),3000);
+        eq(0.75,data.progress.get("Bergbau"));
+        data.board(McMmo.boardKind("Fishing"),Map.of("Level","96","Current XP","30","Remaining XP","90"),3200);
+        eq(0.25,data.progress.get("Angeln"));
+        data.message("Mining: 2,101 XP(0/0)\nFishing: 96 XP(200/100)","",3300);
+        eq(0.75,data.progress.get("Bergbau"));
+        eq(0.25,data.progress.get("Angeln"));
+        data.board(McMmo.STATS,Map.of("§aAngeln","97","Bergbau","2101"),3400);
+        eq(null,data.progress.get("Angeln"));
+        eq(0.75,data.progress.get("Bergbau"));
+        cfg.skillLevels.putAll(data.levels);
+        cfg.skillProgress.putAll(data.progress);
+        data.reset();
+        eq(Map.of(),data.progress);
+        data.configure(cfg.copy(),4000);
+        eq(cfg.skillProgress,data.progress);
+        cfg.mcLevels=false;
+        data.configure(cfg,4100);
+        data.experienceBar("Mining Lv.2101",0.25f);
+        eq(0.75,data.progress.get("Bergbau"));
+    }
+
     private static void mcMmoPosition() {
         var cfg=new Settings();
         var live=new McMmo();
@@ -1036,6 +1098,12 @@ public final class Checks {
                         eq(true,layout.width()*layout.scale()<=screen[0]/2-7+0.001f);
                         eq(true,layout.rows()*layout.columns()>=count && layout.cell()>=72);
                         eq(true,layout.line()>=8 && layout.clockLine()>=10);
+                        eq(count==0?0:17+layout.rows()*layout.line(),layout.levelHeight());
+                        if (clocks==0) eq(layout.levelHeight(),layout.height(0));
+                        else {
+                            eq(count==0?0:layout.levelHeight()+2,layout.timerTop());
+                            eq(layout.height(clocks),layout.timerTop()+clocks*layout.clockLine()+5);
+                        }
                     }
                 }
             }
@@ -1161,6 +1229,7 @@ public final class Checks {
         mcMmo();
         mcMmoScaling();
         mcMmoPosition();
+        mcMmoExperience();
         minecraftInventory();
         mixSearch();
         mixSliders();
@@ -1366,6 +1435,13 @@ public final class Checks {
             eq(100,old.mcScale);
             eq(80,old.mcOpacity);
             eq(null,old.mcPosition);
+            eq(true,old.mcXp);
+            eq(Settings.SkillOrder.DEFAULT,old.mcOrder);
+            eq(Map.of(),old.skillProgress);
+            old.mcXp=false;
+            old.mcOrder=Settings.SkillOrder.ZA;
+            old.skillLevels.put("Angeln",55);
+            old.skillProgress.put("Angeln",0.75);
             old.mcPosition=new McMmoHud.Position(0.35,0.75);
             eq(old.mcPosition,old.copy().mcPosition);
             Files.writeString(file,"{\"mcScale\":-20,\"mcOpacity\":145}");
@@ -1401,6 +1477,9 @@ public final class Checks {
             eq(115,Settings.load(file).mcScale);
             eq(35,Settings.load(file).mcOpacity);
             eq(old.mcPosition,Settings.load(file).mcPosition);
+            eq(false,Settings.load(file).mcXp);
+            eq(Settings.SkillOrder.ZA,Settings.load(file).mcOrder);
+            eq(0.75,Settings.load(file).skillProgress.get("Angeln"));
             eq(135,Settings.load(file).chatScale);
             eq(17,Settings.load(file).chatLines);
             eq(85,Settings.load(file).scale);

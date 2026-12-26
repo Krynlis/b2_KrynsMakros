@@ -28,7 +28,13 @@ final class McMmoEditor {
             }
             if (preview.levels.isEmpty()) {
                 int[] examples={513,96,292,40,35,60,78,59,32,14,24,17,142};
-                for (int i=0;i<examples.length;i++) preview.levels.put(McMmo.ORDER.get(i),examples[i]);
+                for (int i=0;i<examples.length;i++) {
+                    String skill=McMmo.ORDER.get(i);
+                    preview.levels.put(skill,examples[i]);
+                    preview.progress.put(skill,(28+i*37)%100/100.0);
+                }
+            } else {
+                preview.progress.putAll(live.levels.isEmpty()?draft.skillProgress:live.progress);
             }
         }
         count=preview.levels.size();
