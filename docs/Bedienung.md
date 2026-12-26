@@ -81,7 +81,7 @@ Die Mod wertet erkannte Serverantworten aus und blendet sie anschließend im Min
 
 ## Quest-HUD
 
-Das Quest-HUD ist ab Version 2.0.2 in allen vier Profilen standardmäßig eingeschaltet. Eine bereits gespeicherte Entscheidung zum Ausblenden bleibt erhalten. Nach dem Beitritt ruft die Mod `/quests tagebuch` erst ab, wenn du dich mit einer Richtungstaste tatsächlich fortbewegst. Das funktioniert auch nach Ende des Startabgleichs. Sie liest alle Seiten des erkannten Questbuchs im Hintergrund und zeigt die aktiven Quests links oben an. Bei leerem Tagebuch bleibt die Anzeige frei.
+Das Quest-HUD ist ab Version 2.0.2 in allen vier Profilen standardmäßig eingeschaltet. Eine bereits gespeicherte Entscheidung zum Ausblenden bleibt erhalten. Nach dem Beitritt ruft die Mod `/quests tagebuch` erst ab, wenn du dich mit einer Richtungstaste tatsächlich fortbewegst. Das funktioniert auch nach Ende des Startabgleichs. Sie liest alle Seiten des erkannten Questbuchs im Hintergrund und zeigt die aktiven Quests links oben an. Bei leerem Tagebuch bleiben angeheftete Wartezeiten sichtbar.
 
 **Eine Buchseite entspricht einer Quest.** Bei mehreren Zielen siehst du alle Aufgaben in der Reihenfolge des Tagebuchs untereinander. Jede hat einen eigenen Zähler und Fortschrittsbalken. Erledigte Aufgaben behalten ihren vollen Balken, solange sie im Buch stehen. Fehlt ein Zähler, steht dort **Aktiv** und der Balken bleibt leer. Eindeutige Meldungen aus Chat und Aktionsleiste aktualisieren nur das jeweilige Ziel.
 
@@ -89,7 +89,11 @@ Passt die Liste nicht auf den Bildschirm, wechselt das HUD alle zehn Sekunden zu
 
 Die Mod fragt das Tagebuch pro Beitritt höchstens einmal automatisch ab. Öffnest du es vorher selbst, entfällt dieser Abruf. Auch bei einer fehlenden Antwort folgt kein weiterer Befehl.
 
-Sobald der Server die Annahme im Chat bestätigt, erscheint die Quest mit ihren gemeldeten Zielen im HUD. Bei Abschluss oder Abbruch verschwindet sie wieder. Für wiederholbare Quests bleibt die Wartezeit unter **Übersicht → Quests** erhalten. Nimmst du die Quest erneut an, startet sie mit neuen Zählern. Die Mod sendet dafür keinen Befehl.
+Sobald der Server die Annahme im Chat bestätigt, erscheint die Quest mit ihren Zielen im HUD. Abgebrochene und abgeschlossene einmalige Quests verschwinden wieder.
+
+Bei wiederholbaren Quests steht die Wartezeit direkt hinter dem Namen, etwa **Der Erzfarmer · 1 Tag**. Nach der Abschlussmeldung ersetzt ein lokaler Countdown die Aufgaben, etwa **Der Erzfarmer · in 03:15:42**. Er läuft auch offline weiter. Bei **Bereit** kannst du die Quest erneut annehmen. Die Zähler starten dann von vorn. Die Mod fragt den Server dafür nicht zusätzlich ab.
+
+Unter **Übersicht → Quests** kannst du den Eintrag lösen oder die Wartezeit in Tagen ändern. Der Wert **0** steht für eine einmalige Quest.
 
 Das HUD übernimmt Fortschritte aus Servermeldungen, auch im Stand. Die Mod blendet eine reine Fortschrittsmeldung nur dann lokal aus, wenn sie den Zähler einer angehefteten Aufgabe im aktivierten Quest-HUD aktualisiert. Bei ausgeblendetem HUD, gelösten Aufgaben oder mehrdeutigen Zielen bleibt die Meldung sichtbar.
 

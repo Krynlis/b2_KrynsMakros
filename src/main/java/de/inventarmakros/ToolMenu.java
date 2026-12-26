@@ -270,9 +270,11 @@ final class ToolMenu extends OverlayDialog {
             return;
         }
         if(d.quests.isEmpty())row("Tagebuch öffnen oder oben eine Quest eintragen.");
+        long wallTime=System.currentTimeMillis();
         d.quests.forEach((name,q)->{
-            String progress=q.ready()<0?"Erledigt":q.ready()>0?Dashboard.delay(q.ready()-System.currentTimeMillis()):q.total()==0?"Aktiv":q.done()+"/"+q.total();
-            row(name+" · "+progress,act(q.pinned()?"Lösen":"Anheften",()->{d.quests.put(name,q.pin());save();}),
+            String title=Dashboard.questTitle(name,q,wallTime);
+            if(q.ready()<=0)title+=" · "+(q.ready()<0?"Erledigt":q.total()==0?"Aktiv":q.done()+"/"+q.total());
+            row(title,act(q.pinned()?"Lösen":"Anheften",()->{d.quests.put(name,q.pin());save();}),
                 act("Ändern",()->editQuest(name)),cmd("Nehmen","quests nehmen "+name));
         });
     }

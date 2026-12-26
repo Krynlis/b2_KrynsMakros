@@ -1599,6 +1599,7 @@ public final class Checks {
         eq(true,journal.message(data,"Quest angenommen: Der Erzfarmer",2200));
         eq(false,journal.displayedProgress());
         eq("Der Erzfarmer",hud.lines("Quests",2200).getFirst().name());
+        eq("Der Erzfarmer · 1 Tag",hud.lines("Quests",2200).getFirst().title());
         eq(true,journal.message(data,"- Abbauen Tiefenschiefer-Diamanterz: 0/16",2210));
         eq("0/16",hud.lines("Quests",2210).getFirst().value());
         // A delayed join response must not erase a newly accepted quest.
@@ -1609,13 +1610,25 @@ public final class Checks {
         eq(false,journal.message(data,"Alex: Quest abgeschlossen: Der Erzfarmer",7400));
         eq(true,journal.message(data,"[Quests] **Quest abgeschlossen: DER ERZFARMER**",7500));
         eq(false,journal.displayedProgress());
-        eq(true,hud.lines("Quests",7500).isEmpty());
-        eq(true,data.quests.get("Der Erzfarmer").ready()>System.currentTimeMillis());
+        var waiting=hud.lines("Quests",7500).getFirst();
+        eq(true,waiting.title().startsWith("Der Erzfarmer · in "));
+        eq("",waiting.value());
+        eq("",waiting.task());
+        eq(-1.0,waiting.fraction());
+        var completed=data.quests.get("Der Erzfarmer");
+        eq(true,completed.ready()>System.currentTimeMillis());
+        eq("Der Erzfarmer · in 01:02:03",Dashboard.questTitle("Der Erzfarmer",completed,completed.ready()-3723000));
+        eq("in 1 T 00:00:00",Dashboard.delay(86400000));
+        eq("in 00:00:01",Dashboard.delay(1));
+        eq("Der Erzfarmer · Bereit",Dashboard.questTitle("Der Erzfarmer",completed,completed.ready()));
+        eq(completed,cfg.copy().suite.quests.get("Der Erzfarmer"));
         eq(false,journal.progress(data,"Abbauen Tiefenschiefer-Diamanterz: 3/16"));
         eq(false,data.parse("Der Erzfarmer: 3/16",System.currentTimeMillis(),false));
         eq(true,journal.message(data,"Du hast die Quest „Der Erzfarmer“ angenommen!",8000));
         eq(true,data.quests.get("Der Erzfarmer").pinned());
         eq(0,data.quests.get("Der Erzfarmer").done());
+        eq("Der Erzfarmer · 1 Tag",hud.lines("Quests",8000).getFirst().title());
+        data.quests.computeIfPresent("Der Erzfarmer",(k,q)->q.pin());
         eq(true,journal.message(data,"Du hast die Quest „Der Erzfarmer“ erfolgreich abgeschlossen!",8100));
         eq(true,hud.lines("Quests",8100).isEmpty());
         eq(true,journal.message(data,"Quest angenommen: Wärter des Lichts?",8200));
@@ -1624,6 +1637,10 @@ public final class Checks {
         eq(true,journal.message(data,"[Quest] Abgebrochen: Wärter des Lichts?",8400));
         eq(QuestJournal.Result.MANUAL,journal.receive(data,"Tagebuch",List.of("Wärter des Lichts?\n- Killen Wärter: 0/3"),8500));
         eq(true,hud.lines("Quests",8500).isEmpty());
+        eq(true,journal.message(data,"Quest angenommen: Materialkunde 101",8600));
+        eq("Materialkunde 101",hud.lines("Quests",8600).getFirst().title());
+        eq(true,journal.message(data,"Quest abgeschlossen: Materialkunde 101",8700));
+        eq(true,hud.lines("Quests",8700).isEmpty());
         eq(true,data.importedQuests.isEmpty());
         data.progress("Eigene Aufgabe",1,3);
         eq(false,journal.message(data,"Quest abgebrochen: Eigene Aufgabe",9000));
@@ -1633,6 +1650,17 @@ public final class Checks {
 
     private static void questChecks(){
         questStatusChecks();
+        var old=new SuiteData();
+        String well="Am Grund des Brunnens";
+        old.importedQuests.add(well);
+        old.quests.put(well,new SuiteData.Quest(0,0,0,0,true,"Mit Axy sprechen"));
+        old.normalize();
+        eq("Am Grund des Brunnens · 14 Tage",Dashboard.questTitle(well,old.quests.get(well),0));
+        old.quests.put(well,new SuiteData.Quest(0,0,0,0,true));
+        old.normalize();
+        eq(0,old.quests.get(well).days());
+        eq(14,SuiteData.defaultDays("In die Tiefe"));
+        eq(14,SuiteData.defaultDays("Wächter des Lichts?"));
         liveQuestChecks();
         var cfg=new Settings();
         var d=cfg.suite;

@@ -12,7 +12,8 @@ import static de.inventarmakros.SuiteData.*;
 
 final class Dashboard {
     private static final int GOAL_HEIGHT=12;
-    record Line(String name,String value,double fraction,String task,List<Objective> objectives) {
+    record Line(String name,String value,double fraction,String task,List<Objective> objectives,String title) {
+        Line(String name,String value,double fraction,String task,List<Objective> objectives){this(name,value,fraction,task,objectives,name);}
         Line(String name,String value,double fraction,String task){this(name,value,fraction,task,List.of());}
         Line(String name,String value){this(name,value,-1,"");}
         Line(String name,String value,double fraction){this(name,value,fraction,"");}
@@ -39,7 +40,7 @@ final class Dashboard {
         return new QuestPage(starts.get(page),page+1<count?starts.get(page+1):lines.size(),18+height,zoom,title);
     }
     private static void drawObjectives(Ui ui,McMmoHud.Bars bars,Box row,Line line){
-        ui.fit(row.part(0,0,row.w(),10),line.name,TEXT,CAPTION);
+        ui.fit(row.part(0,0,row.w(),10),line.title,TEXT,CAPTION);
         int y=10,index=0;
         for(var goal:line.objectives){
             var box=row.part(0,y,row.w(),GOAL_HEIGHT-2);
@@ -72,10 +73,24 @@ final class Dashboard {
             if(t.visible()&&!cfg.mcLevels&&!cfg.mcCooldowns)cfg.mcLevels=true;
         }
     }
+    private static String two(long n){return n<10?"0"+n:Long.toString(n);}
     static String delay(long millis){
         if(millis<=0)return "Bereit";
-        long minutes=Math.ceilDiv(millis,60000L);
-        return minutes>=1440?minutes/1440+" T "+minutes%1440/60+" h":minutes/60+" h "+minutes%60+" m";
+        long seconds=Math.ceilDiv(millis,1000L);
+        String days=seconds>=86400?seconds/86400+" T ":"";
+        return "in "+days+two(seconds/3600%24)+":"+two(seconds/60%60)+":"+two(seconds%60);
+    }
+    static String questTitle(String name,Quest q,long wallTime){
+        if(q.ready()>0)return name+" · "+delay(q.ready()-wallTime);
+        if(q.days()<=0)return name;
+        return name+" · "+q.days()+(q.days()==1?" Tag":" Tage");
+    }
+    private static Line questLine(String name,Quest q,long wallTime){
+        String title=questTitle(name,q,wallTime);
+        if(q.ready()>0)return new Line(name,"",-1,"",List.of(),title);
+        if(!q.objectives().isEmpty())return new Line(name,"",-1,"",q.objectives(),title);
+        if(q.total()<=0)return new Line(name,"Aktiv",-1,q.task(),List.of(),title);
+        return new Line(name,q.done()+"/"+q.total(),q.done()/(double)q.total(),q.task(),List.of(),title);
     }
     static String gameTime(long ticks){
         int minutes=(Math.floorMod(ticks,24000)+6000)%24000*60/1000;
@@ -121,15 +136,13 @@ final class Dashboard {
         var rows=new ArrayList<Line>();
         switch(name){
             case "Quests"->{
+                long wallTime=System.currentTimeMillis();
                 for(var entry:d.quests.entrySet()){
                     var q=entry.getValue();
                     if(!q.pinned()||q.ready()<0)continue;
-                    if(q.ready()>0)rows.add(new Line(entry.getKey(),delay(q.ready()-System.currentTimeMillis())));
-                    else if(!q.objectives().isEmpty())rows.add(new Line(entry.getKey(),"",-1,"",q.objectives()));
-                    else if(q.total()<=0)rows.add(new Line(entry.getKey(),"Aktiv",-1,q.task()));
-                    else rows.add(new Line(entry.getKey(),q.done()+"/"+q.total(),q.done()/(double)q.total(),q.task()));
+                    rows.add(questLine(entry.getKey(),q,wallTime));
                 }
-                if(rows.isEmpty()&&editing)rows.add(new Line("Der Erzfarmer","4/16",0.25,"Tiefenschiefer-Diamanterz abbauen"));
+                if(rows.isEmpty()&&editing)rows.add(questLine("Der Erzfarmer",new Quest(4,16,0,1,true,"Tiefenschiefer-Diamanterz abbauen"),wallTime));
             }
             case "Server"->{
                 var level=Minecraft.getInstance().level;
@@ -292,9 +305,9 @@ final class Dashboard {
                 drawObjectives(ui,bars,row,l);
                 continue;
             }
-            int left=width-66;
-            ui.fit(row.part(0,0,left,10),l.name,TEXT,CAPTION);
-            ui.right(row.part(left+1,0,53,10),l.value,ACCENT,CAPTION);
+            int left=l.value.isEmpty()?row.w():row.w()-(widget.equals("Quests")&&l.value.length()<=7?34:54);
+            ui.fit(row.part(0,0,left,10),l.title,TEXT,CAPTION);
+            if(!l.value.isEmpty())ui.right(row.part(left+1,0,row.w()-left-1,10),l.value,ACCENT,CAPTION);
             if(!l.task.isEmpty())ui.fit(row.part(0,10,row.w(),8),l.task,MUTED,0.55f);
             if(l.fraction>=0)bars.draw(ui,widget+":"+l.name,row,0,l.task.isEmpty()?left:row.w(),l.fraction,ACCENT);
         }

@@ -35,6 +35,7 @@ final class SuiteData {
     Set<String> favorites=new LinkedHashSet<>();
     Map<String,Quest> quests=new LinkedHashMap<>();
     Set<String> importedQuests=new LinkedHashSet<>();
+    boolean questAliasesUpdated;
     Map<String,Integer> jobs=new LinkedHashMap<>(), best=new LinkedHashMap<>();
     Map<String,Store> stores=new LinkedHashMap<>();
     Map<String,Map<String,Integer>> shopping=new LinkedHashMap<>();
@@ -75,6 +76,15 @@ final class SuiteData {
         if(quests==null)quests=new LinkedHashMap<>();
         if(importedQuests==null)importedQuests=new LinkedHashSet<>();
         importedQuests.retainAll(quests.keySet());
+        // Earlier journal imports missed the short titles used on the server.
+        if(!questAliasesUpdated){
+            for(String name:importedQuests){
+                var q=quests.get(name);
+                if(q!=null&&q.ready==0&&q.days==0&&SHORT_QUEST_NAMES.contains(Rules.key(name)))
+                    quests.put(name,new Quest(q.done,q.total,0,defaultDays(name),q.pinned,q.task,q.objectives));
+            }
+            questAliasesUpdated=true;
+        }
         if(jobs==null)jobs=new LinkedHashMap<>();
         if(best==null)best=new LinkedHashMap<>();
         if(stores==null)stores=new LinkedHashMap<>();
@@ -156,8 +166,11 @@ final class SuiteData {
         day(date);
         votes.add(site.toLowerCase(Locale.ROOT));
     }
+    private static final Set<String> SHORT_QUEST_NAMES=Set.of("am grund des brunnens","in die tiefe","wächter des lichts?");
     static int defaultDays(String key){
-        return switch(Rules.key(key)){
+        String title=Rules.key(key);
+        if(SHORT_QUEST_NAMES.contains(title))return 14;
+        return switch(title){
             case "tropischer angler"->2;
             case "froschfabrik","deprimierte diener","zwielichtige geschäfte","löchrige adelsangelegenheiten",
                  "der erzfarmer","aufforstung","ein löffelchen voll zucker","gebundene ausgaben","ein hauch magie"->1;
@@ -180,7 +193,7 @@ final class SuiteData {
     }
     void finish(String name,long now){
         var q=quests.getOrDefault(name,new Quest(1,1,0,defaultDays(name),true));
-        quests.put(name,new Quest(q.total,q.total,q.days==0?-1:now+q.days*86400000L,q.days,q.pinned));
+        quests.put(name,new Quest(q.total,q.total,q.days==0?-1:now+q.days*86400000L,q.days,q.days>0&&q.pinned));
     }
     boolean parse(String line,long now,boolean journal){
         var b=BAL.matcher(line);

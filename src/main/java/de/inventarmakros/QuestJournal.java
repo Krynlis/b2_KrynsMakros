@@ -257,8 +257,6 @@ final class QuestJournal {
         if(accepted.equals(name))accepted="";
         if(verb.equalsIgnoreCase("abgeschlossen")||verb.equalsIgnoreCase("beendet")){
             data.finish(name,System.currentTimeMillis());
-            var finished=data.quests.get(name);
-            if(finished.pinned())data.quests.put(name,finished.pin());
         }else data.quests.remove(name);
         return true;
     }
