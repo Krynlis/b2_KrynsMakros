@@ -946,6 +946,74 @@ public final class Checks {
         System.out.println("Block catalog: "+catalog);
     }
 
+    private static void mcMmoPosition() {
+        var cfg=new Settings();
+        var live=new McMmo();
+        live.configure(cfg,1);
+        live.message("Holzfällen erhöht auf 96.","",100);
+        live.message("(Baumfäller ist für 152s pausiert)","",100);
+        var editor=new McMmoEditor(cfg,live,42,640,360,100,false);
+        var box=editor.bounds();
+        eq(640-5,box.x()+box.w());
+        eq(42,box.y());
+        eq(false,editor.click(box.x()+12,box.y()+8));
+        live.reset(); // the preview stays stable while the server data changes
+        editor.drag(42,53);
+        editor.release(42,53);
+        eq(new Ui.Box(30,45,box.w(),box.h()),editor.bounds());
+        eq(null,cfg.mcPosition);
+        var tools=editor.toolbox();
+        eq(true,editor.click(tools.x()+tools.w()-12,tools.y()+tools.h()-12));
+        var stored=cfg.mcPosition;
+        eq(30.0/(640-box.w()),stored.x());
+        eq(45.0/(360-box.h()),stored.y());
+        editor=new McMmoEditor(cfg,live,56,320,240,200,true);
+        editor.drag(-10,-40);
+        editor.release(-10,-40);
+        eq(0,editor.bounds().x());
+        eq(0,editor.bounds().y());
+        tools=editor.toolbox();
+        eq(true,editor.click(tools.x()+9,tools.y()+tools.h()-12));
+        eq(stored,cfg.mcPosition);
+        editor=new McMmoEditor(cfg,live,5,640,360,200,true);
+        editor.drag(900,600);
+        editor.release(900,600);
+        editor.resize(320,240);
+        eq(320,editor.bounds().x()+editor.bounds().w());
+        eq(240,editor.bounds().y()+editor.bounds().h());
+        tools=editor.toolbox();
+        eq(false,editor.click(tools.x()+20,tools.y()+tools.h()-26));
+        eq(315,editor.bounds().x()+editor.bounds().w());
+        eq(5,editor.bounds().y());
+        tools=editor.toolbox();
+        eq(true,editor.click(tools.x()+tools.w()-12,tools.y()+tools.h()-12));
+        eq(null,cfg.mcPosition);
+        eq(new McMmoHud.Position(1,0),new McMmoHud.Position(1.7,-0.5));
+        eq(new McMmoHud.Position(1,0),new McMmoHud.Position(Double.NaN,Double.POSITIVE_INFINITY));
+        for (int zoom=50;zoom<=150;zoom+=5) {
+            cfg.mcScale=zoom;
+            for (var screen:List.of(new int[]{320,240},new int[]{421,259},new int[]{854,462})) {
+                int w=screen[0],h=screen[1];
+                for (int x:List.of(0,1,w/2,w-1,w)) {
+                    for (int y:List.of(0,1,h/2,h-1,h)) {
+                        editor=new McMmoEditor(cfg,live,56,w,h,100,true);
+                        editor.drag(x,y);
+                        editor.release(x,y);
+                        var b=editor.bounds();
+                        eq(true,b.x()>=0 && b.y()>=0 && b.x()+b.w()<=w && b.y()+b.h()<=h);
+                        var panel=editor.toolbox();
+                        eq(true,panel.x()+panel.w()<=b.x() || panel.x()>=b.x()+b.w());
+                        eq(true,panel.x()>=0 && panel.x()+panel.w()<=w && panel.y()+panel.h()<=h);
+                        var p=McMmoHud.Position.at(w,h,b,b.x(),b.y());
+                        eq(b,McMmoHud.Frame.of(w,h,56,13,1,zoom,p).bounds());
+                        var larger=McMmoHud.Frame.of(w,h,56,McMmo.ORDER.size(),10,zoom,p).bounds();
+                        eq(true,larger.x()>=0 && larger.y()>=0 && larger.x()+larger.w()<=w && larger.y()+larger.h()<=h);
+                    }
+                }
+            }
+        }
+    }
+
     private static void mcMmoScaling() {
         var cfg=new Settings();
         cfg.opacity=25;
@@ -1092,6 +1160,7 @@ public final class Checks {
     public static void main(String[] args) throws Exception {
         mcMmo();
         mcMmoScaling();
+        mcMmoPosition();
         minecraftInventory();
         mixSearch();
         mixSliders();
@@ -1296,6 +1365,9 @@ public final class Checks {
             eq(100,old.chatScale);
             eq(100,old.mcScale);
             eq(80,old.mcOpacity);
+            eq(null,old.mcPosition);
+            old.mcPosition=new McMmoHud.Position(0.35,0.75);
+            eq(old.mcPosition,old.copy().mcPosition);
             Files.writeString(file,"{\"mcScale\":-20,\"mcOpacity\":145}");
             eq(50,Settings.load(file).mcScale);
             eq(100,Settings.load(file).mcOpacity);
@@ -1328,6 +1400,7 @@ public final class Checks {
             eq(80,Settings.load(file).opacity);
             eq(115,Settings.load(file).mcScale);
             eq(35,Settings.load(file).mcOpacity);
+            eq(old.mcPosition,Settings.load(file).mcPosition);
             eq(135,Settings.load(file).chatScale);
             eq(17,Settings.load(file).chatLines);
             eq(85,Settings.load(file).scale);

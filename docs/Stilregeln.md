@@ -31,7 +31,7 @@ Die Schrift folgt der Auswahl in Mod Menu. Die drei Größen für Titel, Beschri
 
 ## mcMMO im Spiel
 
-Das HUD sitzt oben rechts unter den Effektsymbolen und Baumix-Hinweisen. Namen stehen links, Level und Restzeiten rechtsbündig. Die Reihenfolge der Skills bleibt bei einem Levelaufstieg gleich. Ein kurzer Akzent markiert die geänderte Zeile. Menüs und F1 blenden beide Anzeigen aus.
+Das HUD sitzt standardmäßig oben rechts unter den Effektsymbolen und Baumix-Hinweisen. Bei freier Positionierung bleiben Timer und Skill-Liste zusammen im sichtbaren Bereich. Die Vorschau verwendet die gleichen Abmessungen wie das HUD im Spiel. Namen stehen links, Level und Restzeiten rechtsbündig. Die Reihenfolge der Skills bleibt bei einem Levelaufstieg gleich. Ein kurzer Akzent markiert die geänderte Zeile. Menüs und F1 blenden beide Anzeigen aus.
 
 ## Neue Elemente einbauen
 

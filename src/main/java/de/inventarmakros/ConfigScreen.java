@@ -22,6 +22,7 @@ final class ConfigScreen extends Screen {
     private Box card;
     private Links links;
     private ThemeMenu themes;
+    private McMmoEditor placement;
     private EditBox field;
     private String error="";
     private double wheel;
@@ -76,12 +77,15 @@ final class ConfigScreen extends Screen {
     @Override protected void init() {
         card=new Box((width-304)/2,(height-222)/2,304,222);
         themes=null;
+        if (placement!=null) placement.resize(width,height);
         links=new Links(card.control(163,201,63),card.control(228,201,21),card.control(251,201,21),card.control(274,201,21));
         stopEditing();
     }
 
     private Box tab(int i) { return card.control(9+48*i,26,46); }
     private Box mmo(int index) { return card.control(9,47+17*index,286); }
+    private Box moveHud() { return card.control(9,177,116); }
+    private Box hudPreview() { return card.part(132,146,163,45); }
     private void drawMmo(GuiGraphicsExtractor g,Ui ui) {
         ui.setting(mmo(0),"Skill-Level im Spiel",draft.mcLevels);
         ui.setting(mmo(1),"Abklingzeiten im Spiel",draft.mcCooldowns);
@@ -89,13 +93,11 @@ final class ConfigScreen extends Screen {
         ui.setting(mmo(3),"Server-Sidebar ausblenden",draft.hideSidebar);
         ui.fill(card.part(9,113,286,1),BORDER);
         for (Slider slider:sliders()) drawSlider(ui,slider);
-        McMmoHud.preview(g,ui,draft,card.part(132,146,163,45));
+        McMmoHud.preview(g,ui,draft,hudPreview());
+        if (ui.over(hudPreview())) ui.hand();
         ui.fit(card.part(14,147,113,13),"Vorschau",ACCENT,TITLE);
-        if (!error.isEmpty()) ui.fit(card.part(14,161,113,26),error,RED,BODY);
-        else {
-            ui.fit(card.part(14,161,113,12),"Nur für das mcMMO-HUD",TEXT,BODY);
-            ui.fit(card.part(14,174,113,12),"Text bleibt gut sichtbar.",MUTED,BODY);
-        }
+        ui.fit(card.part(14,161,113,12),error.isEmpty()?"Zum Verschieben ziehen":error,error.isEmpty()?MUTED:RED,BODY);
+        ui.button(moveHud(),"Position ändern");
     }
     private Box hideHud() { return card.control(9,46,166); }
     private Box allOn() { return card.control(177,46,57); }
@@ -187,12 +189,18 @@ final class ConfigScreen extends Screen {
     }
 
     @Override public void extractBackground(GuiGraphicsExtractor g,int mx,int my,float delta) {
-        g.fill(0,0,width,height,0xFF101215);
+        if (placement==null) g.fill(0,0,width,height,0xFF101215);
     }
 
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta) {
         Theme preview=themes==null?draft.theme:themes.palette(draft.theme);
         Ui ui=new Ui(g,draft.face.select(font),themes==null?mx:-1,themes==null?my:-1,PANEL,preview);
+        if (placement!=null) {
+            if (minecraft.level==null) g.fillGradient(0,0,width,height,0xFF37424A,0xFF172027);
+            else g.fill(0,0,width,height,0x40000000);
+            placement.draw(g,ui);
+            return;
+        }
         ui.dialog(card,194);
         ui.logo(card.x()+7,card.y()+2);
         ui.heading(card.part(31,2,185,20),"Kryn´s Makros");
@@ -297,6 +305,10 @@ final class ConfigScreen extends Screen {
         if (!MacroInput.left(e)) return false;
         double x=e.x(),y=e.y();
         focused=dragging=null;
+        if (placement!=null) {
+            if (placement.click(x,y)) placement=null;
+            return true;
+        }
         if (themes!=null) {
             if (themes.click(x,y)) themes=null;
             return true;
@@ -341,6 +353,10 @@ final class ConfigScreen extends Screen {
             if (mmo(1).has(x,y)) draft.mcCooldowns=!draft.mcCooldowns;
             if (mmo(2).has(x,y)) draft.mcAuto=!draft.mcAuto;
             if (mmo(3).has(x,y)) draft.hideSidebar=!draft.hideSidebar;
+            if (moveHud().has(x,y) || hudPreview().has(x,y)) {
+                placement=new McMmoEditor(draft,mod.mmo.data,mod.mmo.defaultTop(minecraft),
+                    width,height,Inventarmakros.now(),hudPreview().has(x,y));
+            }
         } else if (tab==3) {
             for (Settings.Kind kind:Settings.Kind.values()) if (reset(kind).has(x,y)) draft.reset(kind);
         } else {
@@ -352,15 +368,23 @@ final class ConfigScreen extends Screen {
     }
 
     @Override public boolean mouseDragged(MouseButtonEvent e,double dx,double dy) {
+        if (placement!=null) {
+            if (MacroInput.left(e)) placement.drag(e.x(),e.y());
+            return true;
+        }
         if (dragging!=null && MacroInput.left(e)) { adjust(e.x()); return true; }
         return field!=null && field.mouseDragged(e,dx,dy);
     }
     @Override public boolean mouseReleased(MouseButtonEvent e) {
+        if (placement!=null) {
+            if (MacroInput.left(e)) placement.release(e.x(),e.y());
+            return true;
+        }
         if (dragging!=null && MacroInput.left(e)) { adjust(e.x()); dragging=null; return true; }
         return field!=null && field.mouseReleased(e);
     }
     @Override public boolean mouseScrolled(double x,double y,double dx,double dy) {
-        if (themes!=null) return true;
+        if (themes!=null || placement!=null) return true;
         for (Slider s:sliders()) if (control(s).has(x,y)) {
             focused=s;
             s.step(draft,(int)Math.signum(dy));
@@ -377,6 +401,10 @@ final class ConfigScreen extends Screen {
         return true;
     }
     @Override public boolean keyPressed(KeyEvent key) {
+        if (placement!=null) {
+            if (placement.key(key)) placement=null;
+            return true;
+        }
         if (themes!=null) {
             if (themes.key(key)) themes=null;
             return true;

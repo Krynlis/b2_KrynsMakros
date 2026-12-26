@@ -23,13 +23,16 @@ final class McMmoHud {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("inventarmakros","mcmmo"),(g,t)->{
             Minecraft mc=Minecraft.getInstance();
             if (!mod.active() || mc.player==null || mc.gui.screen()!=null || mc.gui.hud.isHidden()) return;
-            int effects=0;
-            for (var effect:mc.player.getActiveEffects()) {
-                if (effect.showIcon()) effects=Math.max(effects,effect.getEffect().value().isBeneficial()?26:52);
-            }
-            int top=Math.max(effects+4,mod.mix.noticeBottom());
-            draw(g,mod.settings,data,top,Inventarmakros.now());
+            draw(g,mod.settings,data,defaultTop(mc),Inventarmakros.now());
         });
+    }
+
+    int defaultTop(Minecraft mc) {
+        int top=mod.mix.noticeBottom();
+        if (mc.player!=null) for (var effect:mc.player.getActiveEffects()) {
+            if (effect.showIcon()) top=Math.max(top,effect.getEffect().value().isBeneficial()?30:56);
+        }
+        return top;
     }
 
     void reset() {
@@ -113,8 +116,31 @@ final class McMmoHud {
         if (data.quiet(kind,now)) automaticBoard=objective;
     }
 
-    // Layout in unscaled GUI units. Reserve the right margin, effect icons and hotbar
-    // in screen units, so zooming the HUD never moves its anchor or covers those areas.
+    // Fractions of the free space keep the entire HUD on screen as its content changes.
+    record Position(double x,double y) {
+        Position {
+            x=Double.isFinite(x)?Math.clamp(x,0,1):1;
+            y=Double.isFinite(y)?Math.clamp(y,0,1):0;
+        }
+        static Position at(int width,int height,Box box,double left,double top) {
+            return new Position(left/Math.max(1,width-box.w()),top/Math.max(1,height-box.h()));
+        }
+    }
+
+    record Frame(Layout layout,Box bounds,int clocks) {
+        static Frame of(int width,int height,int top,int count,int clocks,int percent,Position position) {
+            // Only automatic placement follows the changing heights of notices and status icons.
+            int margin=position==null?top:5;
+            Layout layout=Layout.of(width,height-margin-26,count,clocks,percent);
+            int w=(int)Math.ceil(layout.width()*layout.scale());
+            int h=(int)Math.ceil(layout.height(clocks)*layout.scale());
+            int left=position==null?width-5-w:(int)Math.round(position.x()*(width-w));
+            int y=position==null?top:(int)Math.round(position.y()*(height-h));
+            return new Frame(layout,new Box(left,y,w,h),clocks);
+        }
+    }
+
+    // Layout in unscaled GUI units, measured before placing the combined HUD.
     record Layout(float scale,int columns,int rows,int cell,int line,int clockLine) {
         int width() { return columns*cell+6; }
         int height(int clocks) { return fixed(rows,clocks)+rows*line+clocks*clockLine; }
@@ -172,14 +198,19 @@ final class McMmoHud {
         int count=cfg.mcLevels?data.levels.size()-(data.levels.containsKey(McMmo.POWER)?1:0):0;
         int clocks=cfg.mcCooldowns?data.timers.size():0;
         if (count==0 && clocks==0) return;
-        Layout layout=Layout.of(g.guiWidth(),g.guiHeight()-top-26,count,clocks,cfg.mcScale);
+        Frame frame=Frame.of(g.guiWidth(),g.guiHeight(),top,count,clocks,cfg.mcScale,cfg.mcPosition);
         g.nextStratum();
         Ui ui=new Ui(g,cfg.face.select(Minecraft.getInstance().font),-1,-1,PANEL,cfg.theme);
+        paint(g,ui,cfg,data,frame,now);
+    }
+
+    static void paint(GuiGraphicsExtractor g,Ui ui,Settings cfg,McMmo data,Frame frame,long now) {
+        Box box=frame.bounds();
         var pose=g.pose();
         pose.pushMatrix();
         try {
-            pose.translate(g.guiWidth()-5,top).scale(layout.scale());
-            drawPanels(ui,layout,data,clocks,cfg.mcPanelColor(),now);
+            pose.translate(box.x()+box.w(),box.y()).scale(frame.layout().scale());
+            drawPanels(ui,frame.layout(),data,frame.clocks(),cfg.mcPanelColor(),now);
         } finally { pose.popMatrix(); }
     }
 

@@ -22,6 +22,7 @@ final class Settings {
     boolean mcLevels=true,mcCooldowns=true,mcAuto=true,hideSidebar=false;
     static final int DEFAULT_MC_OPACITY=80;
     int mcScale=100,mcOpacity=DEFAULT_MC_OPACITY;
+    McMmoHud.Position mcPosition; // null keeps automatic placement below status effects.
     Map<String,Integer> skillLevels=new LinkedHashMap<>();
     int mixSlot=-1;
     MixProfiles mixes=new MixProfiles();
