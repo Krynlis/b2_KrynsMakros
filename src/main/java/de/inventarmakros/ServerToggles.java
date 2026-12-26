@@ -8,13 +8,7 @@ final class ServerToggles {
     static final String FLY="fly";
     enum State { NOT_TOGGLE, UNKNOWN, ON, OFF }
 
-    private static final Pattern MAGNET_REPLY=Pattern.compile(
-        "(?iu)\\[InvMagnet\\] *Die Funktion(?: \\([^()]+\\))? ist nun (aktiviert|deaktiviert)(?: \\(Radius (\\d{1,9})\\))?[.!]?");
     private static final Pattern RADIUS_COMMAND=Pattern.compile("(?i)invmag(?:net)?\\s+radius\\s+(\\d{1,9})");
-    private static final Pattern TOOL_REPLY=Pattern.compile(
-        "(?iu)\\[AutoTool\\] *Die automatische Werkzeugauswahl wurde (aktiviert|deaktiviert)[.!]?");
-    private static final Pattern FILTER_REPLY=Pattern.compile(
-        "(?iu)\\[InvFilter\\] *Der Inventarfilter ist nun (ein|aus)geschalt(?:en|et)(?: \\(Filterslot ([1-9])(?:, Filter .+)?\\))?[.!]?");
     private static final Pattern FLY_REPLY=Pattern.compile(
         "(?iu)\\[Fly\\] *Dein Flugmodus wurde (aktiviert|deaktiviert)[.!]?");
     private static final Pattern SPACES=Pattern.compile("\\h+");
@@ -68,27 +62,8 @@ final class ServerToggles {
         if (text.indexOf('[')<0) return;
         for (String line:text.split("\\R")) {
             String s=SPACES.matcher(WarpReader.plain(line)).replaceAll(" ").strip();
-            var m=MAGNET_REPLY.matcher(s);
-            if (m.matches()) {
-                magnet=m.group(1).equalsIgnoreCase("aktiviert")?State.ON:State.OFF;
-                if (m.group(2)!=null) radius=Integer.parseInt(m.group(2));
-                continue;
-            }
-            m=TOOL_REPLY.matcher(s);
-            if (m.matches()) {
-                tool=m.group(1).equalsIgnoreCase("aktiviert")?State.ON:State.OFF;
-                continue;
-            }
-            m=FLY_REPLY.matcher(s);
-            if (m.matches()) {
-                fly=m.group(1).equalsIgnoreCase("aktiviert")?State.ON:State.OFF;
-                continue;
-            }
-            m=FILTER_REPLY.matcher(s);
-            if (m.matches()) {
-                filter=m.group(1).equalsIgnoreCase("ein")?State.ON:State.OFF;
-                if (m.group(2)!=null) slot=m.group(2);
-            }
+            var m=FLY_REPLY.matcher(s);
+            if(m.matches())fly=m.group(1).equalsIgnoreCase("aktiviert")?State.ON:State.OFF;
         }
     }
 }

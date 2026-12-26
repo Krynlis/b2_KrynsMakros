@@ -319,7 +319,7 @@ final class Panel {
             else ui.switchKey(action.box(),action.icon(),action.label(),"",state);
             if (ui.over(action.box())) {
                 String help=action.icon()==Icon.MAGNET?"   Rechtsklick für Radius":switch (state) {
-                    case UNKNOWN -> "   Noch keine Servermeldung";
+                    case UNKNOWN -> action.command().equals(ServerToggles.FLY)?"   Noch keine Servermeldung":"   Warte auf die Sidebar";
                     case ON -> "   Zuletzt aktiviert";
                     case OFF -> "   Zuletzt deaktiviert";
                     case NOT_TOGGLE -> "";

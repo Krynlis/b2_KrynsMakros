@@ -7,7 +7,7 @@ Links kannst du [im Inventar chatten](#inventarchat). Rechts sendest du per Klic
 ![Inventarvorschau von Kryn´s Makros mit Chat links, markiertem fünften Hotbar-Slot und aktivem Baumix unter den Werkstationen rechts neben Homes und Warps](docs/Blockstal-Inventar-Baumix-e9a85808.png)
 
 <p align="center">
-  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.0.6/b2_KrynsMakros-2.0.6%2Bmc26.3.jar"><img src="docs/download-2.0.6.svg" width="384" alt="JAR herunterladen · v2.0.6"></a>
+  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.0.7/b2_KrynsMakros-2.0.7%2Bmc26.3.jar"><img src="docs/download-2.0.7.svg" width="384" alt="JAR herunterladen · v2.0.7"></a>
 </p>
 
 <p align="center">
@@ -42,7 +42,7 @@ Noch nie eine Mod installiert? Die **[Windows-Anleitung](docs/Installation.md)**
 | [Minecraft Launcher](https://www.minecraft.net/de-de/download) | Starte die Java Edition in Version **26.3**. |
 | [Fabric Installer](https://fabricmc.net/use/installer/) | Installiere **Fabric Loader ab 0.20.1** für Minecraft **26.3** im Reiter **Client**. |
 | [Fabric API 0.170.0+26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) | Erforderliche Bibliothek. Lege die JAR in den Ordner `mods`. |
-| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.0.6/b2_KrynsMakros-2.0.6%2Bmc26.3.jar) | Lege `b2_KrynsMakros-2.0.6+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
+| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.0.7/b2_KrynsMakros-2.0.7%2Bmc26.3.jar) | Lege `b2_KrynsMakros-2.0.7+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) | **Optional.** Lege die JAR in `mods`, um die Einstellungen auch über **Mods → Kryn´s Makros → Einstellungen** zu öffnen. Im Inventar genügt das Zahnrad. |
 
 Der [offizielle Launcher bringt Java mit](https://docs.fabricmc.net/players/installing-java/windows). Falls dein Launcher eine eigene Java-Installation verlangt, verwende [Java 25](https://adoptium.net/temurin/releases/?version=25).
@@ -113,7 +113,7 @@ Unter **Allgemein → Schriftart** wählst du die Schrift für die gesamte Mod. 
 
 Rechts oben stehen in der großen Ansicht die fünf Schalter **Magnet**, **Autotool**, **Filter**, **Baumix** und **Fliegen**. Daneben findest du die Reiseziele. Unter der scrollbaren Filterliste stehen **Rucksack und Enderchest** als Paar, **Angenommene Quests** in einer eigenen Zeile zwischen zwei Trennlinien und die drei **Werkstationen** als Gruppe. Auf schmalen Bildschirmen stehen Rucksack und Enderchest oben mittig. Die Schalter, Filter, Quests und Werkstationen wechseln dann nach links über den Chat.
 
-Bei **Magnet**, **Autotool**, **Filter** und **Fliegen** zeigt **An** oder **Aus** die letzte Bestätigung des Servers für diesen Schalter. Das funktioniert auch bei selbst eingegebenen Befehlen und bei geschlossenem Inventar. Ein Strich bedeutet, dass der Server seit dem Verbinden noch keinen Status für diese Funktion gemeldet hat. Ein Klick allein ändert die Anzeige nicht. Der **Baumix** zeigt seinen lokalen Zustand und die gewählte Mischung direkt an.
+Bei **Magnet**, **Autotool**, **Filter** und **MultiBreak** kommt **An** oder **Aus** ausschließlich aus der Sidebar. Die vier Zustände erscheinen nur im Inventar. Bei **Fliegen** zählt die Bestätigung des Flugmodus, da Restzeit und Flugmodus unterschiedliche Angaben sind. Das funktioniert auch bei selbst eingegebenen Befehlen und bei geschlossenem Inventar. Ein Strich bedeutet, dass der Server seit dem Verbinden noch keinen Status für diese Funktion gemeldet hat. Ein Klick allein ändert die Anzeige nicht. Der **Baumix** zeigt seinen lokalen Zustand und die gewählte Mischung direkt an.
 
 ### Fliegen und Flugzeit
 
@@ -125,7 +125,7 @@ Ein Klick auf **Flugzeit** gleicht die Anzeige jederzeit mit dem Server ab. Beim
 
 ### Magnetradius
 
-Ein **Rechtsklick auf Magnet** öffnet den Regler und fragt jedes Mal die Tab-Vorschläge für `/invmag Radius ` ab. Der Regler bietet nur die Zahlen an, die der Server dir vorschlägt. Ist der zuletzt gemeldete oder gewählte Radius dabei, ist er vorausgewählt.
+Ein **Rechtsklick auf Magnet** öffnet den Regler und fragt jedes Mal die Tab-Vorschläge für `/invmag Radius ` ab. Der Regler bietet nur die Zahlen an, die der Server dir vorschlägt. Ist der zuletzt gewählte Radius dabei, ist er vorausgewählt.
 
 Ziehe den Regler, klicke auf eine Zahl oder nutze Mausrad und Pfeiltasten. Erst **Übernehmen** oder **Enter** sendet `/invmagnet radius <Zahl>`. Mit **Schließen** oder **Esc** kannst du abbrechen. Wenn keine Zahlen ankommen, klicke auf **Erneut laden**. Ein Linksklick auf **Magnet** schaltet die Funktion wie gewohnt um.
 
@@ -285,7 +285,7 @@ Das [Geldschein-Emoji von Twemoji](https://github.com/jdecked/twemoji/blob/main/
 
 ## Selbst bauen
 
-Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-2.0.6+mc26.3.jar`.
+Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-2.0.7+mc26.3.jar`.
 
 ## Veröffentlichungen
 

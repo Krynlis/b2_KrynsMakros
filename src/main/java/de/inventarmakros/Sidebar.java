@@ -32,7 +32,8 @@ final class Sidebar {
         }
     }
     static final List<String> FIELDS=List.of("Spielzeit","Flugzeit","Welt","Spieler","Rank-Up","Tode","Powerlevel",
-        "Shopregion","Kreativ-Plot","BlockFacing","HotbarRandom","MultiBreak","InvMagnet","InvFilter","AutoTool","Fliegen");
+        "Shopregion","Kreativ-Plot","BlockFacing","HotbarRandom");
+    private static final List<String> SWITCHES=List.of("MultiBreak","InvMagnet","InvFilter","AutoTool","Fliegen");
     final Map<String,Experience> jobs=new LinkedHashMap<>();
     final Map<String,String> values=new HashMap<>();
     private Set<String> previous=Set.of();
@@ -94,6 +95,10 @@ final class Sidebar {
                 if(!field.equalsIgnoreCase(name))continue;
                 values.put(field,value);
                 if(field.equals("Flugzeit"))suite.mod.flightBalance.sidebar(value);
+                break;
+            }
+            for(String field:SWITCHES){
+                if(!field.equalsIgnoreCase(name))continue;
                 var state=ServerToggles.sidebarState(value);
                 if(state!=ServerToggles.State.UNKNOWN){
                     if(field.equals("MultiBreak"))suite.mb=state;

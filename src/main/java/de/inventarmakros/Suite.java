@@ -30,8 +30,6 @@ final class Suite {
     final JoinSync sync=new JoinSync();
     private static final Pattern PROGRESS=Pattern.compile("(\\d{1,7})\\s*/\\s*(\\d{1,7})");
     static final Pattern VOTE=Pattern.compile("(?iu)^\\[Vote] Danke an (\\S+) für den Vote auf ([a-z0-9.-]+)!$");
-    static final Pattern MB_STATE=Pattern.compile("(?iu)^\\[(?:MultiBreak|MB|Abbauradius)] (?:Die Funktion ist nun )?(deaktiviert|aktiviert|eingeschaltet|ausgeschaltet|enabled|disabled)(?: \\([1-9]x[1-9](?:x[1-9])?\\))?[.!]?$");
-    private static final Pattern SIZE=Pattern.compile("(?i)\\b([1-9]x[1-9](?:x[1-9])?)\\b");
     void reset(){
         if(saveAfter!=0 && mod.settings!=null && mod.settings.enabled)mod.save(mod.settings);
         firstBalance=lastFlight=-1;sidebar.reset();sync.reset();
@@ -69,10 +67,11 @@ final class Suite {
         sync.sent(command,time);
         if(command.equalsIgnoreCase(QuestJournal.COMMAND))journal.request(time);
         if(command.equalsIgnoreCase("vote all"))voteUntil=time+8000;
-        if(command.matches("(?i)mb size [1-9]x[1-9](x[1-9])?"))mb=ServerToggles.State.UNKNOWN;
+        if(command.matches("(?i)mb size [1-9]x[1-9](x[1-9])?")){
+            data().size=Rules.key(command.substring(8));dirty();
+        }
         if(command.matches("(?i)mb select-slot [1-9]\\d?")){
             mbSlot=command.substring(command.lastIndexOf(' ')+1);
-            mb=ServerToggles.State.UNKNOWN;
         }
     }
     void message(String raw,long time){
@@ -83,14 +82,6 @@ final class Suite {
             if(amount.matches()){balance(SuiteData.cents(amount.group(1)));continue;}
             if(journal.message(data(),s,time)||data().parse(s,System.currentTimeMillis(),journal.manualPending(time))){
                 dirty();
-            }
-            var state=MB_STATE.matcher(s);
-            if(state.matches()){
-                mb=switch(Rules.key(state.group(1))){
-                    case "aktiviert","eingeschaltet","enabled"->ServerToggles.State.ON;
-                    default->ServerToggles.State.OFF;
-                };
-                var m=SIZE.matcher(s);if(m.find()){data().size=m.group(1).toLowerCase(Locale.ROOT);dirty();}
             }
             var vote=VOTE.matcher(s);
             if(vote.matches()&&vote.group(1).equalsIgnoreCase(Minecraft.getInstance().getUser().getName())){
