@@ -32,9 +32,9 @@ final class Sidebar {
         }
     }
     static final List<String> FIELDS=List.of("Spielzeit","Flugzeit","Welt","Spieler","Rank-Up","Tode","Powerlevel",
-        "Shopregion","Kreativ-Plot","BlockFacing","HotbarRandom");
+        "Shopregion","Kreativ-Plot","BlockFacing");
     private static final List<String> SWITCHES=List.of("MultiBreak","InvMagnet","InvFilter","AutoTool","Fliegen");
-    final Map<String,Experience> jobs=new LinkedHashMap<>();
+    final Map<String,Experience> jobs=new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
     final Map<String,String> values=new HashMap<>();
     private Set<String> previous=Set.of();
     void reset(){values.clear();jobs.clear();previous=Set.of();}

@@ -1069,7 +1069,7 @@ public final class Checks {
         cfg.opacity=25;
         cfg.scale=55;
         cfg.chatScale=120;
-        eq(100,cfg.mcScale);
+        eq(70,cfg.mcScale);
         eq(80,cfg.mcOpacity);
         eq(0xCC192128,cfg.mcPanelColor());
         for (int percent=50;percent<=150;percent+=5) {
@@ -1521,9 +1521,35 @@ public final class Checks {
         eq(true,cfg.hideServerSidebar);
         cfg.hideServerSidebar=false;
         eq(false,cfg.copy().hideServerSidebar);
-        eq(true,cfg.suite.tile("Guthaben").visible());
-        eq(1.0,cfg.suite.tile("Guthaben").pos().y());
-        eq(false,cfg.suite.tile("Server").visible());
+        eq(false,SuiteData.WIDGETS.contains("Guthaben"));
+        for(String widget:SuiteData.WIDGETS)eq(70,cfg.suite.tile(widget).zoom());
+        eq(true,cfg.suite.tile("Server").visible());
+        eq(new McMmoHud.Position(1,1),cfg.suite.tile("Server").pos());
+        var saved=new SuiteData.Tile(true,85,65,new McMmoHud.Position(0.75,0.9));
+        cfg.suite.put("Guthaben",saved);
+        cfg.suite.normalize();
+        eq(saved,cfg.suite.tile("Server"));
+        eq(false,cfg.suite.layouts.get(0).containsKey("Guthaben"));
+        var data=new Sidebar();
+        eq(false,Sidebar.FIELDS.contains("HotbarRandom"));
+        eq(List.of(),Dashboard.serverLines(data,"",-1,false));
+        eq(6,Dashboard.serverLines(data,"",-1,true).size());
+        eq(-1,Dashboard.serverDivider(Dashboard.serverLines(data,"1h 53m",56500,false)));
+        eq(-1,Dashboard.serverDivider(Dashboard.serverLines(data,"",0,false)));
+        data.values.putAll(Map.of("Spielzeit","1d 23h","Shopregion","/","Welt","Bauwelt","HotbarRandom","An"));
+        data.jobs.put("Woodcutter",Sidebar.Experience.parse("5, 9/150"));
+        data.jobs.put("Fischer",Sidebar.Experience.parse("8"));
+        data.jobs.put("miner",Sidebar.Experience.parse("19, 1,3k/1,6k"));
+        eq(-1,Dashboard.serverDivider(Dashboard.serverLines(data,"",-1,false)));
+        eq(4,Dashboard.serverDivider(Dashboard.serverLines(data,"",0,false)));
+        data.values.put("Flugzeit","1h 53m");
+        eq("1h 53m",Dashboard.serverLines(data,"",-1,false).getLast().value());
+        var hud=Dashboard.serverLines(data,"1:53:06",56500,false);
+        eq(List.of("Miner · 19","Woodcutter · 5","Spielzeit","Mietdauer Shop","Flugzeit","Guthaben"),
+            hud.stream().map(Dashboard.Line::name).toList());
+        eq(List.of("1,3k/1,6k","9/150","1d 23h","/","1:53:06","565,00 BT"),
+            hud.stream().map(Dashboard.Line::value).toList());
+        eq(4,Dashboard.serverDivider(hud));
         eq(123456L,Sidebar.amount(Sidebar.clean("§a▸ Guthaben: §e1.234,56 BT")));
         eq(123456L,Sidebar.amount(Sidebar.clean("BT: 1,234.56")));
         eq(0L,Sidebar.amount("Geld: 0 BT"));
@@ -1916,7 +1942,7 @@ public final class Checks {
             Files.writeString(file,"{\"scale\":85,\"face\":\"PACK\"}");
             Settings old=Settings.load(file);
             eq(100,old.chatScale);
-            eq(100,old.mcScale);
+            eq(70,old.mcScale);
             eq(80,old.mcOpacity);
             eq(null,old.mcPosition);
             eq(true,old.mcXp);

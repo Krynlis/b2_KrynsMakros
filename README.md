@@ -7,7 +7,7 @@ Links kannst du [im Inventar chatten](#inventarchat). Rechts sendest du per Klic
 ![Inventarvorschau von Kryn´s Makros mit Chat links, markiertem fünften Hotbar-Slot und aktivem Baumix unter den Werkstationen rechts neben Homes und Warps](docs/Blockstal-Inventar-Baumix-e9a85808.png)
 
 <p align="center">
-  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.0.7/b2_KrynsMakros-2.0.7%2Bmc26.3.jar"><img src="docs/download-2.0.7.svg" width="384" alt="JAR herunterladen · v2.0.7"></a>
+  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.1.0/b2_KrynsMakros-2.1.0%2Bmc26.3.jar"><img src="docs/download-2.1.0.svg" width="384" alt="JAR herunterladen · v2.1.0"></a>
 </p>
 
 <p align="center">
@@ -42,7 +42,7 @@ Noch nie eine Mod installiert? Die **[Windows-Anleitung](docs/Installation.md)**
 | [Minecraft Launcher](https://www.minecraft.net/de-de/download) | Starte die Java Edition in Version **26.3**. |
 | [Fabric Installer](https://fabricmc.net/use/installer/) | Installiere **Fabric Loader ab 0.20.1** für Minecraft **26.3** im Reiter **Client**. |
 | [Fabric API 0.170.0+26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) | Erforderliche Bibliothek. Lege die JAR in den Ordner `mods`. |
-| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.0.7/b2_KrynsMakros-2.0.7%2Bmc26.3.jar) | Lege `b2_KrynsMakros-2.0.7+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
+| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.1.0/b2_KrynsMakros-2.1.0%2Bmc26.3.jar) | Lege `b2_KrynsMakros-2.1.0+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) | **Optional.** Lege die JAR in `mods`, um die Einstellungen auch über **Mods → Kryn´s Makros → Einstellungen** zu öffnen. Im Inventar genügt das Zahnrad. |
 
 Der [offizielle Launcher bringt Java mit](https://docs.fabricmc.net/players/installing-java/windows). Falls dein Launcher eine eigene Java-Installation verlangt, verwende [Java 25](https://adoptium.net/temurin/releases/?version=25).
@@ -61,8 +61,8 @@ Das Zahnrad gehört zur Makroleiste. Falls du die Leiste überall deaktivierst, 
 
 Auf BlocksTal zeigt ein kleiner Balken beim Beitritt, wie viele Serverantworten eingetroffen sind. Du kannst direkt losspielen. Die Mod liest die Sidebar und fragt zeitversetzt Homes, Questtagebuch, mcMMO-Level, Abklingzeiten und alle Warp-Seiten ab. Fehlen Guthaben oder Flugzeit, versucht sie jeweils einmal `/bal` oder `/tempfly bal`. Bei fehlenden Antworten zeigt sie kurz **Offen**. Die automatischen Abfragen können im Chat sichtbar sein.
 
-- **Guthaben** erscheint unten rechts, sobald die Mod in der aktuellen Sitzung einen Betrag erkannt hat. Wechselt die Sidebar zu einer anderen Zeile, bleibt der letzte Betrag stehen.
-- **Server** ist optional. Öffne per Rechtsklick auf **Übersicht** den HUD-Editor. Dort kannst du Spielzeit, Flugzeit, Job-Level mit XP-Balken, Welt, Spielerzahl, Rank-Up und weitere empfangene Angaben einblenden. Beide Felder lassen sich verschieben, skalieren und ausblenden.
+- Unten rechts siehst du **Miner** und **Woodcutter** mit Level und XP-Balken, die **Spielzeit** und die **Mietdauer Shop** aus der Sidebar-Zeile „Shopregion“. Unter der Trennlinie stehen **Flugzeit** und **Guthaben**. Die Mod zeigt die Werte an, sobald sie in der aktuellen Sitzung eintreffen.
+- Per Rechtsklick auf **Übersicht** öffnest du den HUD-Editor. Dort kannst du unter **Server** den gesamten Block verschieben, skalieren oder ausblenden. Alle HUD-Elemente starten bei 70 % Größe. Eigene Einstellungen bleiben beim Update erhalten.
 - **Einstellungen → mcMMO → Sidebar lokal ausblenden** ist ab 2.0.6 auch beim Update standardmäßig aktiv. Lass die Sidebar auf dem Server eingeschaltet. Die Mod liest alle regulären Einträge des aktiven Scoreboards, auch außerhalb des sichtbaren Ausschnitts. Bei wechselnden Zeilen wartet sie, bis der Server die Werte überträgt. MultiBreak, Magnet, Filter und AutoTool übernehmen ihren Status direkt aus der Sidebar. Dafür sendet die Mod keine Befehle. Auch die Flugzeit erscheint am Button. Beim Aktivieren von Fliegen fragt die Mod den sekundengenauen Stand ab.
 - **Startabgleich** im selben Reiter schaltet die Fortschrittsanzeige und die zusätzlichen Abfragen für Homes, Warps, Flugzeit und Guthaben aus oder ein. Die bisherigen Einstellungen für Homes, Warp-Seiten und mcMMO gelten weiterhin. Das Tagebuch und die laufende Auswertung der Sidebar funktionieren unabhängig davon.
 
@@ -87,7 +87,7 @@ Standardmäßig siehst du oben rechts deine Skill-Level und darunter alle laufen
 
 Öffne **Mod Menu → Kryn´s Makros → Einstellungen → mcMMO**. Dort kannst du Level und Timer einzeln ein- oder ausschalten. Mit **Sidebar lokal ausblenden** blendest du das komplette Scoreboard lokal aus. Die Mod kann die empfangenen Werte weiterhin lesen.
 
-Mit **HUD-Größe** stellst du die gesamte Anzeige auf 50 bis 150 % ein. **HUD-Deckkraft** regelt den Hintergrund von 20 bis 100 %. Beide Regler haben 5-%-Schritte und eine gemeinsame Vorschau. Die Standardwerte sind 100 % Größe und 80 % Deckkraft. Schrift und Symbole bleiben deckend. Auf kleinen Bildschirmen passt die Mod die Anordnung und bei Bedarf die Größe an, damit alle Werte sichtbar bleiben. Die Einstellungen für Inventar und Chat bleiben unverändert.
+Mit **HUD-Größe** stellst du die gesamte Anzeige auf 50 bis 150 % ein. **HUD-Deckkraft** regelt den Hintergrund von 20 bis 100 %. Beide Regler haben 5-%-Schritte und eine gemeinsame Vorschau. Die Standardwerte sind 70 % Größe und 80 % Deckkraft. Schrift und Symbole bleiben deckend. Auf kleinen Bildschirmen passt die Mod die Anordnung und bei Bedarf die Größe an, damit alle Werte sichtbar bleiben. Die Einstellungen für Inventar und Chat bleiben unverändert.
 
 **Position ändern** öffnet die Vollbildvorschau. Ziehe Timer und Skill-Liste gemeinsam mit der linken Maustaste an die gewünschte Stelle. Du kannst auch direkt an der kleinen Vorschau ziehen. Die Pfeiltasten verschieben die Anzeige in kleinen Schritten. Klicke auf **Übernehmen** und dann auf **Speichern**. Mit **Abbrechen** oder **Esc** verwirfst du die Positionsänderung.
 
@@ -285,7 +285,7 @@ Das [Geldschein-Emoji von Twemoji](https://github.com/jdecked/twemoji/blob/main/
 
 ## Selbst bauen
 
-Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-2.0.7+mc26.3.jar`.
+Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-2.1.0+mc26.3.jar`.
 
 ## Veröffentlichungen
 

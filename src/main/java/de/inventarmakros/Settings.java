@@ -26,7 +26,8 @@ final class Settings {
     // New default for existing profiles too. The user's next choice is persisted separately.
     boolean hideServerSidebar=true;
     static final int DEFAULT_MC_OPACITY=80;
-    int mcScale=100,mcOpacity=DEFAULT_MC_OPACITY;
+    static final int DEFAULT_HUD_SCALE=70;
+    int mcScale=DEFAULT_HUD_SCALE,mcOpacity=DEFAULT_MC_OPACITY;
     McMmoHud.Position mcPosition; // null keeps automatic placement below status effects.
     boolean mcXp=true;
     enum SkillOrder {

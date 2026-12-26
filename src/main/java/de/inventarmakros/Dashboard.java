@@ -75,6 +75,30 @@ final class Dashboard {
         long minutes=Math.ceilDiv(millis,60000L);
         return minutes>=1440?minutes/1440+" T "+minutes%1440/60+" h":minutes/60+" h "+minutes%60+" m";
     }
+    static List<Line> serverLines(Sidebar board,String flight,long balance,boolean editing){
+        var rows=new ArrayList<Line>(6);
+        for(String job:List.of("Miner","Woodcutter")){
+            var xp=board.jobs.get(job);
+            if(xp!=null)rows.add(new Line(job+" · "+xp.level(),xp.xp(),xp.fraction()));
+            else if(editing)rows.add(new Line(job,"—"));
+        }
+        var play=board.values.get("Spielzeit");
+        var rent=board.values.get("Shopregion");
+        if(play!=null||editing)rows.add(new Line("Spielzeit",play==null?"—":play));
+        if(rent!=null||editing)rows.add(new Line("Mietdauer Shop",rent==null?"—":rent));
+        if(flight.isEmpty())flight=board.values.getOrDefault("Flugzeit","");
+        if(!flight.isEmpty()||editing)rows.add(new Line("Flugzeit",flight.isEmpty()?"—":flight));
+        if(balance>=0||editing)rows.add(new Line("Guthaben",balance<0?"—":money(balance)));
+        return rows;
+    }
+    static int serverDivider(List<Line> lines){
+        // No separator until the server has supplied values for both groups.
+        for(int i=0;i<lines.size();i++){
+            String label=lines.get(i).name;
+            if(label.equals("Flugzeit")||label.equals("Guthaben"))return i==0?-1:i;
+        }
+        return -1;
+    }
     List<Line> lines(String name,long now){
         var d=cfg.suite;
         var rows=new ArrayList<Line>();
@@ -91,16 +115,8 @@ final class Dashboard {
                 if(rows.isEmpty()&&editing)rows.add(new Line("Der Erzfarmer","4/16",0.25,"Tiefenschiefer-Diamanterz abbauen"));
             }
             case "Server"->{
-                mod.suite.sidebar.jobs.forEach((job,xp)->rows.add(new Line(job+" · "+xp.level(),xp.xp(),xp.fraction())));
-                for(String label:Sidebar.FIELDS){
-                    String value=mod.suite.sidebar.values.get(label);
-                    if(value!=null)rows.add(new Line(label,label.equals("Flugzeit")?mod.flightBalance.value(now):value));
-                }
-                if(rows.isEmpty()&&editing)rows.add(new Line("Welt","—"));
-            }
-            case "Guthaben"->{
-                if(mod.suite.firstBalance>=0||editing)
-                    rows.add(new Line("Guthaben",mod.suite.firstBalance<0?"—":money(d.balance)));
+                return serverLines(mod.suite.sidebar,mod.flightBalance.value(now),
+                    mod.suite.firstBalance<0?-1:d.balance,editing);
             }
             case "Finanzen"->{
                 rows.add(new Line("Saldo",d.balance<0?"/bal":money(d.balance),d.goal>0&&d.balance>=0?Math.min(1,d.balance/(double)d.goal):-1));
@@ -145,11 +161,16 @@ final class Dashboard {
                 float zoom=t.zoom()/100f;
                 int width=134,height=18,rows=0,start=0;
                 String title=name;
-                if(name.equals("Quests")||name.equals("Server")){
+                boolean server=name.equals("Server");
+                int divider=-1;
+                if(server){
+                    divider=serverDivider(list);
+                    height=6+13*list.size()+(divider<0?0:5);
+                }else if(name.equals("Quests")){
                     var page=questPage(list,Math.max(1,h-28),zoom,editing?0:now);
-                    if(name.equals("Quests"))width=166;
+                    width=166;
                     height=page.height;zoom=page.zoom;
-                    start=page.start;rows=page.end;title=page.title.replace("Quests",name);
+                    start=page.start;rows=page.end;title=page.title;
                 }else{
                     int available=(int)((h-28)/zoom);
                     for(var line:list){
@@ -159,8 +180,6 @@ final class Dashboard {
                     }
                     if(list.size()>rows)title+=" · +"+(list.size()-rows);
                 }
-                boolean wallet=name.equals("Guthaben");
-                if(wallet){width=121;height=17;}
                 int bw=(int)Math.ceil(width*zoom),bh=(int)Math.ceil(height*zoom);
                 var p=t.pos();
                 b=new Box((int)Math.round(p.x()*(w-bw)),(int)Math.round(p.y()*(h-bh)),bw,bh);
@@ -168,10 +187,8 @@ final class Dashboard {
                 try{
                     pose.translate(b.x(),b.y()).scale(zoom);
                     ui.rounded(new Box(0,0,width,height),(Math.round(t.opacity()*2.55f)<<24)|0x192128);
-                    if(wallet){
-                        ui.fit(new Box(5,1,39,15),"Guthaben",TEXT,CAPTION);
-                        ui.right(new Box(45,1,width-50,15),list.getFirst().value,ACCENT,BODY);
-                    }else drawLines(ui,g,list,title,width,start,rows);
+                    if(server)drawServer(ui,g,list,width,divider);
+                    else drawLines(ui,g,list,title,width,start,rows);
                 }finally{pose.popMatrix();}
             }
             if(editing){
@@ -210,6 +227,24 @@ final class Dashboard {
         ui.button(tools.control(6,143,61),"Zurücksetzen");
         ui.button(tools.control(70,143,64),"Fertig");
     }
+    private static void drawServer(Ui ui,GuiGraphicsExtractor g,List<Line> lines,int width,int divider){
+        var bars=McMmoHud.Bars.of(g);
+        int y=3;
+        for(int i=0;i<lines.size();i++){
+            if(i==divider){
+                ui.fill(new Box(5,y+2,width-10,1),BORDER);
+                y+=5;
+            }
+            var line=lines.get(i);
+            var row=new Box(6,y,width-12,11);
+            boolean money=line.name.equals("Guthaben");
+            int left=money?41:60;
+            ui.fit(row.part(0,0,left,10),line.name,TEXT,CAPTION);
+            ui.right(row.part(left+1,0,row.w()-left-1,10),line.value,ACCENT,money?BODY:CAPTION);
+            if(line.fraction>=0)bars.draw(ui,row,0,left,line.fraction,ACCENT);
+            y+=13;
+        }
+    }
     private static void drawLines(Ui ui,GuiGraphicsExtractor g,List<Line> list,String title,int width,int start,int rows){
         ui.fit(new Box(6,1,width-12,13),title,ACCENT,BODY);
         ui.fill(new Box(5,14,width-10,1),BORDER);
@@ -230,7 +265,7 @@ final class Dashboard {
             if(l.fraction>=0)bars.draw(ui,row,0,l.task.isEmpty()?left:row.w(),l.fraction,ACCENT);
         }
     }
-    Box pick(int i){return tools.control(6+65*(i%2),18+15*(i/2),63);}
+    Box pick(int i){return tools.control(6+65*(i%2),18+15*(i/2),i==WIDGETS.size()-1?128:63);}
     Box track(int i){return tools.part(6,93+21*(i-1),128,19);}
     boolean click(double x,double y){
         if(tools==null)return false;
@@ -241,7 +276,7 @@ final class Dashboard {
             for(int i=1;i<=2;i++)if(track(i).has(x,y)){slider=i;drag(x,y);}
             if(tools.control(6,143,61).has(x,y)){
                 cfg.suite.layouts.getOrDefault(cfg.suite.profile,new HashMap<>()).remove(selected);
-                if(selected.equals("mcMMO")){cfg.mcPosition=null;cfg.mcScale=100;cfg.mcOpacity=80;}
+                if(selected.equals("mcMMO")){cfg.mcPosition=null;cfg.mcScale=Settings.DEFAULT_HUD_SCALE;cfg.mcOpacity=Settings.DEFAULT_MC_OPACITY;}
             }
             return tools.control(70,143,64).has(x,y);
         }

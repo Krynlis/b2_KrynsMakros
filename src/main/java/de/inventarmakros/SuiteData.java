@@ -7,7 +7,7 @@ import java.util.regex.*;
 /** Player-local data. Amounts are cents, times are epoch milliseconds. */
 final class SuiteData {
     static final List<String> PROFILES=List.of("Bauen","Farmen","Kämpfen","Handel");
-    static final List<String> WIDGETS=List.of("mcMMO","Quests","Finanzen","Flugzeit","Werkzeug","Votes","Guthaben","Server");
+    static final List<String> WIDGETS=List.of("mcMMO","Quests","Finanzen","Flugzeit","Werkzeug","Votes","Server");
     record Tile(boolean visible,int zoom,int opacity,McMmoHud.Position pos) {
         Tile { zoom=Math.clamp(zoom,50,150);opacity=Math.clamp(opacity,20,100); }
     }
@@ -55,6 +55,13 @@ final class SuiteData {
         layouts.values().removeIf(Objects::isNull);
         layouts.values().forEach(m->m.entrySet().removeIf(e->e.getValue()==null||
             (!"mcMMO".equals(e.getKey())&&e.getValue().pos()==null)));
+        // Keep the position of the visible panel when merging old HUD layouts.
+        for(var layout:layouts.values()){
+            var wallet=layout.remove("Guthaben");
+            var server=layout.get("Server");
+            if(wallet!=null&&(server==null||!server.visible()&&wallet.visible()))
+                layout.put("Server",wallet);
+        }
         if(favorites==null)favorites=new LinkedHashSet<>();
         if(keys==null)keys=new LinkedHashMap<>();
         if(shopping==null)shopping=new LinkedHashMap<>();
@@ -71,16 +78,15 @@ final class SuiteData {
     Tile tile(String name) {
         Tile configured=layouts.getOrDefault(profile,Map.of()).get(name);
         if(configured!=null)return configured;
-        if(name.equals("mcMMO"))return new Tile(profile!=3,100,80,null);
-        if(name.equals("Guthaben"))return new Tile(true,100,80,new McMmoHud.Position(1,1));
-        if(name.equals("Server"))return new Tile(false,100,80,new McMmoHud.Position(1,0.78));
+        if(name.equals("mcMMO"))return new Tile(profile!=3,Settings.DEFAULT_HUD_SCALE,Settings.DEFAULT_MC_OPACITY,null);
+        if(name.equals("Server"))return new Tile(true,Settings.DEFAULT_HUD_SCALE,80,new McMmoHud.Position(1,1));
         int n=WIDGETS.indexOf(name);
         boolean visible=name.equals("Quests")||switch(profile){
             case 1->name.equals("Werkzeug");
             case 3->name.equals("Finanzen");
             default->false;
         };
-        return new Tile(visible,100,80,new McMmoHud.Position(n==0||n==3?1:0,switch(n){case 2->0.34;case 3,4->0.72;case 5->0.52;default->0.04;}));
+        return new Tile(visible,Settings.DEFAULT_HUD_SCALE,80,new McMmoHud.Position(n==0||n==3?1:0,switch(n){case 2->0.34;case 3,4->0.72;case 5->0.52;default->0.04;}));
     }
     void put(String name,Tile value){layouts.computeIfAbsent(profile,k->new LinkedHashMap<>()).put(name,value);}
     void switchProfile(Settings s,int next){
