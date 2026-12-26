@@ -98,6 +98,8 @@ Falls eine Aktualisierung fehlt, kannst du das Buch jederzeit selbst aufrufen. W
 
 ## mcMMO beim Spielen
 
+Die XP-Leiste oben in der Mitte zeigt die Fertigkeit, das Level und den Fortschritt im gewählten Theme. Wenn BlocksTal auch die genauen XP übermittelt, stehen sie neben dem Prozentwert. Die Deckkraft folgt dem mcMMO-HUD. Andere Bossleisten wie Wither und Enderdrache behalten ihr Minecraft-Design, auch wenn sie gleichzeitig erscheinen.
+
 Standardmäßig siehst du oben rechts deine Skill-Level und darunter alle laufenden Abklingzeiten. Bei einem Aufstieg leuchtet die passende Zeile kurz auf. Das HUD verschwindet im Inventar, in Menüs und bei F1. Die Zeit läuft währenddessen weiter.
 
 Öffne **Mod Menu → Kryn´s Makros → Einstellungen → mcMMO**. Dort kannst du Level und Timer einzeln ein- oder ausschalten. Mit **Sidebar lokal ausblenden** blendest du das komplette Scoreboard lokal aus. Die Mod kann die empfangenen Werte weiterhin lesen.
@@ -200,6 +202,8 @@ Oben links im Inventar rufst du dein Pet mit **Rufen** (`/petcall`) und schickst
 ## Rework Chat
 
 Auf BlocksTal steht vor jeder Nachricht die lokale Empfangszeit im 24-Stunden-Format, etwa `[08:04:09]`. Das gilt für den normalen Spielchat, den Inventarchat und den Rework Chat. Bei mehrzeiligen Nachrichten erscheint die Uhrzeit nur in der ersten Zeile.
+
+**Zeitstempel** ist standardmäßig an. Du kannst die Uhrzeit unter **Einstellungen → Allgemein** oder **Inventar → Übersicht → Chat & Hinweise** ausblenden und wieder einblenden. Die Änderung gilt auch für den vorhandenen Verlauf.
 
 Unter **Inventar → Übersicht → Chat & Hinweise → Rework Chat** kannst du den Inventarstil für den Spielchat auf BlocksTal einschalten. Die Option ist standardmäßig aus. Der Inventarchat funktioniert unabhängig davon.
 

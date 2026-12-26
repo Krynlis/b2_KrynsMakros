@@ -122,7 +122,11 @@ public final class Inventarmakros implements ClientModInitializer {
         try {
             if (readOnly) throw new java.io.IOException("Konfiguration konnte nicht geladen werden.");
             changed.save(file);
+            boolean refreshChat=settings!=null && (changed.chatTimestamps!=settings.chatTimestamps
+                || changed.enabled!=settings.enabled);
             settings=changed;
+            if(refreshChat && Minecraft.getInstance().level!=null)
+                Minecraft.getInstance().gui.hud.getChat().rescaleChat();
             weatherScale=connection==null?1f:changed.weatherScale();
             PhoenixTab.sync(this);
             if(!changed.joinSync)suite.sync.reset();

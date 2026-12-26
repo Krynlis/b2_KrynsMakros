@@ -26,6 +26,6 @@ abstract class ChatTimestampMixin implements ChatTimestamp {
     @ModifyExpressionValue(method="splitLines",at=@At(value="FIELD",target=
         "Lnet/minecraft/client/multiplayer/chat/GuiMessage;content:Lnet/minecraft/network/chat/Component;"))
     private Component inventarmakros$timestamp(Component content) {
-        return inventarmakros$display(content);
+        return inventarmakros$display(content,ChatTimestamp.enabled());
     }
 }

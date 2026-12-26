@@ -17,6 +17,7 @@ final class Settings {
     Theme theme=Theme.CONTRAST;
     int scale=100;
     int chatScale=100;
+    boolean chatTimestamps=true;
     static final int DEFAULT_CHAT_LINES=11, MAX_CHAT_LINES=50;
     int chatLines=DEFAULT_CHAT_LINES;
     static final int DEFAULT_OPACITY=50;

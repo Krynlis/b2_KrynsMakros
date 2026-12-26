@@ -2,7 +2,7 @@
   "required": true,
   "package": "de.inventarmakros.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["WeatherRendererMixin", "WeatherParticlesMixin", "ChatTimestampMixin",
+  "client": ["WeatherRendererMixin", "WeatherParticlesMixin", "ChatTimestampMixin", "McMmoBossBarMixin",
     "PhoenixTabMixin", "QuestBookMixin", "ShortcutMixin", "EffectsMixin", "FontAccessor", "LocalFontMixin", "OverlayFontMixin", "MountAccessor", "HudMixin", "BossBarsAccessor", "ChatAccessor", "ReworkChatMixin", "ChatHoverAccessor", "ContainerAccessor", "PlacementMixin", "UseItemMixin"],
   "injectors": { "defaultRequire": 1 }
 }

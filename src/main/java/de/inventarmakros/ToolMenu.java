@@ -358,6 +358,10 @@ final class ToolMenu extends OverlayDialog {
                     PhoenixTab.sync(mod);
                 });
                 toggle("Rework Chat",d.reworkChat,()->d.reworkChat=!d.reworkChat);
+                toggle("Zeitstempel",cfg.chatTimestamps,()->{
+                    cfg.chatTimestamps=!cfg.chatTimestamps;
+                    mc.gui.hud.getChat().rescaleChat();
+                });
                 row("Chat · ausblenden");
                 toggle("Werbung",d.ads,()->d.ads=!d.ads);
                 toggle("Abwesenheit",d.afk,()->d.afk=!d.afk);

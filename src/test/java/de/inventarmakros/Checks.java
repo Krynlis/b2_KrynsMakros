@@ -168,16 +168,30 @@ public final class Checks {
         ChatTimestamp midnight=()->java.time.LocalTime.MIDNIGHT;
         ChatTimestamp inactive=()->null;
         var msg=Component.literal("Hallo\nWelt").withColor(0x12ABCD);
-        var rendered=morning.inventarmakros$display(msg);
+        eq(true,morning.inventarmakros$display(msg,false)==msg);
+        var rendered=morning.inventarmakros$display(msg,true);
         eq("[08:04:09] Hallo\nWelt",rendered.getString());
-        eq(rendered.getString(),morning.inventarmakros$display(msg).getString());
-        eq("[23:59:59] Hallo\nWelt",night.inventarmakros$display(msg).getString());
-        eq("[00:00:00] Hallo\nWelt",midnight.inventarmakros$display(msg).getString());
+        eq(rendered.getString(),morning.inventarmakros$display(msg,true).getString());
+        eq("[23:59:59] Hallo\nWelt",night.inventarmakros$display(msg,true).getString());
+        eq("[00:00:00] Hallo\nWelt",midnight.inventarmakros$display(msg,true).getString());
         eq(true,rendered.getSiblings().getLast()==msg);
         eq(0x12ABCD,msg.getStyle().getColor().getValue());
         eq("Hallo\nWelt",msg.getString());
-        eq(true,inactive.inventarmakros$display(msg)==msg);
-        eq(" ",morning.inventarmakros$display(Component.literal(" ")).getString());
+        eq(true,inactive.inventarmakros$display(msg,true)==msg);
+        eq(" ",morning.inventarmakros$display(Component.literal(" "),true).getString());
+    }
+
+    private static void chatPreferences() throws Exception {
+        var path=Files.createTempFile("kryn-chat",".json");
+        try {
+            Files.writeString(path,"{\"chatScale\":75}");
+            var cfg=Settings.load(path);
+            eq(true,cfg.chatTimestamps);
+            cfg.chatTimestamps=false;
+            cfg.save(path);
+            eq(false,Settings.load(path).chatTimestamps);
+            eq(false,cfg.copy().chatTimestamps);
+        } finally {Files.deleteIfExists(path);}
     }
 
     private static void chatHistory() {
@@ -1046,6 +1060,17 @@ public final class Checks {
     }
 
     private static void mcMmoExperience() {
+        for(String title:List.of("Wither","Enderdrache","Ender Dragon","Raid","Überfall",
+                "Wither Level: 80","Miner Level: 19","Holzfällen","Bergbau Level 12 (20/0)"))
+            eq(null,McMmo.parseBar(title));
+        var shortBar=McMmo.parseBar("§bHolzfällen Level: §696");
+        eq("Holzfällen",shortBar.skill());
+        eq(0.75,shortBar.fraction(0.75f));
+        eq(null,McMmo.parseBar("Wither"));
+        var longBar=McMmo.parseBar("[mcMMO] Woodcutting Lv.97  12.5% (125/1,000)");
+        eq(97,longBar.level());
+        eq(0.125,longBar.fraction(0.99f));
+        eq(null,McMmo.parseBar("Ender Dragon"));
         var cfg=new Settings();
         var data=new McMmo();
         data.configure(cfg,1000);
@@ -2010,9 +2035,15 @@ public final class Checks {
 
     public static void main(String[] args) throws Exception {
         if(Arrays.equals(args,new String[]{"timestamps"})){
+            chatPreferences();
             chatTimestamps();
             chatHistory();
             System.out.println("Chat timestamps + history OK");
+            return;
+        }
+        if(Arrays.equals(args,new String[]{"bossbars"})){
+            mcMmoExperience();
+            System.out.println("mcMMO boss bars + XP OK");
             return;
         }
         if(Arrays.equals(args,new String[]{"jobs"})){
@@ -2147,6 +2178,7 @@ public final class Checks {
         chatScale();
         iconMasks();
         shortcuts();
+        chatPreferences();
         chatTimestamps();
         chatHistory();
         var left=new MouseButtonEvent(10,10,new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT,0));

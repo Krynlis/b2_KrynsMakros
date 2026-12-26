@@ -33,6 +33,7 @@ public final class InventoryChat {
     private final Map<Style,Style> palette=new HashMap<>();
     private Font wrappedFont;
     private int wrappedScale;
+    private boolean wrappedTimestamps;
     private EditBox field;
     private CommandSuggestions suggestions;
     private final ChatHistory sentHistory=new ChatHistory();
@@ -362,7 +363,7 @@ public final class InventoryChat {
 
     private List<FormattedCharSequence> wrap(Font font,GuiMessage message) {
         int width=history.w()-16;
-        var content=((ChatTimestamp)(Object)message).inventarmakros$display(message.content());
+        var content=((ChatTimestamp)(Object)message).inventarmakros$display(message.content(),wrappedTimestamps);
         var result=SharpText.wrap(font,tinted(sink ->
             StringDecomposer.iterateFormatted(content,Style.EMPTY,sink)),width,layout.textScale(),worldChat);
         if (result!=null) return result;
@@ -395,7 +396,8 @@ public final class InventoryChat {
         if (!enabled() && !worldChat) { if (focused) blur(); return; }
         if (worldChat) visibleLines.clear();
         int scale=mc.getWindow().getGuiScale();
-        if (font!=wrappedFont || scale!=wrappedScale || cache.size()>100) {
+        if (font!=wrappedFont || scale!=wrappedScale || wrappedTimestamps!=mod.settings.chatTimestamps || cache.size()>100) {
+            wrappedTimestamps=mod.settings.chatTimestamps;
             cache.clear();
             palette.clear();
             wrappedFont=font;

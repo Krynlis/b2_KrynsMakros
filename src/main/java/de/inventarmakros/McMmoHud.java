@@ -11,7 +11,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.scores.*;
 import static de.inventarmakros.Ui.*;
 
-final class McMmoHud {
+public final class McMmoHud {
     private final Inventarmakros mod;
     final McMmo data=new McMmo();
     private long nextRead,saveAt;
@@ -19,6 +19,7 @@ final class McMmoHud {
     private Objective automaticBoard;
     private record Bar(String title,float value) {}
     private final Map<UUID,Bar> observed=new HashMap<>();
+    private final Map<String,McMmo.XpBar> titles=new HashMap<>();
 
     McMmoHud(Inventarmakros mod) { this.mod=mod; }
 
@@ -42,6 +43,7 @@ final class McMmoHud {
 
     void reset() {
         observed.clear();
+        titles.clear();
         if (mod.settings!=null && mod.settings.enabled) flush();
         saveAt=0;
         data.reset();
@@ -109,6 +111,33 @@ final class McMmoHud {
         sending=true;
         try { mc.player.connection.sendCommand(query); }
         finally { sending=false; }
+    }
+
+    // Retain vanilla's position, order and vertical budget (19 units per boss).
+    public static boolean drawBossBar(GuiGraphicsExtractor g,int x,int y,net.minecraft.world.BossEvent event) {
+        var mod=Inventarmakros.instance;
+        if(mod==null || !mod.active() || event.shouldPlayBossMusic() ||
+            event.shouldDarkenScreen() || event.shouldCreateWorldFog())return false;
+        var titles=mod.mmo.titles;
+        String title=event.getName().getString();
+        if(!titles.containsKey(title)){
+            if(titles.size()>=16)titles.clear();
+            titles.put(title,McMmo.parseBar(title));
+        }
+        var bar=titles.get(title);
+        if(bar==null)return false;
+        float progress=event.getProgress();
+        if(!Float.isFinite(progress))return false;
+        double fraction=bar.fraction(progress);
+        var cfg=mod.settings;
+        Ui ui=new Ui(g,cfg.face.select(Minecraft.getInstance().font),-1,-1,PANEL,cfg.theme);
+        Box panel=new Box(x,y-11,182,17);
+        ui.rounded(panel,cfg.mcPanelColor());
+        ui.fit(panel.part(5,1,86,11),bar.skill()+" · Level "+bar.level(),TEXT,BODY);
+        if(bar.target()>0)ui.right(panel.part(92,1,61,11),bar.current()+" / "+bar.target()+" XP",MUTED,CAPTION);
+        ui.right(panel.part(154,1,23,11),Math.round(fraction*100)+" %",ACCENT,BODY);
+        Bars.of(g).draw(ui,panel.part(5,12,172,2),0,172,fraction,ACCENT);
+        return true;
     }
 
     void readBars(BossBarsAccessor overlay) {

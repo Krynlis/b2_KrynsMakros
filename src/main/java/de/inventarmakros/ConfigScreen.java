@@ -173,7 +173,8 @@ final class ConfigScreen extends Screen {
     private Box orderRow(Settings.Kind kind) { return card.part(9,74+32*kind.ordinal(),286,29); }
     private Box reset(Settings.Kind kind) { return orderRow(kind).control(185,8,97); }
     private Box row(int i) { return card.part(8,51+20*i,274,19); }
-    private Box toggle(int i) { return card.control(9,45+i*(BUTTON_H+GAP),i==3?176:286); }
+    private Box toggle(int i) { return card.control(9,45+i*(BUTTON_H+GAP),i==2||i==3?176:286); }
+    private Box timestampSwitch() { return card.control(188,45+2*(BUTTON_H+GAP),107); }
     private Box motionSwitch() { return card.control(188,45+3*(BUTTON_H+GAP),107); }
     private List<Slider> sliders() {
         return switch (tab) {
@@ -257,6 +258,7 @@ final class ConfigScreen extends Screen {
             boolean[] values={draft.enabled,draft.autoHomes,draft.autoPages,draft.hints};
             for (int i=0;i<SWITCHES.length;i++) ui.setting(toggle(i),SWITCHES[i],values[i]);
             ui.setting(motionSwitch(),"Animationen",draft.animations);
+            ui.setting(timestampSwitch(),"Zeitstempel",draft.chatTimestamps);
             Box choose=toggle(4);
             ui.buttonBase(choose);
             ui.fit(choose.part(5,0,112,choose.h()),"Schriftart",TEXT,BODY);
@@ -411,6 +413,7 @@ final class ConfigScreen extends Screen {
             if (toggle(2).has(x,y)) draft.autoPages=!draft.autoPages;
             if (toggle(3).has(x,y)) draft.hints=!draft.hints;
             if (motionSwitch().has(x,y)) draft.animations=!draft.animations;
+            if (timestampSwitch().has(x,y)) draft.chatTimestamps=!draft.chatTimestamps;
             if (toggle(4).has(x,y)) draft.face=draft.face.next();
         } else if (tab==INVENTORIES) {
             clickInventories(x,y);

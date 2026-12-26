@@ -16,7 +16,13 @@ public interface ChatTimestamp {
         return mod!=null && mod.active()?LocalTime.now():null;
     }
 
-    default Component inventarmakros$display(Component content) {
+    static boolean enabled() {
+        var mod=Inventarmakros.instance;
+        return mod!=null && mod.active() && mod.settings.chatTimestamps;
+    }
+
+    default Component inventarmakros$display(Component content,boolean enabled) {
+        if(!enabled) return content;
         LocalTime time=inventarmakros$receivedAt();
         if(time==null || content.getString().isBlank()) return content;
         // A neutral parent prevents the clock's color from leaking into the message.

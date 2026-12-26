@@ -281,17 +281,34 @@ final class McMmo {
         if(diff>0)gained.merge(skill,diff,Long::sum);
     }
 
-    // The short boss-bar title includes the level, the long one also carries exact XP.
+    // Both the HUD and the renderer must recognize the same skill and level format.
+    record XpBar(String skill,int level,int current,int target) {
+        double fraction(float progress) {
+            return target>0?current/(double)target:Math.clamp(progress,0f,1f);
+        }
+    }
+
+    static XpBar parseBar(String title) {
+        if(title.length()>256)return null;
+        var match=XP_TITLE.matcher(clean(title));
+        if (!match.matches()) return null;
+        String skill=lookup(SKILLS,match.group(1));
+        if (skill==null || !earnsXp(skill)) return null;
+        int current=match.group(3)==null?0:number(match.group(3));
+        int target=match.group(4)==null?0:number(match.group(4));
+        if(match.group(3)!=null && (target==0 || current>target))return null;
+        return new XpBar(skill,number(match.group(2)),current,target);
+    }
+
     void experienceBar(String title,float value) {
         if (!showLevels) return;
-        var match=XP_TITLE.matcher(clean(title));
-        if (!match.matches()) return;
-        String skill=lookup(SKILLS,match.group(1));
-        if (skill==null || !earnsXp(skill)) return;
-        int level=number(match.group(2));
+        XpBar bar=parseBar(title);
+        if(bar==null)return;
+        String skill=bar.skill();
+        int level=bar.level();
         if (level<levels.getOrDefault(skill,0)) return; // A fading bar from before the level-up.
         setLevel(skill,level,true);
-        if (match.group(3)!=null) ratio(skill,number(match.group(3)),number(match.group(4)));
+        if (bar.target()>0) ratio(skill,bar.current(),bar.target());
         else setProgress(skill,value);
     }
 
