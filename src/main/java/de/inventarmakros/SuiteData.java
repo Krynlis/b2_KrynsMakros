@@ -160,7 +160,6 @@ final class SuiteData {
         };
     }
     static final Pattern PROGRESS=Pattern.compile("(?iu)^(?:\\[Quests?] *)?(.{2,65}?)\\s*[:»\\-]\\s*(\\d{1,7})\\s*/\\s*(\\d{1,7})[.!]?$");
-    static final Pattern COMPLETE=Pattern.compile("(?iu)^(?:\\[Quests?] *)?(?:Du hast (?:die )?Quest [„\"']?(.+?)[“\"']? (?:erfolgreich )?abgeschlossen|Quest abgeschlossen: (.+?))[.!]?$");
     static final Pattern BAL=Pattern.compile("(?iu)^(?:\\[[^]]{1,24}] *)?(?:Dein(?:en)? |Your )?(?:Kontostand|Guthaben|Balance|Geld|Konto|Vermögen|Bargeld)(?: beträgt| ist| is)?\\s*[:»]?\\s*(?:BT|\\$)?\\s*([\\d.,]+?)\\s*(?:BT|BlocksTaler|Blockstaler|\\$)?[.!]?$");
     static final Pattern JOB=Pattern.compile("(?iu)^(?:\\[Jobs?] *)?Du bist nun Level (\\d{1,7}) in ([\\p{L} -]{2,36})[.!]?$");
     boolean progress(String name,int done,int total){
@@ -179,10 +178,8 @@ final class SuiteData {
         if(b.matches()){long old=balance;observeBalance(cents(b.group(1)),now);return old!=balance;}
         var j=JOB.matcher(line);
         if(j.matches()){jobs.put(j.group(2),Integer.parseInt(j.group(1)));return true;}
-        var done=COMPLETE.matcher(line.replace("**","").strip());
-        if(done.matches()){finish(done.group(1)==null?done.group(2):done.group(1),now);return true;}
         var p=PROGRESS.matcher(line);
-        return p.matches()&&(journal||quests.containsKey(p.group(1))&&!importedQuests.contains(p.group(1)))&&
+        return p.matches()&&(journal||quests.containsKey(p.group(1))&&quests.get(p.group(1)).ready()==0&&!importedQuests.contains(p.group(1)))&&
             progress(p.group(1),Integer.parseInt(p.group(2)),Integer.parseInt(p.group(3)));
     }
 }

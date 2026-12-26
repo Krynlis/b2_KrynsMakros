@@ -1346,7 +1346,50 @@ public final class Checks {
         eq(false,journal.progress(d,"Killen Wärter: 3/3"));
     }
 
+    private static void questStatusChecks(){
+        var cfg=new Settings();
+        var data=cfg.suite;
+        var hud=new Dashboard(null,cfg,false);
+        var journal=new QuestJournal();
+        journal.join(0);
+        journal.tick(data,2100,true,()->{});
+        eq(true,journal.message(data,"Quest angenommen: Der Erzfarmer",2200));
+        eq(false,journal.displayedProgress());
+        eq("Der Erzfarmer",hud.lines("Quests",2200).getFirst().name());
+        eq(true,journal.message(data,"- Abbauen Tiefenschiefer-Diamanterz: 0/16",2210));
+        eq("0/16",hud.lines("Quests",2210).getFirst().value());
+        // A delayed join response must not erase a newly accepted quest.
+        eq(QuestJournal.Result.AUTOMATIC,journal.receive(data,"Tagebuch",List.of("Keine Quests"),2300));
+        eq(true,journal.message(data,"[Quests] Abbauen Tiefenschiefer-Diamanterz: 2/16",7000));
+        eq(true,journal.message(data,"[Quest] Quest angenommen: Der Erzfarmer",7100));
+        eq("2/16",hud.lines("Quests",7100).getFirst().value());
+        eq(false,journal.message(data,"Alex: Quest abgeschlossen: Der Erzfarmer",7400));
+        eq(true,journal.message(data,"[Quests] **Quest abgeschlossen: DER ERZFARMER**",7500));
+        eq(false,journal.displayedProgress());
+        eq(true,hud.lines("Quests",7500).isEmpty());
+        eq(true,data.quests.get("Der Erzfarmer").ready()>System.currentTimeMillis());
+        eq(false,journal.progress(data,"Abbauen Tiefenschiefer-Diamanterz: 3/16"));
+        eq(false,data.parse("Der Erzfarmer: 3/16",System.currentTimeMillis(),false));
+        eq(true,journal.message(data,"Du hast die Quest „Der Erzfarmer“ angenommen!",8000));
+        eq(true,data.quests.get("Der Erzfarmer").pinned());
+        eq(0,data.quests.get("Der Erzfarmer").done());
+        eq(true,journal.message(data,"Du hast die Quest „Der Erzfarmer“ erfolgreich abgeschlossen!",8100));
+        eq(true,hud.lines("Quests",8100).isEmpty());
+        eq(true,journal.message(data,"Quest angenommen: Wärter des Lichts?",8200));
+        eq(true,journal.message(data,"- Killen Wärter: 0/3",8210));
+        journal.request(8300);
+        eq(true,journal.message(data,"[Quest] Abgebrochen: Wärter des Lichts?",8400));
+        eq(QuestJournal.Result.MANUAL,journal.receive(data,"Tagebuch",List.of("Wärter des Lichts?\n- Killen Wärter: 0/3"),8500));
+        eq(true,hud.lines("Quests",8500).isEmpty());
+        eq(true,data.importedQuests.isEmpty());
+        data.progress("Eigene Aufgabe",1,3);
+        eq(false,journal.message(data,"Quest abgebrochen: Eigene Aufgabe",9000));
+        eq("Eigene Aufgabe",hud.lines("Quests",9000).getFirst().name());
+        journal.tick(data,500000,true,()->{throw new AssertionError("Unexpected diary request");});
+    }
+
     private static void questChecks(){
+        questStatusChecks();
         liveQuestChecks();
         var cfg=new Settings();
         var d=cfg.suite;
@@ -1683,7 +1726,7 @@ public final class Checks {
         eq(true,d.parse("Froschfabrik: 42/64",time,true));
         eq(false,d.parse("Froschfabrik: 42/64",time,true));
         eq(42,d.quests.get("Froschfabrik").done());
-        eq(true,d.parse("Du hast die Quest Froschfabrik abgeschlossen!",time,false));
+        d.finish("Froschfabrik",time);
         eq(time+86400000L,d.quests.get("Froschfabrik").ready());
         eq(false,d.progress("Test",15,3));
         var vote=Suite.VOTE.matcher("[Vote] Danke an Player für den Vote auf minecraft-server.eu!");

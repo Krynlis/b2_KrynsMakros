@@ -9,8 +9,11 @@ final class QuestJournal {
     private static final Pattern TITLE=Pattern.compile("(?iu).*(tagebuch|quest[ -]?journal).*");
     private static final Pattern COUNT=Pattern.compile("(?iu)(?<!\\d)(\\d{1,7})\\s*(?:/|von|of)\\s*(\\d{1,7})(?!\\d)");
     private static final Pattern EMPTY=Pattern.compile("(?iu)^(?:du hast (?:aktuell |zurzeit |derzeit )?)?(?:keine (?:aktiven? |offenen? |angenommenen? |laufenden? )?quests?(?: (?:angenommen|akzeptiert|aktiv))?|(?:you have )?no (?:active )?quests?)[.!]?$");
-    private static final Pattern ACCEPT=Pattern.compile("(?iu)^(?:\\[Quests?] )?Quest angenommen: (.{1,100})$");
-    private static final Pattern QUIT=Pattern.compile("(?iu)^Du hast (?:die )?Quest (.{1,100}?) (?:aufgegeben|abgebrochen)[.!]?$");
+    private static final String STATUS="(angenommen|akzeptiert|abgeschlossen|beendet|aufgegeben|abgebrochen)";
+    private static final Pattern HEADER=Pattern.compile("(?iu)^(?:Quest\\s+)?(?:erfolgreich\\s+)?"+STATUS+"\\s*[:»]\\s*(.{1,104}?)$");
+    private static final Pattern SENTENCE=Pattern.compile("(?iu)^(?:Du hast (?:die )?Quest|Quest)\\s+(.{1,104}?)\\s+(?:wurde\\s+)?(?:erfolgreich\\s+)?"+STATUS+"[.!]?$");
+    // A book requested before a chat event must not undo the newer change.
+    private final Set<String> changedDuringRequest=new HashSet<>();
     private static final Pattern BULLET=Pattern.compile("^[-•–*»]\\s*.+");
     private long due,until,goalsUntil;
     private boolean automatic,sending,changed,displayedProgress;
@@ -20,7 +23,7 @@ final class QuestJournal {
     void reset(){
         due=until=goalsUntil=0;
         automatic=sending=changed=displayedProgress=false;
-        accepted="";pages.clear();
+        accepted="";pages.clear();changedDuringRequest.clear();
     }
     void join(long time){reset();due=time+2000;}
     boolean pending(long time){return until!=0&&time<until;}
@@ -33,7 +36,7 @@ final class QuestJournal {
     }
     boolean manualPending(long time){return !automatic&&pending(time);}
     void request(long time){
-        due=0;until=time+8000;
+        due=0;until=time+8000;changedDuringRequest.clear();
         automatic=sending;
     }
     // Only hide a counter if its exact goal was matched and is shown by the selected HUD.
@@ -165,6 +168,11 @@ final class QuestJournal {
         if(!pending(time))return Result.UNRELATED;
         var entries=read(title,contents);
         if(entries==null)return Result.UNRELATED;
+        for(String name:changedDuringRequest){
+            entries.keySet().removeIf(n->n.equalsIgnoreCase(name));
+            if(pages.containsKey(name))entries.put(name,pages.get(name));
+        }
+        changedDuringRequest.clear();
         // A complete response replaces just the previous server snapshot. Preserve local tasks and cooldowns.
         changed=!entries.keySet().equals(data.importedQuests);
         for(String name:data.importedQuests){
@@ -174,7 +182,7 @@ final class QuestJournal {
         data.importedQuests.retainAll(entries.keySet());
         entries.forEach((name,page)->changed|=set(data,name,page));
         pages=entries;
-        until=0;accepted="";
+        until=0;
         return automatic?Result.AUTOMATIC:Result.MANUAL;
     }
 
@@ -221,25 +229,57 @@ final class QuestJournal {
         return applyProgress(data,target,page,line);
     }
 
-    boolean message(SuiteData data,String line,long time){
-        displayedProgress=false;
-        var accept=ACCEPT.matcher(line);
-        if(accept.matches()){
-            accepted=accept.group(1).strip();
+    private boolean status(SuiteData data,String verb,String raw,long time){
+        String title=raw.strip().replaceFirst("[.!]$","").strip()
+                .replaceFirst("^[„“«»\"'](.+)[“”«»\"']$","$1").strip();
+        if(title.isEmpty()||title.length()>100)return false;
+        String name=data.quests.keySet().stream().filter(title::equalsIgnoreCase).findFirst().orElse(title);
+        if(verb.equalsIgnoreCase("angenommen")||verb.equalsIgnoreCase("akzeptiert")){
+            if(pending(time))changedDuringRequest.add(name);
+            accepted=name;
             goalsUntil=time+3000;
+            var old=data.quests.get(name);
+            // Repeated notices must not erase the existing goals or their counters.
+            if(old!=null&&old.ready()==0&&pages.containsKey(name)&&data.importedQuests.contains(name)){
+                if(!old.pinned())data.quests.put(name,old.pin());
+                return true;
+            }
             var page=new Page();
-            pages.put(accepted,page);
-            set(data,accepted,page);
+            pages.put(name,page);
+            set(data,name,page);
+            var active=data.quests.get(name);
+            if(!active.pinned())data.quests.put(name,active.pin());
             return true;
         }
-        var quit=QUIT.matcher(line);
-        if(quit.matches()&&data.importedQuests.remove(quit.group(1))){
-            data.quests.remove(quit.group(1));pages.remove(quit.group(1));accepted="";return true;
+        if(pending(time))changedDuringRequest.add(name);
+        if(!data.importedQuests.remove(name))return false;
+        pages.remove(name);
+        if(accepted.equals(name))accepted="";
+        if(verb.equalsIgnoreCase("abgeschlossen")||verb.equalsIgnoreCase("beendet")){
+            data.finish(name,System.currentTimeMillis());
+            var finished=data.quests.get(name);
+            if(finished.pinned())data.quests.put(name,finished.pin());
+        }else data.quests.remove(name);
+        return true;
+    }
+
+    boolean message(SuiteData data,String line,long time){
+        displayedProgress=false;
+        String text=line.replace("**","").strip();
+        boolean tagged=text.regionMatches(true,0,"[Quest]",0,7)||text.regionMatches(true,0,"[Quests]",0,8);
+        if(tagged)text=text.substring(text.indexOf(']')+1).strip();
+        if(tagged||text.regionMatches(true,0,"Quest ",0,6)){
+            var header=HEADER.matcher(text);
+            if(header.matches())return status(data,header.group(1),header.group(2),time);
         }
+        var sentence=SENTENCE.matcher(text);
+        if(sentence.matches())return status(data,sentence.group(2),sentence.group(1),time);
+        line=text;
         if(!accepted.isEmpty()&&time<goalsUntil){
-            if(line.equalsIgnoreCase("Ziele"))return false;
+            if(line.equalsIgnoreCase("Ziele")||line.equalsIgnoreCase("Ziele:"))return false;
             if(BULLET.matcher(line).matches()){
                 var page=pages.get(accepted);
+                if(page==null||!data.importedQuests.contains(accepted))return false;
                 var goal=Goal.objective(line);
                 if(goal==null)return false;
                 for(int i=0;i<page.goals.size();i++){

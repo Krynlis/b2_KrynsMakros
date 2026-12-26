@@ -67,7 +67,9 @@ Passt die Liste nicht auf den Bildschirm, wechselt das HUD alle zehn Sekunden zu
 
 Die Mod fragt das Tagebuch pro Beitritt höchstens einmal automatisch ab. Öffnest du es vorher selbst, entfällt dieser Abruf. Auch bei einer fehlenden Antwort folgt kein weiterer Befehl.
 
-Danach übernimmt das HUD Fortschritte aus Servermeldungen, auch im Stand. Die Mod blendet eine reine Fortschrittsmeldung nur dann lokal aus, wenn sie den Zähler einer angehefteten Aufgabe im aktivierten Quest-HUD aktualisiert. Bei ausgeblendetem HUD, gelösten Aufgaben oder mehrdeutigen Zielen bleibt die Meldung sichtbar.
+Sobald der Server die Annahme im Chat bestätigt, erscheint die Quest mit ihren gemeldeten Zielen im HUD. Bei Abschluss oder Abbruch verschwindet sie wieder. Für wiederholbare Quests bleibt die Wartezeit unter **Übersicht → Quests** erhalten. Nimmst du die Quest erneut an, startet sie mit neuen Zählern. Die Mod sendet dafür keinen Befehl.
+
+Das HUD übernimmt Fortschritte aus Servermeldungen, auch im Stand. Die Mod blendet eine reine Fortschrittsmeldung nur dann lokal aus, wenn sie den Zähler einer angehefteten Aufgabe im aktivierten Quest-HUD aktualisiert. Bei ausgeblendetem HUD, gelösten Aufgaben oder mehrdeutigen Zielen bleibt die Meldung sichtbar.
 
 Falls eine Aktualisierung fehlt, kannst du das Buch jederzeit selbst aufrufen. Wenn du **Angenommene Quests** anklickst oder `/quests tagebuch` eingibst, öffnet sich das Buch weiterhin zum Durchblättern. Die vollständige [Questliste von BlocksTal](https://www.blockstal.de/plugins-anleitungen/plugin-funktionen-liste-inkl-beschreibungen/quests-liste-und-befehle) enthält auch Aufgaben, die du noch nicht angenommen hast.
 
