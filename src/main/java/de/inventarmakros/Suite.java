@@ -78,7 +78,7 @@ final class Suite {
             String s=WarpReader.plain(line);
             if(s.isBlank())continue;
             long before=data().balance;
-            if(journal.message(data(),s,time)||data().parse(s,System.currentTimeMillis(),journal.pending(time))){
+            if(journal.message(data(),s,time)||data().parse(s,System.currentTimeMillis(),journal.manualPending(time))){
                 dirty();
             }
             if(firstBalance<0&&data().balance>=0&&(before!=data().balance||SuiteData.BAL.matcher(s).matches())){
@@ -124,7 +124,7 @@ final class Suite {
         var menu=access.getMenu();
         boolean journal=access instanceof Screen screen&&screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen&&
             (Rules.key(screen.getTitle().getString()).contains("tagebuch")||
-             this.journal.pending(time)&&Rules.key(screen.getTitle().getString()).contains("quest"));
+             this.journal.manualPending(time)&&Rules.key(screen.getTitle().getString()).contains("quest"));
         if(!journal && (current.isEmpty()||!data().recordStorage))return;
         var stock=new TreeMap<String,Integer>();
         for(var slot:menu.slots){
@@ -153,7 +153,8 @@ final class Suite {
     void tick(Minecraft mc,long time){
         if(mc.player==null||mc.level==null||time<checkAt)return;
         checkAt=time+300;
-        journal.tick(time,mc.gui.screen()==null&&mc.gui.overlay()==null&&mc.player.isAlive()
+        journal.tick(data(),time,mc.gui.screen()==null&&mc.gui.overlay()==null&&mc.player.isAlive()
+                &&mc.isWindowActive()&&!mc.player.isUsingItem()
                 &&mc.player.chatAbilities().canSendCommands(),
             ()->mc.player.connection.sendCommand(QuestJournal.COMMAND));
         if(mc.gui.screen()==null){container=null;current="";}

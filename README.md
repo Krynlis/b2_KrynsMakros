@@ -7,7 +7,7 @@ Links kannst du [im Inventar chatten](#inventarchat). Rechts sendest du per Klic
 ![Inventarvorschau von Kryn´s Makros mit Chat links, markiertem fünften Hotbar-Slot und aktivem Baumix unter den Werkstationen rechts neben Homes und Warps](docs/Blockstal-Inventar-Baumix-e9a85808.png)
 
 <p align="center">
-  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.0.2/b2_KrynsMakros-2.0.2%2Bmc26.3.jar"><img src="docs/download-2.0.2.svg" width="384" alt="JAR herunterladen · v2.0.2"></a>
+  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.0.3/b2_KrynsMakros-2.0.3%2Bmc26.3.jar"><img src="docs/download-2.0.3.svg" width="384" alt="JAR herunterladen · v2.0.3"></a>
 </p>
 
 <p align="center">
@@ -42,7 +42,7 @@ Noch nie eine Mod installiert? Die **[Windows-Anleitung](docs/Installation.md)**
 | [Minecraft Launcher](https://www.minecraft.net/de-de/download) | Starte die Java Edition in Version **26.3**. |
 | [Fabric Installer](https://fabricmc.net/use/installer/) | Installiere **Fabric Loader ab 0.20.1** für Minecraft **26.3** im Reiter **Client**. |
 | [Fabric API 0.170.0+26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) | Erforderliche Bibliothek. Lege die JAR in den Ordner `mods`. |
-| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.0.2/b2_KrynsMakros-2.0.2%2Bmc26.3.jar) | Lege `b2_KrynsMakros-2.0.2+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
+| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.0.3/b2_KrynsMakros-2.0.3%2Bmc26.3.jar) | Lege `b2_KrynsMakros-2.0.3+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) | **Optional für die Einstellungen im Spiel.** Lege die JAR in `mods`. Öffne dann **Mods → Kryn´s Makros → Einstellungen**. |
 
 Der [offizielle Launcher bringt Java mit](https://docs.fabricmc.net/players/installing-java/windows). Falls dein Launcher eine eigene Java-Installation verlangt, verwende [Java 25](https://adoptium.net/temurin/releases/?version=25).
@@ -55,7 +55,11 @@ Beim ersten Start wird die optionale Schrift Archivo Black von Google geladen. H
 
 Das Quest-HUD ist ab Version 2.0.2 in allen vier Profilen standardmäßig eingeschaltet. Eine bereits gespeicherte Entscheidung zum Ausblenden bleibt erhalten. Auf BlocksTal.de ruft die Mod nach dem Beitritt einmal `/quests tagebuch` auf, sobald kein Menü mehr offen ist. Sie liest alle Seiten des erkannten Questbuchs im Hintergrund und zeigt die aktiven Quests links oben an. Bei leerem Tagebuch bleibt die Anzeige frei.
 
-Beim Annehmen neuer Quests übernimmt die Mod den Namen und die gemeldeten Ziele aus dem Chat. Um den aktuellen Stand erneut abzurufen, nutze **Angenommene Quests** oder `/quests tagebuch`. Bei einem manuellen Aufruf kannst du das Buch selbst durchblättern. Die vollständige [Questliste von BlocksTal](https://www.blockstal.de/plugins-anleitungen/plugin-funktionen-liste-inkl-beschreibungen/quests-liste-und-befehle) enthält auch Aufgaben, die du noch nicht angenommen hast.
+**Eine Buchseite entspricht einer Quest.** Die Mod summiert die Zähler pro Seite. Wenn sich die Seitenreihenfolge ändert, ordnet sie die Werte weiterhin über den Questnamen zu. Eindeutige Fortschrittsmeldungen aus Chat und Aktionsleiste aktualisieren den passenden Balken sofort.
+
+Solange eine aktive Serverquest im HUD eingeblendet ist, gleicht die Mod die Seiten ungefähr alle zehn Sekunden über `/quests tagebuch` im Hintergrund ab. So übernimmt sie auch Fortschritte ohne eigene Meldung oder mit mehrdeutigem Zielnamen. Bei geöffneten Menüs, während der Itembenutzung und im inaktiven Fenster wartet sie. Bleibt die Serverantwort aus, behält die Mod den letzten Stand und verlängert die Wartezeit.
+
+Unter **Übersicht → Quests → Tagebuch im Hintergrund aktualisieren** kannst du den regelmäßigen Abruf abschalten. Der erste Abruf beim Beitritt und die Meldungen bleiben aktiv. Wenn du **Angenommene Quests** anklickst oder `/quests tagebuch` eingibst, öffnet sich das Buch weiterhin zum Durchblättern. Die vollständige [Questliste von BlocksTal](https://www.blockstal.de/plugins-anleitungen/plugin-funktionen-liste-inkl-beschreibungen/quests-liste-und-befehle) enthält auch Aufgaben, die du noch nicht angenommen hast.
 
 - **Übersicht → Quests** blendet einzelne Einträge mit **Lösen** aus. **Anheften** macht sie wieder sichtbar.
 - **Übersicht → HUD & Profile → HUD bearbeiten → Quests** ändert Position, Größe, Deckkraft und Sichtbarkeit des gesamten Quest-HUDs.
@@ -263,7 +267,7 @@ Das [Geldschein-Emoji von Twemoji](https://github.com/jdecked/twemoji/blob/main/
 
 ## Selbst bauen
 
-Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-2.0.2+mc26.3.jar`.
+Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-2.0.3+mc26.3.jar`.
 
 ## Veröffentlichungen
 

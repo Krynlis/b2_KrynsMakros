@@ -1265,7 +1265,99 @@ public final class Checks {
         eq("",data.query(210000));
     }
 
+    private static void liveQuestChecks(){
+        var cfg=new Settings();
+        var d=cfg.suite;
+        var journal=new QuestJournal();
+        int[] commands={0};
+        Runnable send=()->{
+            eq(true,journal.sending());
+            commands[0]++;
+        };
+        String title="Quest-Tagebuch";
+        String sugar="Ein Löffelchen voll Zucker", ore="Der Erzfarmer";
+        String a=sugar+"\n- Platzieren Zuckerrohr: 1/10\n- Abgeben Zuckerrohr: 3/20";
+        String b=ore+"\n- Abbauen Tiefenschiefer-Diamanterz: 0/16";
+        var first=List.of(a,b);
+        journal.join(0);
+        journal.tick(d,2000,true,send);
+        eq(1,commands[0]);
+        eq(false,journal.sending());
+        eq(false,journal.manualPending(2050));
+        eq(QuestJournal.Result.AUTOMATIC,journal.receive(d,title,first,2300));
+        eq(true,journal.changed());
+        eq(2,d.quests.size());
+        eq(true,journal.message(d,"- Platzieren Zuckerrohr: 3/10",2500));
+        eq(6,d.quests.get(sugar).done());
+        eq(30,d.quests.get(sugar).total());
+        eq(false,journal.message(d,"- Platzieren Zuckerrohr: 3/10",2501));
+        eq(true,journal.progress(d,"[Quest] Abbauen Tiefenschiefer-Diamanterz: 2 von 16"));
+        eq(2,d.quests.get(ore).done());
+        eq(false,journal.progress(d,"Nick: Abbauen Tiefenschiefer-Diamanterz: 12/16"));
+        eq(false,journal.progress(d,"Abbauen Tiefenschiefer-Diamanterz: 17/16"));
+        eq(false,journal.progress(d,"Anderes Ziel: 5/10"));
+        eq(false,d.parse("[Quest] Platzieren Zuckerrohr: 3/10",1000,false));
+        eq(2,d.quests.size());
+        journal.tick(d,12299,true,send);
+        journal.tick(d,12300,false,send);
+        eq(1,commands[0]);
+        journal.tick(d,12500,true,send);
+        eq(2,commands[0]);
+        journal.tick(d,13000,true,send);
+        eq(2,commands[0]);
+        eq(QuestJournal.Result.UNRELATED,journal.receive(d,title,List.of(b,""),13001));
+        eq(6,d.quests.get(sugar).done());
+        var reversed=List.of(b.replace("0/16","5/16"),a.replace("1/10","4/10"));
+        eq(QuestJournal.Result.AUTOMATIC,journal.receive(d,title,reversed,13200));
+        eq(7,d.quests.get(sugar).done());
+        eq(5,d.quests.get(ore).done());
+        eq(2,d.quests.size());
+        journal.request(14000);
+        eq(true,journal.manualPending(14100));
+        eq(QuestJournal.Result.MANUAL,journal.receive(d,title,reversed,14200));
+        eq(false,journal.changed());
+        d.liveQuests=false;
+        eq(false,cfg.copy().suite.liveQuests);
+        journal.tick(d,30000,true,send);
+        d.liveQuests=true;
+        var tile=d.tile("Quests");
+        d.put("Quests",new SuiteData.Tile(false,100,80,tile.pos()));
+        journal.tick(d,30001,true,send);
+        eq(2,commands[0]);
+        d.put("Quests",tile);
+        journal.tick(d,30100,true,send);
+        eq(3,commands[0]);
+        journal.tick(d,39000,true,send);
+        journal.tick(d,58000,true,send);
+        eq(3,commands[0]);
+        journal.tick(d,59000,true,send);
+        eq(4,commands[0]);
+        eq(QuestJournal.Result.AUTOMATIC,journal.receive(d,title,List.of(a,"Zweite Quest\n- Platzieren Zuckerrohr: 2/10"),59100));
+        eq(false,journal.progress(d,"Platzieren Zuckerrohr: 4/10"));
+        eq(true,journal.progress(d,"Zweite Quest: Platzieren Zuckerrohr: 6/10"));
+        eq(6,d.quests.get("Zweite Quest").done());
+        eq(4,d.quests.get(sugar).done());
+        eq(false,d.quests.containsKey(ore));
+        d.quests.replaceAll((name,q)->q.pin());
+        journal.tick(d,72000,true,send);
+        eq(4,commands[0]);
+        journal.request(72200);
+        eq(QuestJournal.Result.MANUAL,journal.receive(d,title,List.of("Du hast aktuell keine Quests akzeptiert!"),72300));
+        d.progress("Lokales Ziel",1,2);
+        journal.tick(d,100000,true,send);
+        eq(4,commands[0]);
+        eq(true,journal.message(d,"Quest angenommen: Neue Aufgabe",100100));
+        eq(true,journal.message(d,"- Killen Wärter: 0/3",100110));
+        eq(true,journal.message(d,"- Killen Wärter: 1/3",100120));
+        eq(3,d.quests.get("Neue Aufgabe").total());
+        journal.tick(d,103200,true,send);
+        eq(5,commands[0]);
+        journal.reset();
+        eq(false,journal.progress(d,"Killen Wärter: 3/3"));
+    }
+
     private static void questChecks(){
+        liveQuestChecks();
         var cfg=new Settings();
         var d=cfg.suite;
         for(int p=0;p<SuiteData.PROFILES.size();p++){
@@ -1280,11 +1372,11 @@ public final class Checks {
         journal.join(100);
         int[] sent={0};
         Runnable send=()->{sent[0]++;journal.request(2200);};
-        journal.tick(2099,true,send);
-        journal.tick(2100,false,send);
+        journal.tick(d,2099,true,send);
+        journal.tick(d,2100,false,send);
         eq(0,sent[0]);
-        journal.tick(2200,true,send);
-        journal.tick(3100,true,send);
+        journal.tick(d,2200,true,send);
+        journal.tick(d,3100,true,send);
         eq(1,sent[0]);
         var pages=List.of("§5§lWärter des Lichts?\n- Killen Wärter: 1/3\n",
             "Der Erzfarmer\r\n- Abbauen Tiefenschiefer-Diamanterz: 4 / 16",
@@ -1307,7 +1399,7 @@ public final class Checks {
         d.finish("Der Erzfarmer",5000);
         journal.join(4000);
         journal.request(4500);
-        journal.tick(6500,true,send);
+        journal.tick(d,6500,true,send);
         eq(1,sent[0]);
         eq(QuestJournal.Result.MANUAL,journal.receive(d,title,List.of(pages.getFirst()),6600));
         eq(Set.of("Wärter des Lichts?","Lokale Aufgabe","Der Erzfarmer"),d.quests.keySet());
@@ -1326,7 +1418,7 @@ public final class Checks {
         eq(false,d.quests.containsKey("Ein Löffelchen voll Zucker"));
         journal.join(20000);
         journal.reset();
-        journal.tick(30000,true,send);
+        journal.tick(d,30000,true,send);
         eq(1,sent[0]);
     }
 

@@ -34,6 +34,7 @@ final class SuiteData {
     String voteDay="", size="3x3x1";
     long balance=-1,goal;
     int warnAt=50;
+    boolean liveQuests=true;
     boolean ads,afk,duplicates,recordStorage=true,flightWarnings=true,preview=true,voteReminder,toolWarnings=true;
     void normalize(){
         profile=Math.clamp(profile,0,PROFILES.size()-1);
@@ -162,7 +163,7 @@ final class SuiteData {
         var done=COMPLETE.matcher(line.replace("**","").strip());
         if(done.matches()){finish(done.group(1)==null?done.group(2):done.group(1),now);return true;}
         var p=PROGRESS.matcher(line);
-        return p.matches()&&(journal||line.startsWith("[Quest")||quests.containsKey(p.group(1)))&&
+        return p.matches()&&(journal||quests.containsKey(p.group(1))&&!importedQuests.contains(p.group(1)))&&
             progress(p.group(1),Integer.parseInt(p.group(2)),Integer.parseInt(p.group(3)));
     }
 }

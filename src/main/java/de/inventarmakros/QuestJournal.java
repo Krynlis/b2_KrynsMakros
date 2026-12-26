@@ -3,9 +3,10 @@ package de.inventarmakros;
 import java.util.*;
 import java.util.regex.Pattern;
 
-/** One command per connection. Only a matching server reply may be opened silently. */
+/** Only replies to our own command can be consumed without opening a screen. */
 final class QuestJournal {
     static final String COMMAND="quests tagebuch";
+    static final int REFRESH_MS=10_000;
     private static final Pattern TITLE=Pattern.compile("(?iu).*(tagebuch|quest[ -]?journal).*");
     private static final Pattern COUNT=Pattern.compile("(?iu)(?<!\\d)(\\d{1,7})\\s*(?:/|von|of)\\s*(\\d{1,7})(?!\\d)");
     private static final Pattern EMPTY=Pattern.compile("(?iu)^(?:du hast (?:aktuell |zurzeit |derzeit )?)?(?:keine (?:aktiven? |offenen? |angenommenen? |laufenden? )?quests?(?: (?:angenommen|akzeptiert|aktiv))?|(?:you have )?no (?:active )?quests?)[.!]?$");
@@ -13,23 +14,43 @@ final class QuestJournal {
     private static final Pattern QUIT=Pattern.compile("(?iu)^Du hast (?:die )?Quest (.{1,100}?) (?:aufgegeben|abgebrochen)[.!]?$");
     private static final Pattern BULLET=Pattern.compile("^[-•–*»]\\s*.+");
     private long due,until,goalsUntil;
-    private boolean automatic,sending;
+    private boolean automatic,sending,initial,changed;
+    private int failures;
     private String accepted="";
-    private Count goals=Count.ZERO;
+    private Map<String,Page> pages=new LinkedHashMap<>();
 
     void reset(){
         due=until=goalsUntil=0;
-        automatic=sending=false;
-        accepted="";goals=Count.ZERO;
+        automatic=sending=initial=changed=false;
+        failures=0;accepted="";pages.clear();
     }
-    void join(long time){reset();due=time+2000;}
+    void join(long time){reset();initial=true;due=time+2000;}
     boolean pending(long time){return until!=0&&time<until;}
+    boolean changed(){return changed;}
+    boolean sending(){return sending;}
+    boolean manualPending(long time){return !automatic&&pending(time);}
     void request(long time){
         due=0;until=time+8000;
         automatic=sending;
     }
-    void tick(long time,boolean free,Runnable send){
-        if(!free||due==0||time<due)return;
+    private static boolean tracking(SuiteData data){
+        if(!data.liveQuests||!data.tile("Quests").visible())return false;
+        for(String name:data.importedQuests){
+            var quest=data.quests.get(name);
+            if(quest!=null&&quest.ready()==0&&quest.pinned())return true;
+        }
+        return false;
+    }
+    void tick(SuiteData data,long time,boolean free,Runnable send){
+        if(until!=0){
+            if(pending(time))return;
+            until=0;
+            // Keep the last good snapshot. Back off after missing or unreadable replies.
+            failures=Math.min(4,failures+1);
+            due=time+(REFRESH_MS<<failures);
+            if(failures>=2)initial=false;
+        }
+        if(!free||due==0||time<due||(!initial&&!tracking(data)))return;
         sending=true;
         try{
             request(time);
@@ -37,63 +58,122 @@ final class QuestJournal {
         }finally{sending=false;}
     }
 
-    record Count(int done,int total) {
-        static final Count ZERO=new Count(0,0);
-        Count plus(String line){
+    private static String key(String label){
+        return Rules.key(label.strip()).replaceFirst("^\\[quests?]\\s*","")
+            .replaceFirst("^[-•–*»]\\s*","").replaceFirst("[\\s:»–(\\[\\-]+$","").replaceAll("\\s+"," ");
+    }
+    private record Goal(String label,int done,int total) {
+        static Goal parse(String line){
             var match=COUNT.matcher(line);
-            if(!match.find())return this;
+            if(!match.find())return null;
             int n=Integer.parseInt(match.group(1)),max=Integer.parseInt(match.group(2));
-            if(n>max||max==0||total>Integer.MAX_VALUE-max)return this;
-            return new Count(done+n,total+max);
+            if(n>max||max==0)return null;
+            return new Goal(key(line.substring(0,match.start())),n,max);
         }
     }
 
-    // One quest per page, with the quest name on its own line. Text-only goals are active too.
-    static Map<String,Count> read(String title,List<String> pages){
+    // One page is one HUD row. Keep its goals separate to replace one counter without
+    // changing the others. Never identify a quest by its current page number.
+    private static final class Page {
+        final List<Goal> goals=new ArrayList<>();
+        int done,total;
+        void add(Goal goal){
+            if(goal==null||total>Integer.MAX_VALUE-goal.total)return;
+            goals.add(goal);
+            done+=goal.done;total+=goal.total;
+        }
+        void replace(int index,Goal goal){
+            var old=goals.get(index);
+            done+=goal.done-old.done;
+            goals.set(index,new Goal(old.label,goal.done,old.total));
+        }
+    }
+
+    private static Map<String,Page> read(String title,List<String> pages){
         if(pages.isEmpty())return null;
         boolean journal=TITLE.matcher(WarpReader.plain(title)).matches();
-        var result=new LinkedHashMap<String,Count>();
+        var result=new LinkedHashMap<String,Page>();
         for(String page:pages){
             var lines=page.lines().map(WarpReader::plain).filter(s->!s.isBlank()).toList();
-            if(lines.isEmpty())continue;
+            if(lines.isEmpty())return null;
             String name=lines.getFirst();
-            if(pages.size()==1&&lines.size()==1&&EMPTY.matcher(name).matches())return Map.of();
+            if(pages.size()==1&&lines.size()==1&&EMPTY.matcher(name).matches())return result;
             if(name.length()>100||BULLET.matcher(name).matches()||result.containsKey(name))return null;
-            Count sum=Count.ZERO;
+            var parsed=new Page();
             boolean objective=false;
             for(int i=1;i<lines.size();i++){
                 String line=lines.get(i);
                 objective|=BULLET.matcher(line).matches();
-                sum=sum.plus(line);
+                parsed.add(Goal.parse(line));
             }
-            if(!journal&&(!objective||sum.total()==0&&SuiteData.defaultDays(name)==0))return null;
-            result.put(name,sum);
+            if(!journal&&(!objective||parsed.total==0&&SuiteData.defaultDays(name)==0))return null;
+            result.put(name,parsed);
         }
-        return result.isEmpty()?null:result;
+        return result;
     }
 
-    private static void set(SuiteData data,String name,Count count){
+    private static boolean set(SuiteData data,String name,Page page){
         var old=data.quests.get(name);
         boolean pinned=old==null||old.ready()!=0||old.pinned();
         int days=old==null?SuiteData.defaultDays(name):old.days();
-        data.quests.put(name,new SuiteData.Quest(count.done(),count.total(),0,days,pinned));
-        data.importedQuests.add(name);
+        var current=new SuiteData.Quest(page.done,page.total,0,days,pinned);
+        boolean added=data.importedQuests.add(name);
+        if(current.equals(old))return added;
+        data.quests.put(name,current);
+        return true;
     }
 
     enum Result { UNRELATED, MANUAL, AUTOMATIC }
-    Result receive(SuiteData data,String title,List<String> pages,long time){
+    Result receive(SuiteData data,String title,List<String> contents,long time){
         if(!pending(time))return Result.UNRELATED;
-        var entries=read(title,pages);
+        var entries=read(title,contents);
         if(entries==null)return Result.UNRELATED;
         // A complete response replaces just the previous server snapshot. Preserve local tasks and cooldowns.
+        changed=!entries.keySet().equals(data.importedQuests);
         for(String name:data.importedQuests){
             var previous=data.quests.get(name);
             if(!entries.containsKey(name)&&previous!=null&&previous.ready()==0)data.quests.remove(name);
         }
-        data.importedQuests.clear();
-        entries.forEach((name,count)->set(data,name,count));
-        until=0;accepted="";
+        data.importedQuests.retainAll(entries.keySet());
+        entries.forEach((name,page)->changed|=set(data,name,page));
+        pages=entries;
+        until=0;accepted="";initial=false;failures=0;due=time+REFRESH_MS;
         return automatic?Result.AUTOMATIC:Result.MANUAL;
+    }
+
+    // Accept only an unambiguous counter. A shared objective needs a quest name or a book refresh.
+    boolean progress(SuiteData data,String line){
+        if(pages.isEmpty())return false;
+        var update=Goal.parse(line);
+        if(update==null||update.label.isEmpty())return false;
+        String target=null;
+        int index=-1;
+        for(var entry:pages.entrySet()){
+            String name=entry.getKey();
+            var q=data.quests.get(name);
+            if(q==null||q.ready()!=0||!data.importedQuests.contains(name))continue;
+            var page=entry.getValue();
+            String quest=key(name);
+            if(update.label.equals(quest)){
+                if(page.goals.size()==1&&page.total==update.total)page.replace(0,update);
+                else if(page.total!=update.total||page.done!=update.done){
+                    page.goals.clear();page.done=update.done;page.total=update.total;
+                }
+                return set(data,name,page);
+            }
+            for(int i=0;i<page.goals.size();i++){
+                var goal=page.goals.get(i);
+                if(goal.label.isEmpty()||goal.total!=update.total)continue;
+                if(!update.label.equals(goal.label)&&!update.label.equals(quest+": "+goal.label)
+                    &&!update.label.equals(quest+" » "+goal.label))continue;
+                if(target!=null)return false;
+                target=name;index=i;
+            }
+        }
+        if(target==null)return false;
+        var page=pages.get(target);
+        page.replace(index,update);
+        return set(data,target,page);
     }
 
     boolean message(SuiteData data,String line,long time){
@@ -101,18 +181,33 @@ final class QuestJournal {
         if(accept.matches()){
             accepted=accept.group(1).strip();
             goalsUntil=time+3000;
-            goals=Count.ZERO;
-            set(data,accepted,goals);
+            var page=new Page();
+            pages.put(accepted,page);
+            set(data,accepted,page);
             return true;
         }
         var quit=QUIT.matcher(line);
         if(quit.matches()&&data.importedQuests.remove(quit.group(1))){
-            data.quests.remove(quit.group(1));accepted="";return true;
+            data.quests.remove(quit.group(1));pages.remove(quit.group(1));accepted="";return true;
         }
-        if(accepted.isEmpty()||time>=goalsUntil||line.equalsIgnoreCase("Ziele"))return false;
-        if(!BULLET.matcher(line).matches()){accepted="";return false;}
-        goals=goals.plus(line);
-        set(data,accepted,goals);
-        return true;
+        if(!accepted.isEmpty()&&time<goalsUntil){
+            if(line.equalsIgnoreCase("Ziele"))return false;
+            if(BULLET.matcher(line).matches()){
+                var page=pages.get(accepted);
+                var goal=Goal.parse(line);
+                if(goal==null)return false;
+                for(int i=0;i<page.goals.size();i++){
+                    var previous=page.goals.get(i);
+                    if(previous.label.equals(goal.label)&&previous.total==goal.total){
+                        page.replace(i,goal);
+                        return set(data,accepted,page);
+                    }
+                }
+                page.add(goal);
+                return set(data,accepted,page);
+            }
+        }
+        accepted="";
+        return progress(data,line);
     }
 }

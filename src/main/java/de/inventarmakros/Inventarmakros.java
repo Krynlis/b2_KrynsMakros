@@ -166,7 +166,10 @@ public final class Inventarmakros implements ClientModInitializer {
     }
 
     public static void actionBar(Component message) {
-        if (message!=null && instance!=null && instance.active()) instance.mmo.message(message.getString());
+        if (message==null||instance==null||!instance.active())return;
+        String text=message.getString();
+        instance.mmo.message(text);
+        if(instance.suite.journal.progress(instance.settings.suite,WarpReader.plain(text)))instance.suite.dirty();
     }
 
     public static boolean questBook(net.minecraft.world.InteractionHand hand) {
@@ -178,7 +181,7 @@ public final class Inventarmakros implements ClientModInitializer {
         if(book==null)return false;
         var result=instance.suite.journal.receive(instance.settings.suite,stack.getHoverName().getString(),
             book.pages().stream().map(Component::getString).toList(),now());
-        if(result!=QuestJournal.Result.UNRELATED)instance.suite.dirty();
+        if(result!=QuestJournal.Result.UNRELATED&&instance.suite.journal.changed())instance.suite.dirty();
         return result==QuestJournal.Result.AUTOMATIC;
     }
 
@@ -222,6 +225,8 @@ public final class Inventarmakros implements ClientModInitializer {
         if (!active()) return;
         long time=now();
         String command=raw.strip().replaceFirst("^/","");
+        // The silent book request must not relabel an unrelated chest as a quest inventory.
+        if(suite.journal.sending()&&command.equalsIgnoreCase(QuestJournal.COMMAND))return;
         suite.request(command,time);
         mmo.outgoing(command,time);
         toggles.outgoing(command);
