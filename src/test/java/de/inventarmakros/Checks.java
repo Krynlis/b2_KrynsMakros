@@ -1843,7 +1843,8 @@ public final class Checks {
         eq("Tiere",sorted.display(false,"zoo"));
         eq(MacroFonts.Face.REGULAR,s.face);
         eq(0x80232E37,s.panelColor());
-        eq(Set.of(InventoryKind.PLAYER),s.inventories);
+        eq(Set.of(InventoryKind.PLAYER,InventoryKind.CRAFTING,InventoryKind.STONE,
+            InventoryKind.SMITH,InventoryKind.BACKPACK,InventoryKind.ENDER),s.inventories);
         eq(true,s.hideHud);
         eq(InventoryKind.CHEST,InventoryKind.storage(3,"chest","container.chest"));
         eq(InventoryKind.DOUBLE_CHEST,InventoryKind.storage(6,"","container.chestDouble"));
@@ -1975,7 +1976,8 @@ public final class Checks {
             eq(Map.of(),old.mixes.current());
             old.mixSlot=7;
             old.mixes.create("Wege",Map.of("minecraft:gravel",5900,"minecraft:stone",MixPlan.AUTO));
-            eq(Set.of(InventoryKind.PLAYER),old.inventories);
+            eq(Set.of(InventoryKind.PLAYER,InventoryKind.CRAFTING,InventoryKind.STONE,
+                InventoryKind.SMITH,InventoryKind.BACKPACK,InventoryKind.ENDER),old.inventories);
             eq(true,old.hideHud);
             old.inventories.clear();
             old.opacity=80;

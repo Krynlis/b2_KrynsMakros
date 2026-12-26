@@ -41,7 +41,11 @@ final class Settings {
     int mixSlot=-1;
     MixProfiles mixes=new MixProfiles();
     private Map<String,Integer> materials; // Single mix in versions through 1.7.2, read once on upgrade.
-    Set<InventoryKind> inventories=new LinkedHashSet<>(List.of(InventoryKind.PLAYER));
+    private static Set<InventoryKind> defaultInventories() {
+        return new LinkedHashSet<>(List.of(InventoryKind.PLAYER, InventoryKind.CRAFTING,
+            InventoryKind.STONE, InventoryKind.SMITH, InventoryKind.BACKPACK, InventoryKind.ENDER));
+    }
+    Set<InventoryKind> inventories=defaultInventories();
 
     int rowHeight(int normal) { return Math.max(1,Math.round(normal*scale/100f)); }
     int warpHeight() { return rowHeight(14); }
@@ -134,7 +138,7 @@ final class Settings {
         if (s.mixes==null) s.mixes=new MixProfiles();
         s.mixes.restore(s.materials);
         s.materials=null;
-        if (s.inventories==null) s.inventories=new LinkedHashSet<>(List.of(InventoryKind.PLAYER));
+        if (s.inventories==null) s.inventories=defaultInventories();
         s.inventories.remove(null);
         s.homes = Rules.names(s.homes);
         s.warps = Rules.names(s.warps);
