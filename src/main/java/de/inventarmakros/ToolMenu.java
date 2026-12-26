@@ -256,7 +256,7 @@ final class ToolMenu extends OverlayDialog {
             if(!s.matches("\\d{1,7}/\\d{1,7}/\\d{1,3}")){note="Beispiel 12/20/7";return;}
             var p=Arrays.stream(s.split("/")).mapToInt(Integer::parseInt).toArray();
             if(p[0]>p[1]||p[1]==0){note="Fortschritt prüfen";return;}
-            d.quests.put(name,new Quest(p[0],p[1],0,p[2],q.pinned(),q.task()));go(8);save();
+            d.quests.put(name,new Quest(p[0],p[1],0,p[2],q.pinned(),q.task(),q.objectives()));go(8);save();
         });
     }
     private void quests(){

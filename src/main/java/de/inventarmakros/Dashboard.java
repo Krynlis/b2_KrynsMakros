@@ -9,10 +9,45 @@ import static de.inventarmakros.Ui.*;
 import static de.inventarmakros.SuiteData.*;
 
 final class Dashboard {
-    record Line(String name,String value,double fraction,String task) {
+    private static final int GOAL_HEIGHT=12;
+    record Line(String name,String value,double fraction,String task,List<Objective> objectives) {
+        Line(String name,String value,double fraction,String task){this(name,value,fraction,task,List.of());}
         Line(String name,String value){this(name,value,-1,"");}
         Line(String name,String value,double fraction){this(name,value,fraction,"");}
-        int height(){return task.isEmpty()?13:21;}
+        int height(){return objectives.isEmpty()?(task.isEmpty()?13:21):11+GOAL_HEIGHT*objectives.size();}
+    }
+    // Page boundaries always fall between quests. Keep the panel stable while pages rotate.
+    record QuestPage(int start,int end,int height,float zoom,String title){}
+    static QuestPage questPage(List<Line> lines,int pixels,float zoom,long now){
+        int tallest=0;
+        for(var line:lines)tallest=Math.max(tallest,line.height());
+        zoom=Math.min(zoom,pixels/(float)(18+tallest));
+        int available=Math.max(tallest,(int)(pixels/zoom)-18);
+        var starts=new ArrayList<Integer>();
+        starts.add(0);
+        int height=0,used=0;
+        for(int i=0;i<lines.size();i++){
+            int next=lines.get(i).height();
+            if(used+next>available){starts.add(i);used=0;}
+            used+=next;
+            height=Math.max(height,used);
+        }
+        int count=starts.size(),page=Math.floorMod(now/10000L,count);
+        String title=count==1?"Quests":"Quests · "+(page+1)+"/"+count;
+        return new QuestPage(starts.get(page),page+1<count?starts.get(page+1):lines.size(),18+height,zoom,title);
+    }
+    private static void drawObjectives(Ui ui,McMmoHud.Bars bars,Box row,Line line){
+        ui.fit(row.part(0,0,row.w(),10),line.name,TEXT,CAPTION);
+        int y=10;
+        for(var goal:line.objectives){
+            var box=row.part(0,y,row.w(),GOAL_HEIGHT-2);
+            String value=goal.value();
+            int right=Math.max(26,value.length()*4);
+            ui.fit(box.part(0,0,box.w()-right-2,8),goal.task(),MUTED,0.55f);
+            ui.right(box.part(box.w()-right,0,right,8),value,ACCENT,0.55f);
+            bars.draw(ui,box,0,box.w(),goal.fraction(),ACCENT);
+            y+=GOAL_HEIGHT;
+        }
     }
     final Inventarmakros mod;
     final Settings cfg;
@@ -49,6 +84,7 @@ final class Dashboard {
                     var q=entry.getValue();
                     if(!q.pinned()||q.ready()<0)continue;
                     if(q.ready()>0)rows.add(new Line(entry.getKey(),delay(q.ready()-System.currentTimeMillis())));
+                    else if(!q.objectives().isEmpty())rows.add(new Line(entry.getKey(),"",-1,"",q.objectives()));
                     else if(q.total()<=0)rows.add(new Line(entry.getKey(),"Aktiv",-1,q.task()));
                     else rows.add(new Line(entry.getKey(),q.done()+"/"+q.total(),q.done()/(double)q.total(),q.task()));
                 }
@@ -95,12 +131,20 @@ final class Dashboard {
                 var list=lines(name,now);
                 if(list.isEmpty())continue;
                 float zoom=t.zoom()/100f;
-                int available=(int)((h-28)/zoom);
-                int width=name.equals("Quests")?166:134,height=18,rows=0;
-                for(var line:list){
-                    if(rows>0&&height+line.height()>available)break;
-                    height+=line.height();
-                    rows++;
+                int width=134,height=18,rows=0,start=0;
+                String title=name;
+                if(name.equals("Quests")){
+                    var page=questPage(list,Math.max(1,h-28),zoom,editing?0:now);
+                    width=166;height=page.height;zoom=page.zoom;
+                    start=page.start;rows=page.end;title=page.title;
+                }else{
+                    int available=(int)((h-28)/zoom);
+                    for(var line:list){
+                        if(rows>0&&height+line.height()>available)break;
+                        height+=line.height();
+                        rows++;
+                    }
+                    if(list.size()>rows)title+=" · +"+(list.size()-rows);
                 }
                 int bw=(int)Math.ceil(width*zoom),bh=(int)Math.ceil(height*zoom);
                 var p=t.pos();
@@ -109,19 +153,23 @@ final class Dashboard {
                 try{
                     pose.translate(b.x(),b.y()).scale(zoom);
                     ui.rounded(new Box(0,0,width,height),(Math.round(t.opacity()*2.55f)<<24)|0x192128);
-                    ui.fit(new Box(6,1,width-12,13),name+(list.size()>rows?" · +"+(list.size()-rows):""),ACCENT,BODY);
+                    ui.fit(new Box(6,1,width-12,13),title,ACCENT,BODY);
                     ui.fill(new Box(5,14,width-10,1),BORDER);
                     var bars=McMmoHud.Bars.of(g);
                     int y=16;
-                    for(int i=0;i<rows;i++){
+                    for(int i=start;i<rows;i++){
                         var l=list.get(i);
                         var row=new Box(6,y,width-12,l.height()-2);
+                        y+=l.height();
+                        if(!l.objectives.isEmpty()){
+                            drawObjectives(ui,bars,row,l);
+                            continue;
+                        }
                         int left=width-66;
                         ui.fit(row.part(0,0,left,10),l.name,TEXT,CAPTION);
                         ui.right(row.part(left+1,0,53,10),l.value,ACCENT,CAPTION);
                         if(!l.task.isEmpty())ui.fit(row.part(0,10,row.w(),8),l.task,MUTED,0.55f);
                         if(l.fraction>=0)bars.draw(ui,row,0,l.task.isEmpty()?left:row.w(),l.fraction,ACCENT);
-                        y+=l.height();
                     }
                 }finally{pose.popMatrix();}
             }

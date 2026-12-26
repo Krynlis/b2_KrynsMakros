@@ -96,7 +96,7 @@ final class QuestJournal {
         }
     }
 
-    // One page is one HUD row. Keep its goals separate to replace one counter without
+    // One page is one quest. Keep its goals separate to replace one counter without
     // changing the others. Never identify a quest by its current page number.
     private static final class Page {
         final List<Goal> goals=new ArrayList<>();
@@ -112,14 +112,17 @@ final class QuestJournal {
             goals.set(index,new Goal(old.label,goal.done,old.total,old.task));
         }
         String task(){
-            String first="";
-            int open=0;
+            if(goals.size()!=1)return "";
+            return total>0&&done==total?"Ziel erreicht":goals.getFirst().task;
+        }
+        List<SuiteData.Objective> objectives(){
+            if(goals.size()<2)return List.of();
+            var result=new ArrayList<SuiteData.Objective>(goals.size());
             for(var goal:goals){
-                if(goal.task.isBlank()||goal.total>0&&goal.done>=goal.total)continue;
-                if(open++==0)first=goal.task;
+                String task=goal.task.isBlank()?"Ziel "+(result.size()+1):goal.task;
+                result.add(new SuiteData.Objective(task,goal.done,goal.total));
             }
-            if(open==0&&total>0&&done>=total)return "Ziel erreicht";
-            return open>1?first+" · +"+(open-1):first;
+            return result;
         }
     }
 
@@ -150,7 +153,7 @@ final class QuestJournal {
         var old=data.quests.get(name);
         boolean pinned=old==null||old.ready()!=0||old.pinned();
         int days=old==null?SuiteData.defaultDays(name):old.days();
-        var current=new SuiteData.Quest(page.done,page.total,0,days,pinned,page.task());
+        var current=new SuiteData.Quest(page.done,page.total,0,days,pinned,page.task(),page.objectives());
         boolean added=data.importedQuests.add(name);
         if(current.equals(old))return added;
         data.quests.put(name,current);
@@ -189,6 +192,8 @@ final class QuestJournal {
             var page=entry.getValue();
             String quest=key(name);
             if(update.label.equals(quest)){
+                // An aggregate cannot say which counter changed. Wait for the next snapshot.
+                if(page.goals.size()>1)return false;
                 if(page.goals.size()==1&&page.total==update.total)page.replace(0,update);
                 else if(page.total!=update.total||page.done!=update.done){
                     // A page total can change without identifying which individual goal changed.
