@@ -28,6 +28,11 @@ final class QuestJournal {
     boolean pending(long time){return until!=0&&time<until;}
     boolean changed(){return changed;}
     boolean sending(){return sending;}
+    boolean emptyReply(SuiteData data,String line,long time){
+        if(!pending(time)||!automatic)return false;
+        String text=line.replaceFirst("(?iu)^\\[Quests?]\\s*","");
+        return EMPTY.matcher(text).matches()&&receive(data,"Tagebuch",List.of(text),time)==Result.AUTOMATIC;
+    }
     boolean manualPending(long time){return !automatic&&pending(time);}
     void request(long time){
         due=0;until=time+8000;

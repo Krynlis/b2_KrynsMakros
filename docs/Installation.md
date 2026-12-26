@@ -34,10 +34,10 @@ Die **Fabric API** ist eine Bibliothek, die Kryn´s Makros zum Starten braucht. 
 | Was du anklickst | Welche Datei in Downloads liegen sollte |
 | --- | --- |
 | [Fabric API für 26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) → **Download** | `fabric-api-0.170.0+26.3.jar` |
-| [Kryn´s Makros direkt herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.1.2/b2_KrynsMakros-2.1.2%2Bmc26.3.jar) | `b2_KrynsMakros-2.1.2+mc26.3.jar` |
+| [Kryn´s Makros direkt herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.1.3/b2_KrynsMakros-2.1.3%2Bmc26.3.jar) | `b2_KrynsMakros-2.1.3+mc26.3.jar` |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) → **Download** | `modmenu-21.0.3.jar` (optional) |
 
-Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die [GitHub-Veröffentlichung](https://github.com/Krynlis/b2_KrynsMakros/releases/latest) kommst, lade unter **Assets** nur `b2_KrynsMakros-2.1.2+mc26.3.jar` herunter. Die **Source code**-Archive enthalten den Quellcode für Entwickler.
+Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die [GitHub-Veröffentlichung](https://github.com/Krynlis/b2_KrynsMakros/releases/latest) kommst, lade unter **Assets** nur `b2_KrynsMakros-2.1.3+mc26.3.jar` herunter. Die **Source code**-Archive enthalten den Quellcode für Entwickler.
 
 **Die JAR-Dateien bleiben geschlossen.** Auch wenn Windows ein Archivsymbol anzeigt, kannst du sie unverändert kopieren.
 
@@ -51,7 +51,7 @@ Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die
 
 **Eigenes Spielverzeichnis?** Öffne im Launcher **Installationen** und klicke neben deinem Fabric-Profil auf das Ordnersymbol. Verwende den Ordner `mods` in diesem Spielverzeichnis. [So erklärt Fabric den Mods-Ordner.](https://docs.fabricmc.net/players/installing-mods)
 
-**Hinweis zum ersten Start** — Die Mod verwendet lokal installiertes Arial und lädt zusätzlich die optionale Schrift Archivo Black von Google. Wenn du diesen Abruf vermeiden möchtest, findest du [hier die Offline-Option](../README.md#schriften).
+**Hinweis zum ersten Start** — Die Mod verwendet lokal installiertes Arial und lädt zusätzlich die optionale Schrift Archivo Black von Google. Wenn du diesen Abruf vermeiden möchtest, findest du [hier die Offline-Option](Bedienung.md#schriften).
 
 ## 5. Mit Fabric starten
 
@@ -63,12 +63,12 @@ Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die
 ## 6. Die Makros auf BlocksTal.de ausprobieren
 
 1. Gehe im Hauptmenü auf **Mehrspieler → Server hinzufügen**. Gib als Namen etwa `BlocksTal` und als Serveradresse genau `BlocksTal.de` ein. Klicke auf **Fertig**. Falls du den Server schon gespeichert hast, kannst du ihn direkt auswählen.
-2. Verbinde dich mit dem Server. Beim [Startabgleich](../README.md#startabgleich-und-sidebar) lädt die Mod Homes und Warps automatisch. Du kannst die Liste jederzeit mit den Pfeilen neben **Warps** aktualisieren.
+2. Verbinde dich mit dem Server. Beim [Startabgleich](Bedienung.md#startabgleich-und-sidebar) lädt die Mod Homes und Warps automatisch. Du kannst die Liste jederzeit mit den Pfeilen neben **Warps** aktualisieren.
 3. Öffne mit **E** dein Spielerinventar. Falls das Rezeptbuch offen ist, schließe es über sein Buchsymbol. Deine Homes lädt die Mod über die Tab-Vervollständigung. Fehlt ein Home, probiere im Chat `/homes`.
 4. Fahre zum Testen mit der Maus über **Farmwelt**. Bei aktivierten Hinweisen siehst du unten `/warp farm`. **Linksklick führt den Befehl sofort aus.** Du kannst die Anzeige so auch prüfen, ohne dich zu teleportieren.
 5. Drücke im Inventar **Tab** oder **T** und tippe ein paar Wörter. Auch beim Tippen von **E** bleibt das Inventar offen. **Enter** oder **Senden** schickt die Nachricht ab. Zum Ausprobieren ohne Senden drückst du einmal **Esc** und danach noch einmal **Esc**, um das Inventar zu schließen.
 
-Die [Inventarvorschau](Blockstal-Inventar-Baumix-e9a85808.png) zeigt den markierten fünften Hotbar-Slot. Seit Version 1.9.0 findest du **Baumix** direkt unter **Magnet**, **Autotool** und **Filter**. Diese drei Schalter und MultiBreak zeigen **An** oder **Aus**, sobald die Sidebar den Zustand übermittelt hat. Bis dahin steht dort ein Strich.
+Die [Inventarvorschau](Vorschau-Inventar.png) zeigt **Baumix** direkt unter **Magnet**, **Autotool** und **Filter**. Diese drei Schalter und MultiBreak zeigen **An** oder **Aus**, sobald die Sidebar den Zustand übermittelt hat. Bis dahin steht dort ein Strich.
 
 **Rucksack** und **Enderchest** stehen zusammen. **Angenommene Quests** hat eine eigene Zeile zwischen zwei Trennlinien. Darunter stehen **Werkbank** (`/wb`), **Stonecutter** (`/sc`) und **Smithingtable** (`/st`). Bei wenig Platz stehen die Schalter und Werkstationen links über dem Chat, Rucksack und Enderchest oben mittig.
 
@@ -80,7 +80,7 @@ Die **Palette** findest du unten rechts direkt links vom GitHub-Logo. Klicke dar
 
 Klicke im Spielerinventar mit der mittleren Maustaste auf einen freien Hotbar-Slot. Öffne mit **Rechtsklick auf Baumix** die Einstellungen. Du kannst die Blöcke immer auf Deutsch und Englisch suchen, zum Beispiel mit `Bruchstein` oder `cobblestone`. Wähle deine Blöcke und ziehe die Schieberegler auf die gewünschten Anteile. Mit **Rest** verteilst du die übrigen Prozente automatisch. Klicke auf **Speichern** und gib deiner ersten Mischung einen Namen. Klicke dann mit links auf **Baumix**, um ihn einzuschalten.
 
-Über **Mischungen → + Neu** legst du weitere Mischungen an. Mit **Umschalt + Rechtsklick auf Baumix** wechselst du zwischen ihnen. Die [Anleitung mit Beispiel](../README.md#baumix) zeigt, wie du einen Weg aus Kies, Stein, Bruchstein und Andesit baust.
+Über **Mischungen → + Neu** legst du weitere Mischungen an. Mit **Umschalt + Rechtsklick auf Baumix** wechselst du zwischen ihnen. Die [Anleitung mit Beispiel](Bedienung.md#baumix) zeigt, wie du einen Weg aus Kies, Stein, Bruchstein und Andesit baust.
 
 **Den Inventarchat ausprobieren**
 
@@ -88,17 +88,17 @@ Klicke im Spielerinventar mit der mittleren Maustaste auf einen freien Hotbar-Sl
 2. Leere die Eingabe, tippe `/home` und danach ein Leerzeichen. Falls sich keine Liste öffnet, drücke **Tab**. Die Vorschläge kommen vom Server.
 3. Wähle ein Home mit **↑** oder **↓** und übernimm es mit **Tab**. Weiteres Drücken von **Tab** wechselt zum nächsten Vorschlag, **Umschalt + Tab** zum vorherigen. Mit **Esc** kannst du den Test ohne Teleport beenden.
 
-**Im Amboss** klickst du zum Chatten unten links in das Eingabefeld. So kannst du beim Umbenennen alle Tasten wie gewohnt nutzen. [Mehr zur Bedienung des Chats](../README.md#inventarchat)
+**Im Amboss** klickst du zum Chatten unten links in das Eingabefeld. So kannst du beim Umbenennen alle Tasten wie gewohnt nutzen. [Mehr zur Bedienung des Chats](Bedienung.md#inventarchat)
 
 ## 7. Inventare und Spielanzeigen auswählen
 
 1. Öffne **Mods → Kryn´s Makros** und klicke auf das Zahnrad. Wechsle zu **Inventare**.
-2. Klicke die gewünschten Einträge an. Für eine Kupfertruhe und eine Doppelkupfertruhe gibt es zwei Schalter. **Fass (Barrel)** und **Werkbank** findest du ebenfalls auf der ersten Seite. Bei der ersten Installation ist nur **Spielerinventar** an.
+2. Klicke die gewünschten Einträge an. Für eine Kupfertruhe und eine Doppelkupfertruhe gibt es zwei Schalter. **Fass (Barrel)** und **Werkbank** findest du ebenfalls auf der ersten Seite. Bei der ersten Installation sind alle 55 Inventararten aktiviert.
 3. Blättere mit dem Mausrad oder den Pfeilen zu weiteren Inventaren. **Alle an** und **Alle aus** ändern die Auswahl auf allen fünf Seiten.
 4. Möchtest du Hotbar und Herzen im Inventar weiterhin sehen, stelle **Spiel-HUD ausblenden (F1)** auf **Aus**. Die Mod merkt sich die Einstellung, ohne deine F1-Taste umzuschalten.
 5. Klicke **Speichern**. Öffne auf BlocksTal.de eine der ausgewählten Kisten. In der Werkbank und im Spielerinventar muss das Rezeptbuch geschlossen sein, damit die Makros angezeigt werden.
 
-[Welche Inventare stehen auf welcher Seite?](../README.md#inventare)
+[Welche Inventare stehen auf welcher Seite?](Bedienung.md#inventare)
 
 ## 8. Schrift und Listen einrichten
 
@@ -117,7 +117,7 @@ Ab 2.0 erscheint bei einem passenden Update ein Fenster in der Mitte des Hauptme
 
 1. Beende Minecraft und öffne den Ordner `mods` wie in Schritt 4.
 2. Verschiebe die bisherige JAR von Kryn´s Makros aus diesem Ordner, beispielsweise in einen Sicherungsordner. Es darf nur eine Version dieser Mod in `mods` sein.
-3. Lege die [neue JAR](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.1.2/b2_KrynsMakros-2.1.2%2Bmc26.3.jar) hinein. **Behalte den Ordner `config/inventarmakros`**. Er enthält deine Einstellungen und Anzeigenamen.
+3. Lege die [neue JAR](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.1.3/b2_KrynsMakros-2.1.3%2Bmc26.3.jar) hinein. **Behalte den Ordner `config/inventarmakros`**. Er enthält deine Einstellungen und Anzeigenamen.
 4. Starte mit dem Fabric-Profil für 26.3. Bereits passende Versionen von Fabric API und Mod Menu kannst du weiterverwenden.
 
 ## Wenn etwas nicht klappt
@@ -134,4 +134,4 @@ Ab 2.0 erscheint bei einem passenden Update ein Fenster in der Mitte des Hauptme
 
 Falls du weiter Hilfe brauchst, [melde den Fehler auf GitHub](https://github.com/Krynlis/b2_KrynsMakros/issues/new). Nenne die verwendeten Versionen, was du angeklickt hast und was passiert ist. Entferne persönliche Daten aus Screenshots und Logauszügen.
 
-[Zurück zur Übersicht und zu allen Befehlen](../README.md#bedienung)
+[Zurück zur Übersicht und zu allen Befehlen](Bedienung.md#bedienung)

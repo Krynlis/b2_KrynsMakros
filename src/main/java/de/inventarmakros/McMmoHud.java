@@ -61,9 +61,9 @@ final class McMmoHud {
         return data.message(text,item,Inventarmakros.now());
     }
 
-    void outgoing(String command,long now) {
+    void outgoing(String command,long now,boolean macro) {
         if (!sending) {
-            data.requested(command,now,false);
+            data.requested(command,now,macro);
             if (command.equalsIgnoreCase(McMmo.STATS) || command.toLowerCase(Locale.ROOT).startsWith(McMmo.COOLDOWNS))
                 automaticBoard=null;
         }

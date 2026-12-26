@@ -1,6 +1,6 @@
 # Die Übersicht in Kryn´s Makros 2.0
 
-Öffne auf BlocksTal.de dein Inventar und klicke oben auf **Übersicht**. Ein Rechtsklick führt direkt zur HUD-Anpassung. Für ein anderes Inventar kannst du die Leiste über [Mod Menu freischalten](../README.md#inventare).
+Öffne auf BlocksTal.de dein Inventar und klicke oben auf **Übersicht**. Ein Rechtsklick führt direkt zur HUD-Anpassung. Über [Mod Menu](Bedienung.md#inventare) kannst du die Leiste für jedes Inventar einzeln ein- oder ausschalten.
 
 ## Einen Weg planen und einkaufen
 
@@ -20,13 +20,13 @@
 
 - **Shopsuche** findet deutsche und englische Artikelnamen. Gib für den Preisvergleich Preis, Menge und Stapelgröße ein. [Anleitung zur Shopsuche](https://www.blockstal.de/plugins-anleitungen/plugin-funktionen-liste-inkl-beschreibungen/chestshop-shopsuche)
 - **Einkaufslisten** verwaltet Mengen, Suchanfragen und abgehakte Einträge pro Liste.
-- **Server** bündelt unten rechts die Jobfortschritte für Miner und Woodcutter, Spielzeit und Mietdauer Shop. Unter der Trennlinie folgen Flugzeit und Guthaben. Die Daten kommen aus dem [Startabgleich](../README.md#startabgleich-und-sidebar) und der laufenden Sidebar. Alle HUD-Elemente starten standardmäßig bei 70 % Größe.
+- **Server** bündelt unten rechts die Jobfortschritte für Miner und Woodcutter, Spielzeit und Mietdauer Shop. Unter der Trennlinie folgen Flugzeit und Guthaben. Die Daten kommen aus dem [Startabgleich](Bedienung.md#startabgleich-und-sidebar) und der laufenden Sidebar. Alle HUD-Elemente starten standardmäßig bei 70 % Größe und 50 % Deckkraft.
 - **Finanzen** berechnet Änderungen zwischen erkannten Kontoständen aus `/bal` und der Sidebar. Die Auswertung reicht bis zu 35 Tage zurück. Mehrere Zahlungen zwischen zwei Messungen erscheinen zusammen als Differenz.
 - **Jobs** bündelt Berufsauswahl, Statistiken und Jobcenter. Die Mod übernimmt Job-Level und XP aus den wechselnden Sidebar-Zeilen. Die Angaben bleiben von mcMMO getrennt.
 
 ## Spielen
 
-- **Quests** übernimmt beim Beitritt die offenen Aufgaben aus allen Seiten des Tagebuchs ins [Quest-HUD](../README.md#quest-hud). Bei mehreren Zielen hat jede Aufgabe unter dem Questnamen einen eigenen Fortschrittsbalken. Ohne Zahlen steht dort **Aktiv**. Eindeutige Meldungen aktualisieren den passenden Balken sofort. Bei aktiven, eingeblendeten Serverquests aktualisiert die Mod alle Seiten zusätzlich etwa alle zehn Sekunden. Diesen Abgleich kannst du im Questmenü ausschalten. Du kannst weiterhin eigene Einträge ergänzen und als erledigt markieren. Mit `3/10/1` hinterlegst du drei erledigte Schritte von zehn und einen Tag Wartezeit nach Abschluss. Verwende als letzten Wert `0` für einmalige Aufgaben.
+- **Quests** übernimmt beim Beitritt die offenen Aufgaben aus allen Seiten des Tagebuchs ins [Quest-HUD](Bedienung.md#quest-hud). Bei mehreren Zielen hat jede Aufgabe unter dem Questnamen einen eigenen Fortschrittsbalken. Ohne Zahlen steht dort **Aktiv**. Eindeutige Meldungen aktualisieren den passenden Balken sofort. Solange du spielst und aktive Serverquests eingeblendet sind, aktualisiert die Mod alle Seiten zusätzlich etwa alle zehn Sekunden. Nach zehn Sekunden ohne Eingabe pausiert der Abruf. Diesen Abgleich kannst du im Questmenü ausschalten. Du kannst weiterhin eigene Einträge ergänzen und als erledigt markieren. Mit `3/10/1` hinterlegst du drei erledigte Schritte von zehn und einen Tag Wartezeit nach Abschluss. Verwende als letzten Wert `0` für einmalige Aufgaben.
 - **mcMMO** zeigt Fortschritte der aktuellen Sitzung und Rekorde. XP pro Stunde benötigen genaue XP-Messwerte.
 - **MyPet** bündelt Aktionen für deinen Begleiter, darunter Rufen und Inventar.
 - **Grundstück** öffnet die Grundstücksinfos und hilft beim Verwalten von Rechten. Prüfe Spielernamen und Befehle vor dem Absenden.
@@ -38,4 +38,4 @@
 - **Chat & Hinweise** filtert Werbung, Abwesenheitsmeldungen und Wiederholungen nur im Inventarchat. Hier stellst du auch Warnungen für Flugzeit und Werkzeughaltbarkeit ein.
 - **Karte & Votes** öffnet Links und verwaltet den täglichen Vote-Stand. Du kannst Einträge selbst abhaken und die tägliche Erinnerung einschalten.
 
-Die Erkennung hängt von den Texten und Menüs ab, die der Server an deinen Client sendet. Welche Befehle verfügbar sind, hängt von deinen Serverrechten ab. Die [Update-Erinnerung im Hauptmenü](../README.md#update-im-hauptmenü) funktioniert auch vor dem Verbinden.
+Die Erkennung hängt von den Texten und Menüs ab, die der Server an deinen Client sendet. Welche Befehle verfügbar sind, hängt von deinen Serverrechten ab. Die [Update-Erinnerung im Hauptmenü](Bedienung.md#update-im-hauptmenü) funktioniert auch vor dem Verbinden.

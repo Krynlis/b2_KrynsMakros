@@ -14,7 +14,7 @@ final class Settings {
     String skippedRelease="";
     boolean enabled = true, autoHomes = true, autoPages = true, hints = true;
     MacroFonts.Face face=MacroFonts.Face.REGULAR;
-    Theme theme=Theme.CLASSIC;
+    Theme theme=Theme.CONTRAST;
     int scale=100;
     int chatScale=100;
     static final int DEFAULT_CHAT_LINES=11, MAX_CHAT_LINES=50;
@@ -32,11 +32,11 @@ final class Settings {
     McMmoHud.Position mcPosition=DEFAULT_MC_POSITION;
     boolean mcXp=true;
     enum SkillOrder {
-        DEFAULT("Standard"), LOW("Level ↑"), HIGH("Level ↓"), AZ("Name A–Z"), ZA("Name Z–A");
+        DEFAULT("Server"), LOW("Level ↑"), HIGH("Level ↓"), AZ("Name A–Z"), ZA("Name Z–A");
         final String label;
         SkillOrder(String label) { this.label=label; }
     }
-    SkillOrder mcOrder=SkillOrder.DEFAULT;
+    SkillOrder mcOrder=SkillOrder.HIGH;
     Map<String,Integer> skillLevels=new LinkedHashMap<>();
     Map<String,Double> skillProgress=new LinkedHashMap<>();
     int mixSlot=-1;
@@ -125,9 +125,9 @@ final class Settings {
         s.suite.normalize();
         if (s.skillLevels==null) s.skillLevels=new LinkedHashMap<>();
         if (s.skillProgress==null) s.skillProgress=new LinkedHashMap<>();
-        if (s.mcOrder==null) s.mcOrder=SkillOrder.DEFAULT;
+        if (s.mcOrder==null) s.mcOrder=SkillOrder.HIGH;
         if (s.face==null) s.face=MacroFonts.Face.REGULAR;
-        if (s.theme==null) s.theme=Theme.CLASSIC;
+        if (s.theme==null) s.theme=Theme.CONTRAST;
         s.scale=Math.clamp(s.scale,50,150);
         s.chatScale=slider((s.chatScale-50.0)/100);
         s.chatLines=Math.clamp(s.chatLines,1,MAX_CHAT_LINES);

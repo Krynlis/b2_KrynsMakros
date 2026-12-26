@@ -203,7 +203,7 @@ final class Dashboard {
                 var banner=new Box((w-width)/2,6,width,16);
                 ui.rounded(banner,PANEL);ui.caption(banner,mod.suite.notice,HIGHLIGHT);
             }
-            else mod.suite.sync.draw(ui,w,h,now);
+            mod.suite.sync.draw(ui,w,h,now,mod.suite.noticeEnd>now);
             preview(g,ui);return;
         }
         if(moving!=null)return;

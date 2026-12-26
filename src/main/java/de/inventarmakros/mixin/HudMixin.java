@@ -20,9 +20,9 @@ abstract class HudMixin {
         return hidden || Inventarmakros.hideHud();
     }
 
-    @Inject(method="setOverlayMessage",at=@At("HEAD"))
+    @Inject(method="setOverlayMessage",at=@At("HEAD"),cancellable=true)
     private void inventarmakros$actionBar(net.minecraft.network.chat.Component message,boolean animated,CallbackInfo ci) {
-        Inventarmakros.actionBar(message);
+        if(Inventarmakros.actionBar(message))ci.cancel();
     }
 
     @Inject(method="displayScoreboardSidebar",at=@At("HEAD"),cancellable=true)

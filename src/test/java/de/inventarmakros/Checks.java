@@ -1737,7 +1737,81 @@ public final class Checks {
         } finally {Files.deleteIfExists(file);Files.deleteIfExists(tmp);}
     }
 
+    private static void readoutChecks(){
+        var cfg=new Settings();
+        eq(Theme.CONTRAST,cfg.theme);
+        eq(Settings.SkillOrder.HIGH,cfg.mcOrder);
+        var progress=new JoinSync();
+        progress.start(cfg,100);
+        eq(0,progress.progress(100).percent());
+        progress.received(JoinSync.Step.HOMES);
+        progress.received(JoinSync.Step.HOMES);
+        eq(1,progress.progress(200).done());
+        for(var step:JoinSync.Step.values())progress.received(step);
+        progress.query(500,true,false);
+        eq(100,progress.progress(500).percent());
+        eq(null,progress.progress(2500));
+        var quiet=new QuietReplies();
+        Map.of("fly","[Fly] Dein Flugmodus wurde aktiviert.",
+            "invfilter toggle","[InvFilter] Der Inventarfilter ist nun eingeschalten (Filterslot 1, Filter %Bergbaudrops%).",
+            "invmag toggle","[InvMagnet] Die Funktion (Bauwelt) ist nun aktiviert (Radius 5).",
+            "autotool","[AutoTool] Die automatische Werkzeugauswahl wurde deaktiviert.",
+            "mb toggle","[MultiBreak] Die Funktion ist nun aktiviert (2x2x2).",
+            "back","[Back] Du kehrst zur vorherigen Position zurück.",
+            "home bed","Teleportiere zu bed.",
+            "pv","✓ Tresor geöffnet: #2.").forEach((cmd,line)->{
+                quiet.reset();
+                eq(false,quiet.confirmation(line,100));
+                quiet.request(cmd,true,110);
+                eq(true,quiet.confirmation(line,200));
+                eq(false,quiet.confirmation(line+"\nWichtiger Hinweis",200));
+                eq(false,quiet.confirmation("[Fly] Du hast 5m an Flugzeit erhalten.",200));
+                eq(false,quiet.confirmation("Dazu fehlt dir die Berechtigung!",200));
+                quiet.request(cmd,false,220);
+                eq(false,quiet.confirmation(line,230));
+                quiet.request(cmd,true,300);
+                eq(false,quiet.confirmation(line,5500));
+            });
+        var f=new FlightBalance();
+        eq(true,f.message("    [Fly]   \nFlugzeit von Alex:\n> Stunden: 1","Alex",100));
+        eq(false,f.message("Server startet neu!","Alex",110));
+        eq(true,f.message("> Minuten: 38\n> Sekunden: 32\n[Fly]","Alex",130));
+        eq("1:38:32",f.value(130));
+        var w=new WarpReader();
+        w.request("warps",100);
+        eq(true,w.message(header(2,1,1),120));
+        eq(false,w.message("Server startet neu!",130));
+        eq(true,w.message("shops, city",140));
+        eq(List.of("shops","city"),w.finish(600));
+        var home=new HomeReader();
+        home.start(100);
+        eq(true,home.message("Wohnorte: main, Bett",List.of(),200));
+        eq(false,home.message("Wichtiger Hinweis!",List.of(),220));
+        eq(List.of("main","bed"),home.finish(650));
+        var m=new McMmo();
+        m.configure(cfg,100);
+        eq(true,m.message("Holzfällen erhöht auf 96.","",150));
+        eq(true,m.message("Bergbau erhöht auf 192.","",200));
+        eq("Bergbau",m.ordered(cfg.mcOrder).getFirst());
+        eq(false,m.message("Alex: Bergbau erhöht auf 999.","",220));
+        eq(true,m.message("Du hebst deine Axt. (Baumfäller ist für 152s pausiert)","diamond_axe",250));
+        eq(1,m.timers.size());
+        m.requested(McMmo.STATS,300,true);
+        eq(true,m.message("Speerkampf: 0 XP(0/1,020)","",310));
+        eq(0,m.levels.get("Speere"));
+        var journal=new QuestJournal();
+        journal.join(0);
+        journal.tick(cfg.suite,2100,true,()->{});
+        eq(true,journal.emptyReply(cfg.suite,"[Quests] Du hast keine aktiven Quests.",2300));
+        eq(false,journal.emptyReply(cfg.suite,"Keine Quests.",2400));
+    }
+
     public static void main(String[] args) throws Exception {
+        readoutChecks();
+        if(Arrays.equals(args,new String[]{"readouts"})){
+            System.out.println("Readout checks OK: "+checked);
+            return;
+        }
         suiteChecks();
         updateChecks();
         mcMmo();
@@ -1923,7 +1997,7 @@ public final class Checks {
                  "order":{"WARPS":["farm","endfarm","nether","markt","spawn"]}}
                 """);
             Settings migrated=Settings.load(file);
-            eq(Theme.CLASSIC,migrated.theme);
+            eq(Theme.CONTRAST,migrated.theme);
             migrated.theme=Theme.GRAY;
             eq(List.of("markt","endfarm"),migrated.listed(warpsKind));
             eq(List.of("endfarm","markt"),migrated.ordered(warpsKind));
@@ -1951,7 +2025,7 @@ public final class Checks {
             eq(50,old.mcOpacity);
             eq(new McMmoHud.Position(1,0),old.mcPosition);
             eq(true,old.mcXp);
-            eq(Settings.SkillOrder.DEFAULT,old.mcOrder);
+            eq(Settings.SkillOrder.HIGH,old.mcOrder);
             eq(Map.of(),old.skillProgress);
             old.mcXp=false;
             old.mcOrder=Settings.SkillOrder.ZA;

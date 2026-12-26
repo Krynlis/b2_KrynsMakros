@@ -24,7 +24,7 @@ final class McMmo {
         aliases(SKILLS,"Armbrüste","Crossbows","Armbrust");
         aliases(SKILLS,"Dreizack","Tridents","Dreizacke");
         aliases(SKILLS,"Streitkolben","Maces");
-        aliases(SKILLS,"Speere","Spears");
+        aliases(SKILLS,"Speere","Spears","Speerkampf");
         aliases(SKILLS,"Schmelzen","Smelting");
         aliases(SKILLS,"Bergung","Salvage","Verwertung");
         aliases(SKILLS,POWER,"Power Level","Powerlevel","Gesamt-Level");
@@ -362,7 +362,7 @@ final class McMmo {
                 setLevel(skill,level,true);
                 recent=skill;
                 recentUntil=now+4500;
-                return false;
+                return true;
             }
             if (line.equalsIgnoreCase("Skill-Statistik") || line.equalsIgnoreCase("Stats")) {
                 statsUntil=now+4000;
@@ -377,23 +377,24 @@ final class McMmo {
                 return now<quietTimers;
             }
             if (now<timersUntil && cooldown(line,now)) return now<quietTimers;
-            ability(line,heldItem,now);
+            if(ability(line,heldItem,now))return true;
         }
         return (now<quietStats || now<quietTimers) &&
             (line.startsWith("Wenn du keinen Zugriff auf einen Skill") || line.startsWith("If you don't have access to a skill"));
     }
 
-    private void ability(String line,String held,long now) {
+    private boolean ability(String line,String held,long now) {
+        boolean matched=false;
         if (line.equalsIgnoreCase("Deine Fähigkeiten sind wieder bereit") || line.equalsIgnoreCase("Abilities refreshed!")) {
             timers.clear();
-            return;
+            return true;
         }
         if (line.startsWith("Du hebst ") || line.startsWith("You ready ") || line.startsWith("(")
                 || line.contains("Superfähigkeit CDs") || line.contains("Super Ability CDs")) {
             var times=TIMER.matcher(line);
             while (times.find()) {
                 String name=lookup(ABILITIES,times.group(1));
-                if (name!=null) sync(name,Integer.parseInt(times.group(2)),now);
+                if (name!=null) {sync(name,Integer.parseInt(times.group(2)),now);matched=true;}
             }
         }
         var tired=TIRED.matcher(line);
@@ -401,18 +402,18 @@ final class McMmo {
             String ability=tool(held);
             if (ability!=null) sync(ability,Integer.parseInt(tired.group(1)),now);
             else if (now>=nextAllowed) schedule(now);
-            return;
+            return ability!=null;
         }
-        if (line.equals("BOOM")) { schedule(now); return; }
+        if (line.equals("BOOM")) { schedule(now); return false; }
         var use=USE.matcher(line);
-        if (!use.matches()) return;
+        if (!use.matches()) return matched;
         String name=lookup(ABILITIES,use.group(1));
-        if (name==null) return;
+        if (name==null) return false;
         String state=use.group(2);
-        if (state==null) { timers.remove(name); return; }
+        if (state==null) { timers.remove(name); return true; }
         Timer previous=timers.get(name);
         if (state.equalsIgnoreCase("aktiviert") || state.equalsIgnoreCase("activated")) {
-            if (previous!=null && previous.active()) return;
+            if (previous!=null && previous.active()) return true;
             timers.put(name,new Timer(now+60000,0,false,true));
             schedule(now);
         } else if (previous==null || previous.active()) {
@@ -420,6 +421,7 @@ final class McMmo {
             timers.put(name,new Timer(now+240000,240000,true,false));
             if (previous==null) schedule(now);
         }
+        return true;
     }
 
     private static String tool(String item) {

@@ -53,17 +53,26 @@ final class JoinSync {
         if(elapsed>=16000&&pending.contains(Step.FLIGHT)&&!sent.contains("tempfly"))return FlightBalance.COMMAND;
         return "";
     }
-    void draw(Ui ui,int width,int height,long now){
-        if(total==0||!running&&now>=hideAt)return;
-        int done=total-pending.size();
-        int w=Math.min(154,width-16);
-        var b=new Box((width-w)/2,width<2*166+w?height-62:7,w,23);
-        ui.rounded(b,0xED192128);
+    record Progress(int done,int total,String label){
+        int percent(){return Math.round(100f*done/total);}
+    }
+    Progress progress(long now){
+        if(total==0||!running&&now>=hideAt)return null;
         String label=pending.isEmpty()?"Abgleich fertig":(running?"Lade · ":"Offen · ")+pending.iterator().next().label;
         if(!running&&pending.size()>1)label+=" +"+(pending.size()-1);
-        ui.fit(b.part(6,2,w-42,13),label,TEXT,CAPTION);
-        ui.right(b.part(w-35,2,29,13),done+"/"+total,ACCENT,CAPTION);
-        ui.fill(b.part(6,16,w-12,2),BORDER);
-        if(done>0)ui.fill(b.part(6,16,(w-12)*done/total,2),ACCENT);
+        return new Progress(total-pending.size(),total,label);
+    }
+    void draw(Ui ui,int width,int height,long now,boolean notice){
+        var progress=progress(now);
+        if(progress==null)return;
+        int w=Math.clamp(width-198,120,202);
+        int y=width<2*166+w?height-81:notice?26:7;
+        var b=new Box((width-w)/2,y,w,32);
+        ui.rounded(b,0xED192128);
+        ui.fit(b.part(8,3,w-76,15),progress.label,TEXT,BODY);
+        ui.right(b.part(w-70,3,62,15),progress.done+" / "+total+"  ·  "+progress.percent()+" %",ACCENT,CAPTION);
+        ui.fill(b.part(8,21,w-16,4),0x554A5965);
+        int filled=Math.round((w-16)*progress.done/(float)total);
+        if(filled>0)ui.fill(b.part(8,21,filled,4),ACCENT);
     }
 }

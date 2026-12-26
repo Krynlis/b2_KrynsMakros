@@ -60,37 +60,45 @@ final class FlightBalance {
     }
 
     // BlocksTal can send the header and the three values as separate chat packets.
-    void message(String text,String player,long now) {
+    private static final Pattern FRAME=Pattern.compile("(?iu)[\\h─━═_\\-–—=]*\\[Fly][\\h─━═_\\-–—=]*");
+    boolean message(String text,String player,long now) {
+        boolean matched=false,onlyTime=true;
         if (now-started>TIMEOUT_MS) step=0;
         for (String line:text.split("\\R")) {
             String s=WarpReader.plain(line);
             if (s.isEmpty()) continue;
+            if(FRAME.matcher(s).matches()){matched=true;continue;}
             var header=HEADER.matcher(s);
             if (header.matches()) {
                 step=header.group(1).equalsIgnoreCase(player)?1:0;
+                if(step==1)matched=true;else onlyTime=false;
                 started=now;
                 continue;
             }
-            if (step==0) continue;
+            if (step==0) {onlyTime=false;continue;}
             var part=PART.matcher(s);
-            if (!part.matches()) { step=0; continue; }
+            if (!part.matches()) {onlyTime=false;continue;}
             String unit=part.group(1).toLowerCase(Locale.ROOT);
             int n=Integer.parseInt(part.group(2));
             if (step==1 && unit.startsWith("stunde")) {
+                matched=true;
                 hours=n;
                 step=2;
             } else if (step==2 && unit.startsWith("minute") && n<60) {
+                matched=true;
                 minutes=n;
                 step=3;
             } else {
                 if (step==3 && unit.startsWith("sekunde") && n<60) {
+                    matched=true;
                     balanceMs=(hours*3600L+minutes*60+n)*1000L;
                     sidebarTime="";
                     anchorMs=now;
                     queryPending=false;
-                }
+                }else onlyTime=false;
                 step=0;
             }
         }
+        return matched&&onlyTime;
     }
 }

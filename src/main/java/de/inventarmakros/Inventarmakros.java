@@ -48,6 +48,8 @@ public final class Inventarmakros implements ClientModInitializer {
     boolean inventoryChatFocused;
     final ServerToggles toggles=new ServerToggles();
     final FlightBalance flightBalance=new FlightBalance();
+    private final QuietReplies replies=new QuietReplies();
+    private boolean macroSending;
     final Suite suite=new Suite(this);
     final UpdateHint updates=new UpdateHint(this);
     final McMmoHud mmo=new McMmoHud(this);
@@ -74,11 +76,9 @@ public final class Inventarmakros implements ClientModInitializer {
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler,client) -> clearSession());
         ClientSendMessageEvents.COMMAND.register(this::outgoing);
+        // A cancelled message never reaches GAME. Parse once, before either chat stores it.
         ClientReceiveMessageEvents.ALLOW_GAME.register((message,overlay) ->
-            overlay || !active() || !mmo.message(message.getString()));
-        ClientReceiveMessageEvents.GAME.register((message,overlay) -> {
-            if (!overlay && active()) incoming(message);
-        });
+            overlay || !active() || !incoming(message));
         ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         ScreenEvents.AFTER_INIT.register((client,screen,width,height) -> {
             if (!active()) return;
@@ -131,6 +131,7 @@ public final class Inventarmakros implements ClientModInitializer {
     private void clearRequests() {
         suite.reset();
         inventories.clear();
+        replies.reset();
         toggles.reset();
         flightBalance.reset();
         mmo.reset();
@@ -166,11 +167,15 @@ public final class Inventarmakros implements ClientModInitializer {
         return instance!=null && instance.active() && instance.mmo.hide(objective);
     }
 
-    public static void actionBar(Component message) {
-        if (message==null||instance==null||!instance.active())return;
+    public static boolean actionBar(Component message) {
+        if (message==null||instance==null||!instance.active())return false;
         String text=message.getString();
-        instance.mmo.message(text);
-        if(instance.suite.journal.progress(instance.settings.suite,WarpReader.plain(text)))instance.suite.dirty();
+        boolean quiet=instance.mmo.message(text)&&instance.settings.suite.tile("mcMMO").visible();
+        if(instance.suite.journal.progress(instance.settings.suite,WarpReader.plain(text))){
+            instance.suite.dirty();
+            quiet|=instance.settings.suite.tile("Quests").visible();
+        }
+        return quiet;
     }
 
     public static boolean questBook(net.minecraft.world.InteractionHand hand) {
@@ -218,21 +223,28 @@ public final class Inventarmakros implements ClientModInitializer {
         // Same history and command path as ChatScreen.handleChatInput. Leave the
         // current menu and cursor untouched. A server may open a different menu.
         mc.gui.hud.getChat().addRecentChat("/"+command);
-        connection.sendCommand(command);
+        sendMacro(command);
         if (settings.hints) {
             notification="Befehl gesendet   /"+command;
             expires=now()+1200;
         }
     }
 
+    void sendMacro(String command) {
+        macroSending=true;
+        try { connection.sendCommand(command); }
+        finally { macroSending=false; }
+    }
+
     private void outgoing(String raw) {
         if (!active()) return;
         long time=now();
         String command=raw.strip().replaceFirst("^/","");
+        replies.request(command,macroSending,time);
         // The silent book request must not relabel an unrelated chest as a quest inventory.
         if(suite.journal.sending()&&command.equalsIgnoreCase(QuestJournal.COMMAND))return;
         suite.request(command,time);
-        mmo.outgoing(command,time);
+        mmo.outgoing(command,time,macroSending);
         toggles.outgoing(command);
         if (command.equalsIgnoreCase(FlightBalance.COMMAND)) flightBalance.takeQuery();
         inventories.command(command);
@@ -255,14 +267,17 @@ public final class Inventarmakros implements ClientModInitializer {
         }
     }
 
-    private void incoming(Component msg) {
+    private boolean incoming(Component msg) {
         long time=now();
         String text=msg.getString();
-        suite.message(text,time);
+        boolean quiet=mmo.message(text)&&settings.suite.tile("mcMMO").visible();
+        quiet|=suite.message(text,time,replies.expects("bal",time));
+        quiet|=replies.confirmation(text,time);
         toggles.message(text);
         flightBalance.flying(toggles.state(ServerToggles.FLY)==ServerToggles.State.ON,time);
-        flightBalance.message(text,Minecraft.getInstance().getUser().getName(),time);
-        if (warps.busy()) warps.message(text,time);
+        if(flightBalance.message(text,Minecraft.getInstance().getUser().getName(),time))
+            quiet|=replies.expects("tempfly",time);
+        if(warps.busy()&&warps.message(text,time))quiet|=replies.expects("warps",time);
         if (homes.active()) {
             List<String> links=new ArrayList<>();
             msg.visit((style,word) -> {
@@ -274,8 +289,9 @@ public final class Inventarmakros implements ClientModInitializer {
                 if (value.matches("(?i)^/?home\\s+\\S+$")) links.add(value);
                 return Optional.empty();
             },Style.EMPTY);
-            homes.message(text,links,time);
+            if(homes.message(text,links,time))quiet|=replies.expects("homes",time);
         }
+        return quiet;
     }
 
     private void updateHomes(List<String> fresh) {
@@ -337,7 +353,7 @@ public final class Inventarmakros implements ClientModInitializer {
         mmo.tick(mc,time);
         suite.tick(mc,time);
         if (mc.player!=null && flightBalance.takeQuery() && mc.player.chatAbilities().canSendCommands())
-            connection.sendCommand(FlightBalance.COMMAND);
+            sendMacro(FlightBalance.COMMAND);
         // Home discovery and interactive completions share the same server suggestion provider.
         if (!inventoryChatFocused && (radiusLookup==null || radiusLookup.isDone())
                 && nextHomeCheck!=0 && time>=nextHomeCheck && selected(mc.gui.screen())) {
@@ -363,7 +379,7 @@ public final class Inventarmakros implements ClientModInitializer {
             } else {
                 int next=warps.next(time,settings.autoPages);
                 // Automatic pagination must never interrupt text entry or close another menu.
-                if (next>0 && active()) connection.sendCommand("warps "+next);
+                if (next>0 && active()) sendMacro("warps "+next);
             }
         }
         String error=warps.takeError();

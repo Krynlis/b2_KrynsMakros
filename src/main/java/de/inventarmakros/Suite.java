@@ -26,6 +26,10 @@ final class Suite {
     final Map<String,Integer> initial=new LinkedHashMap<>();
     final Set<String> ready=new HashSet<>(),sites=new LinkedHashSet<>();
     private Screen container;
+    private net.minecraft.world.entity.player.Input lastInput;
+    private float yaw,pitch;
+    private boolean attacking,using,firstJournal;
+    private long lastActivity;
     final Sidebar sidebar=new Sidebar();
     final JoinSync sync=new JoinSync();
     private static final Pattern PROGRESS=Pattern.compile("(\\d{1,7})\\s*/\\s*(\\d{1,7})");
@@ -34,6 +38,7 @@ final class Suite {
         if(saveAfter!=0 && mod.settings!=null && mod.settings.enabled)mod.save(mod.settings);
         firstBalance=lastFlight=-1;sidebar.reset();sync.reset();
         journal.reset();
+        lastInput=null;lastActivity=0;
         saveAfter=voteUntil=checkAt=noticeEnd=blockUntil=0;
         began=now();mb=ServerToggles.State.UNKNOWN;
         toolLow=false;block=current=notice=mbSlot="";
@@ -42,6 +47,7 @@ final class Suite {
     void join(){
         sync.start(mod.settings,now());
         journal.join(now());
+        firstJournal=true;
         initial.putAll(mod.mmo.data.levels);
         sites.addAll(List.of("minecraft-server.eu","minecraft-serverlist.net","serverliste.net"));
         data().day(LocalDate.now());
@@ -74,15 +80,29 @@ final class Suite {
             mbSlot=command.substring(command.lastIndexOf(' ')+1);
         }
     }
-    void message(String raw,long time){
+    void message(String raw,long time){message(raw,time,false);}
+    boolean message(String raw,long time,boolean quietBalance){
+        boolean any=false,onlyReadouts=true;
         for(String line:raw.split("\\R")){
             String s=WarpReader.plain(line);
             if(s.isBlank())continue;
+            any=true;
             var amount=SuiteData.BAL.matcher(s);
-            if(amount.matches()){balance(SuiteData.cents(amount.group(1)));continue;}
-            if(journal.message(data(),s,time)||data().parse(s,System.currentTimeMillis(),journal.manualPending(time))){
-                dirty();
+            if(amount.matches()){
+                long cents=SuiteData.cents(amount.group(1));
+                balance(cents);
+                onlyReadouts&=quietBalance&&cents>=0;
+                continue;
             }
+            if(journal.emptyReply(data(),s,time)){
+                sync.received(JoinSync.Step.QUESTS);
+                if(journal.changed())dirty();
+                continue;
+            }
+            boolean updated=journal.message(data(),s,time)||data().parse(s,System.currentTimeMillis(),journal.manualPending(time));
+            if(updated)dirty();
+            onlyReadouts&=updated&&(SuiteData.JOB.matcher(s).matches()||
+                data().tile("Quests").visible()&&s.matches(".*\\d+\\s*(?:/|von|of)\\s*\\d+[.!]?$"));
             var vote=VOTE.matcher(s);
             if(vote.matches()&&vote.group(1).equalsIgnoreCase(Minecraft.getInstance().getUser().getName())){
                 data().markVote(Minecraft.getInstance().getUser().getName(),vote.group(1),vote.group(2),LocalDate.now());dirty();
@@ -92,6 +112,7 @@ final class Suite {
                 while(match.find())sites.add(match.group(1));
             }
         }
+        return any&&onlyReadouts;
     }
     void target(Minecraft mc,BlockHitResult hit,String id){
         block="";blockUntil=0;
@@ -146,9 +167,17 @@ final class Suite {
         checkAt=time+300;
         boolean free=mc.gui.screen()==null&&mc.gui.overlay()==null&&mc.player.isAlive()
                 &&mc.isWindowActive()&&!mc.player.isUsingItem()&&mc.player.chatAbilities().canSendCommands();
-        journal.tick(data(),time,free&&sync.ready(time)&&!mod.warps.busy(),()->{
+        // A periodic command must never keep an unattended player active.
+        var input=mc.player.input.keyPresses;
+        boolean attack=mc.options.keyAttack.isDown(),use=mc.options.keyUse.isDown();
+        if(lastInput==null||free&&(!input.equals(lastInput)||yaw!=mc.player.getYRot()||pitch!=mc.player.getXRot()
+                ||attacking!=attack||using!=use))lastActivity=time;
+        lastInput=input;yaw=mc.player.getYRot();pitch=mc.player.getXRot();attacking=attack;using=use;
+        journal.tick(data(),time,free&&sync.ready(time)&&!mod.warps.busy()
+                &&(firstJournal||time-lastActivity<QuestJournal.REFRESH_MS),()->{
+            firstJournal=false;
             sync.sent(QuestJournal.COMMAND,time);
-            mc.player.connection.sendCommand(QuestJournal.COMMAND);
+            mod.sendMacro(QuestJournal.COMMAND);
         });
         if(mod.mmo.data.receivedStats)sync.received(JoinSync.Step.STATS);
         if(mod.mmo.data.receivedTimers)sync.received(JoinSync.Step.COOLDOWNS);
@@ -158,7 +187,7 @@ final class Suite {
         if(query.equals("homes")&&!mod.settings.autoHomes){sync.received(JoinSync.Step.HOMES);query="";}
         if(!query.isEmpty()){
             sync.sent(query,time);
-            mc.player.connection.sendCommand(query);
+            mod.sendMacro(query);
         }
         if(mc.gui.screen()==null){container=null;current="";}
         else scan(mc,time);
@@ -217,7 +246,7 @@ final class Suite {
         String cmd=mod.settings.suite.keys.get(code);
         if(cmd==null||!commands(mod.settings).containsKey(cmd))return false;
         if(cmd.equals("@mix"))mod.mix.toggle();
-        else if(mc.player.chatAbilities().canSendCommands())mc.player.connection.sendCommand(cmd);
+        else if(mc.player.chatAbilities().canSendCommands())mod.sendMacro(cmd);
         return true;
     }
 }

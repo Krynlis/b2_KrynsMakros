@@ -49,17 +49,20 @@ final class WarpReader {
         return line.replaceAll("(?i)§[0-9a-fk-orx]","").replace('\u00a0',' ').strip();
     }
 
-    void message(String text, long now) {
-        if (!running || now-started>TIMEOUT) return;
+    boolean message(String text, long now) {
+        if (!running || now-started>TIMEOUT) return false;
+        boolean matched=false,onlyList=true;
         for (String line : text.split("\\R")) {
             String s=plain(line);
+            if(s.isBlank())continue;
             Matcher m=HEADER.matcher(s);
             if (m.matches()) {
                 int n=Integer.parseInt(m.group(1)), p=Integer.parseInt(m.group(2)), t=Integer.parseInt(m.group(3));
                 if (p!=expected || p<1 || p>t || t>256 || (count>=0 && (n!=count || total!=t))) {
                     fail();
-                    return;
+                    return false;
                 }
+                matched=true;
                 count=n;
                 total=t;
                 reading=p;
@@ -68,17 +71,20 @@ final class WarpReader {
                 lastLine=now;
                 s=m.group(4).strip();
             }
-            if (reading==0 || s.isBlank() || now-lastLine>1_500) continue;
+            if(s.isBlank())continue;
+            if (reading==0 || now-lastLine>1_500) {onlyList=false;continue;}
             List<String> dest=pages.get(reading);
             // Real chat wrapping stays inside a single Component. Also accept separate rows.
-            if (!dest.isEmpty() && !continued && !s.contains(",") && size()+1!=count) continue;
+            if (!dest.isEmpty() && !continued && !s.contains(",") && size()+1!=count) {onlyList=false;continue;}
             List<String> chunk=splitNames(s);
-            if (!chunk.isEmpty()) {
+            if (!chunk.isEmpty()&&size()+chunk.size()<=count) {
+                matched=true;
                 dest.addAll(chunk);
                 continued=s.endsWith(",");
                 lastLine=now;
-            }
+            }else onlyList=false;
         }
+        return matched&&onlyList;
     }
 
     static List<String> splitNames(String s) {
