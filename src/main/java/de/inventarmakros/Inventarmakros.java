@@ -50,6 +50,9 @@ public final class Inventarmakros implements ClientModInitializer {
     private boolean readOnly, deletingLast;
     boolean inventoryChatFocused;
     InventoryChat recentChat;
+    final ChatDelivery delivery=new ChatDelivery();
+    private final ChatArchive archive=new ChatArchive();
+    public static void closeChatArchive(){if(instance!=null)instance.archive.close();}
     final ServerToggles toggles=new ServerToggles();
     final FlightBalance flightBalance=new FlightBalance();
     private final QuietReplies replies=new QuietReplies();
@@ -63,6 +66,8 @@ public final class Inventarmakros implements ClientModInitializer {
 
     @Override public void onInitializeClient() {
         instance=this;
+        ShulkerPreview.register();
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(client->archive.close());
         updates.register();
         mix.register();
         mmo.register();
@@ -74,6 +79,7 @@ public final class Inventarmakros implements ClientModInitializer {
             if (handler.getServerData()!=null && Rules.server(handler.getServerData().ip)) {
                 config();
                 connection=handler;
+                if(settings.enabled)archive.join(file,FabricLoader.getInstance().isModLoaded("qualityessentials"));
                 weatherScale=settings.weatherScale();
                 PhoenixTab.sync(this);
                 mmo.data.configure(settings,now());
@@ -124,6 +130,10 @@ public final class Inventarmakros implements ClientModInitializer {
             changed.save(file);
             boolean refreshChat=settings!=null && (changed.chatTimestamps!=settings.chatTimestamps
                 || changed.enabled!=settings.enabled);
+            if(connection!=null && settings!=null && changed.enabled!=settings.enabled){
+                if(changed.enabled)archive.join(file,FabricLoader.getInstance().isModLoaded("qualityessentials"));
+                else {archive.close();delivery.clear();EffectPanel.reset();}
+            }
             settings=changed;
             if(refreshChat && Minecraft.getInstance().level!=null)
                 Minecraft.getInstance().gui.hud.getChat().rescaleChat();
@@ -157,6 +167,9 @@ public final class Inventarmakros implements ClientModInitializer {
     }
 
     private void clearSession() {
+        archive.close();
+        delivery.clear();
+        EffectPanel.reset();
         weatherScale=1f;
         clearRequests();
         recentChat=null;
@@ -363,7 +376,10 @@ public final class Inventarmakros implements ClientModInitializer {
     }
 
     private void tick(Minecraft mc) {
+        delivery.tick(mc);
         if (!active()) return;
+        archive.tick(mc);
+        EffectPanel.tick(mc);
         mix.tick(mc,false);
         long time=now();
         mmo.tick(mc,time);

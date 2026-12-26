@@ -2168,7 +2168,61 @@ public final class Checks {
         eq(false,journal.emptyReply(cfg.suite,"Keine Quests.",2400));
     }
 
+    private static void chatFeatures() throws Exception {
+        String word="x".repeat(256);
+        eq(List.of(word),ChatDelivery.split(word));
+        eq(List.of(word,"a"),ChatDelivery.split(word+" a"));
+        eq(List.of(word,"b"),ChatDelivery.split(word+"b"));
+        String first="Hallo "+"w".repeat(243);
+        eq(List.of(first,"nächstes Wort"),ChatDelivery.split(first+" nächstes Wort"));
+        String almost="ü".repeat(255);
+        eq(List.of(almost,"😀z"),ChatDelivery.split(almost+"😀z"));
+        eq(8,ChatDelivery.split(word.repeat(8)).size());
+        eq(List.of("Zwischen zwei Wörtern"),ChatDelivery.split("  Zwischen  zwei\nWörtern "));
+        eq(List.of(),ChatDelivery.split(" /msg Alex "+word));
+        eq(true,ChatDelivery.longCommand(" /msg Alex "+word));
+        eq(false,ChatDelivery.longCommand(word+"a"));
+        eq(true,ChatSearch.matches("Krynlis: Schöne Grüße","SCHÖNE"));
+        eq(false,ChatSearch.matches("Weg","Stein"));
+        var dir=Files.createTempDirectory("kryn-chat");
+        var log=dir.resolve("chat.json");
+        try {
+            var sample=new ChatArchive.Entry("Ein Test 💬","20:09:19",net.minecraft.client.multiplayer.chat.GuiMessageSource.PLAYER);
+            eq(List.of(),ChatArchive.read(log));
+            ChatArchive.write(log,Collections.nCopies(1100,sample));
+            eq(1024,ChatArchive.read(log).size());
+            eq(sample,ChatArchive.read(log).getFirst());
+            eq(java.time.LocalTime.of(20,9,19),ChatArchive.read(log).getFirst().timestamp());
+            ChatArchive.write(log,List.of());
+            eq(List.of(),ChatArchive.read(log));
+        } finally {Files.deleteIfExists(log);Files.deleteIfExists(dir);}
+        var timer=new EffectPanel.Clock();
+        timer.update(1200,0);
+        eq(1.0,timer.remaining(1200));
+        timer.update(600,0);
+        eq(0.5,timer.remaining(600));
+        eq(0.0,timer.remaining(0));
+        timer.update(800,0);
+        eq(1.0,timer.remaining(800));
+        timer.update(300,1);
+        eq(1.0,timer.remaining(300));
+        eq("∞",EffectPanel.duration(-1,20));
+        eq(41,EffectPanel.bottom(800,450,4));
+        eq(75,EffectPanel.bottom(800,450,5));
+        eq("1:00",EffectPanel.duration(1200,20));
+        eq("0:01",EffectPanel.duration(1,20));
+        eq("1:00:01",EffectPanel.duration(72001,20));
+        eq("1629 Items  ·  26/27 Plätze",ShulkerPreview.summary(26,1629));
+        eq("1 Item  ·  1/27 Plätze",ShulkerPreview.summary(1,1));
+    }
+
     public static void main(String[] args) throws Exception {
+        if(Arrays.equals(args,new String[]{"chatfeatures"})){
+            chatFeatures();
+            chatHistory();
+            System.out.println("Chat, Effekte und Shulker OK: "+checked);
+            return;
+        }
         if(Arrays.equals(args,new String[]{"timestamps"})){
             chatPreferences();
             chatTimestamps();
@@ -2324,6 +2378,7 @@ public final class Checks {
         shortcuts();
         chatPreferences();
         chatTimestamps();
+        chatFeatures();
         chatHistory();
         var left=new MouseButtonEvent(10,10,new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT,0));
         var right=new MouseButtonEvent(10,10,new MouseButtonInfo(InputConstants.MOUSE_BUTTON_RIGHT,0));

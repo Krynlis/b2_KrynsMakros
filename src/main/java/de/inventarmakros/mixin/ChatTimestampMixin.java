@@ -21,6 +21,7 @@ abstract class ChatTimestampMixin implements ChatTimestamp {
     }
 
     @Override public LocalTime inventarmakros$receivedAt() { return inventarmakros$time; }
+    @Override public void inventarmakros$restore(LocalTime time) { inventarmakros$time=time; }
 
     // Only decorate the vanilla line wrapping input. Keep logs, signatures and filters intact.
     @ModifyExpressionValue(method="splitLines",at=@At(value="FIELD",target=

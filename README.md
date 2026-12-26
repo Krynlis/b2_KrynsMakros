@@ -53,7 +53,7 @@ BlocksTal nennt einzelne Mod-Arten und Serverbefehle. Eine ausdrückliche Freiga
 | • Regen und Schnee lokal verkleinern oder ausblenden | [Optische Anpassungen][mods] |
 | • [Blauer Phoenix in der Tab-Liste](docs/Nutzungsbedingungen.md) · nur bei gegenseitiger Teilnahme | [Optische Anpassungen][mods] |
 | • Anzeigenamen, Drag-and-drop, Listen zurücksetzen | [Inventar und Sortierung][mods] |
-| • Inventarchat, Verlauf, Tab-Vervollständigung | [Chat Patches][mods] |
+| • [Chatverlauf und Suche mit Strg + F](docs/Bedienung.md#verlauf-und-suche), Tab-Vervollständigung | [Chat Patches][mods] |
 | • [Rework Chat](docs/Bedienung.md#rework-chat) · Inventarstil im Spielchat, standardmäßig aus | [Chat Patches][mods] |
 | • Werbung, Wiederholungen und Makroantworten lokal ausblenden | [Chat Patches][mods] |
 | • **Makros** · Buttons, Schalter und Alt-Tastenkürzel | [Makro-Keybinds][mods] |
@@ -70,7 +70,7 @@ BlocksTal nennt einzelne Mod-Arten und Serverbefehle. Eine ausdrückliche Freiga
 | • Ingamezeit, Spielzeit, Shopmiete, Flugzeit und Guthaben | [Server-Sidebar][sidebar] · [Optische Anpassungen][mods] |
 | • Jobs-HUD mit Miner, Woodcutter, Geld, Job-XP und Punkten · Berufswechsel und Jobstatistik | [Jobs][jobs] |
 | • **Quests** · einmaliger Tagebuchabruf beim Beitritt und eigene Aufgaben | [Questbefehle][quests] |
-| • Quests per Chatmeldung bei Annahme einblenden, bei Abschluss oder Abbruch ausblenden | [Questbefehle][quests] |
+| • Aktive Quests und Wartezeiten für wiederholbare Quests | [Questbefehle][quests] |
 | • Questfortschritt aus Servermeldungen, je Ziel ein Balken | [Questbefehle][quests] · [Chat Patches][mods] |
 | • mcMMO-Level, XP, Sortierung, Cooldowns und Rekorde | [mcMMO][mcmmo] |
 | • **Bauen** · Materialbedarf, Vorräte und Mischungen berechnen | [Fairplay][regeln] |

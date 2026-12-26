@@ -16,9 +16,7 @@ import net.minecraft.client.multiplayer.chat.*;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.StringDecomposer;
-import net.minecraft.util.StringUtil;
 import net.minecraft.world.entity.player.ChatVisiblity;
-import org.apache.commons.lang3.StringUtils;
 import static de.inventarmakros.Ui.*;
 
 /** A screen-local view of Minecraft's chat. No second message history or saved drafts. */
@@ -171,6 +169,7 @@ public final class InventoryChat {
     int width() { return history.w(); }
     Box tourTarget() { return enabled() ? input : null; }
     boolean focused() { return focused; }
+    ChatSearch search(){return new ChatSearch(screen,field);}
     boolean enabled() {
         return (worldChat || !mc.gui.hud.isHidden()) && mc.options.chatVisibility().get()!=ChatVisiblity.HIDDEN;
     }
@@ -191,7 +190,7 @@ public final class InventoryChat {
             Font font=mod.settings.face.select(mc.font);
             field=Ui.input(font,input,"","Chat");
             field.setWidth(layout.fieldWidth());
-            field.setMaxLength(256);
+            field.setMaxLength(ChatDelivery.INPUT_LIMIT);
             field.setValue(draft);
             draft="";
             int limit=Math.clamp((int)(history.h()/(12*layout.zoom())),1,10);
@@ -303,7 +302,8 @@ public final class InventoryChat {
     }
     private void submit() {
         if (!focused || mc.gui.screen()!=screen || !Inventarmakros.visible(screen) || mc.player==null || !enabled()) return;
-        String line=StringUtil.trimChatMessage(StringUtils.normalizeSpace(field.getValue().trim()));
+        String line=ChatDelivery.normalize(field.getValue());
+        if(ChatDelivery.longCommand(line)){error="Befehl zu lang · maximal 256 Zeichen";return;}
         if (line.isBlank()) { blur(); return; }
         boolean command=line.startsWith("/");
         var abilities=mc.player.chatAbilities();
@@ -322,7 +322,7 @@ public final class InventoryChat {
         field.setValue("");
         mc.gui.hud.getChat().addRecentChat(line);
         if (command) mc.getConnection().sendCommand(line.substring(1));
-        else mc.getConnection().sendChat(line);
+        else if(!ChatDelivery.submit(line,false))mc.getConnection().sendChat(line);
     }
 
     boolean scroll(double x,double y,double dy) {
@@ -396,7 +396,7 @@ public final class InventoryChat {
         if (!enabled() && !worldChat) { if (focused) blur(); return; }
         if (worldChat) visibleLines.clear();
         int scale=mc.getWindow().getGuiScale();
-        if (font!=wrappedFont || scale!=wrappedScale || wrappedTimestamps!=mod.settings.chatTimestamps || cache.size()>100) {
+        if (font!=wrappedFont || scale!=wrappedScale || wrappedTimestamps!=mod.settings.chatTimestamps || cache.size()>ChatArchive.LIMIT+32) {
             wrappedTimestamps=mod.settings.chatTimestamps;
             cache.clear();
             palette.clear();

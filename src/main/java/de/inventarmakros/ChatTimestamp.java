@@ -10,6 +10,7 @@ public interface ChatTimestamp {
     DateTimeFormatter CLOCK=DateTimeFormatter.ofPattern("HH:mm:ss",Locale.ROOT);
 
     LocalTime inventarmakros$receivedAt();
+    default void inventarmakros$restore(LocalTime time) {}
 
     static LocalTime capture() {
         var mod=Inventarmakros.instance;

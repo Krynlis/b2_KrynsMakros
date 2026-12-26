@@ -36,6 +36,7 @@ final class Panel {
     private Editor editor;
     private MixEditor mixEditor;
     private OverlayDialog popup;
+    private ChatSearch search;
     private String hint="";
 
     Panel(Inventarmakros mod, Screen screen) {
@@ -85,6 +86,7 @@ final class Panel {
     void attach() {
         ScreenEvents.remove(screen).register(s -> {
             if (mod.active()) mod.inventories.leavingPanel(mc);
+            if(search!=null){search.dispose();search=null;}
             chat.blur();
             config=null;
             closeEditor();
@@ -95,6 +97,7 @@ final class Panel {
         ScreenEvents.afterExtract(screen).register((s,g,x,y,t) -> draw(g,x,y,t));
         ScreenMouseEvents.allowMouseClick(screen).register((s,e) -> {
             if (!Inventarmakros.visible(s)) return true;
+            if(search!=null){held=e.button();if(search.click(e))search=null;return false;}
             if(config!=null){
                 held=e.button();
                 config.mouseClicked(e,false);
@@ -155,6 +158,7 @@ final class Panel {
             return false;
         });
         ScreenMouseEvents.allowMouseDrag(screen).register((s,e,dx,dy) -> {
+            if(search!=null)return false;
             if(config!=null){config.mouseDragged(e,dx,dy);return false;}
             if (popup!=null) {
                 if(popup instanceof ToolMenu tools)tools.move(e.x(),e.y());
@@ -190,6 +194,7 @@ final class Panel {
             return false;
         });
         ScreenMouseEvents.allowMouseScroll(screen).register((s,x,y,dx,dy) -> {
+            if(search!=null){search.scroll(dy);return false;}
             if(config!=null){config.mouseScrolled(x,y,dx,dy);return false;}
             if (!Inventarmakros.visible(s)) return true;
             if (popup!=null) { popup.scroll(dy); return false; }
@@ -203,6 +208,7 @@ final class Panel {
             return !hit(x,y);
         });
         ScreenKeyboardEvents.allowKeyPress(screen).register((s,e) -> {
+            if(search!=null){if(search.key(e))search=null;return false;}
             if(config!=null){config.keyPressed(e);return false;}
             if (sorting!=null && e.isEscape()) { sorting=null; return false; }
             if (!Inventarmakros.visible(s)) return true;
@@ -214,6 +220,7 @@ final class Panel {
                 if (mixEditor.key(e)) closeMix();
                 return false;
             }
+            if(editor==null && chat.focused() && ChatSearch.shortcut(e)){search=chat.search();return false;}
             if (editor==null) return sorting!=null || drag!=null || !chat.key(e);
             if (e.isEscape()) closeEditor();
             else if (e.isConfirmation()) {
@@ -223,6 +230,7 @@ final class Panel {
         });
         ScreenKeyboardEvents.allowKeyRelease(screen).register((s,e) -> config==null && popup==null && mixEditor==null && !chat.keyReleased(e));
         ScreenKeyboardEvents.allowCharType(screen).register((s,e) -> {
+            if(search!=null){search.character(e);return false;}
             if(config!=null){config.charTyped(e);return false;}
             if (!Inventarmakros.visible(s)) return true;
             if (popup instanceof ToolMenu tools){tools.character(e);return false;}
@@ -351,7 +359,9 @@ final class Panel {
         if(ui.over(multi))hint="MultiBreak   Rechtsklick · Fläche und Filter";
         if(ui.over(hub))hint="Werkzeuge und Profile   Rechtsklick · HUD";
         drawPets(ui);
+        EffectPanel.inventory(screen,g,ui,mx,my);
         chat.draw(ui,g,font,mx,my,delta);
+        if(search!=null){search.draw(g,mx,my,delta);return;}
         boolean enabled=editor==null && mixEditor==null && popup==null && sorting==null && drag==null;
         ui.settingsButton(controls.settings(),enabled);
         if(enabled&&ui.over(controls.settings()))hint="Einstellungen";

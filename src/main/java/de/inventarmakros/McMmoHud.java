@@ -34,8 +34,10 @@ public final class McMmoHud {
 
     int defaultTop(Minecraft mc) {
         int top=mod.mix.noticeBottom();
-        if (mc.player!=null) for (var effect:mc.player.getActiveEffects()) {
-            if (effect.showIcon()) top=Math.max(top,effect.getEffect().value().isBeneficial()?30:56);
+        if(mc.player!=null){
+            int count=0;
+            for(var effect:mc.player.getActiveEffects())if(effect.showIcon())count++;
+            if(count>0)top=Math.max(top,EffectPanel.bottom(mc.getWindow().getGuiScaledWidth(),mc.getWindow().getGuiScaledHeight(),count));
         }
         return top;
     }
@@ -295,12 +297,16 @@ public final class McMmoHud {
         } finally { pose.popMatrix(); }
     }
 
-    static void draw(GuiGraphicsExtractor g,Settings cfg,McMmo data,int top,long now) {
+    static Frame frame(GuiGraphicsExtractor g,Settings cfg,McMmo data,int top) {
         int count=cfg.mcLevels?data.levels.size()-(data.levels.containsKey(McMmo.POWER)?1:0):0;
         int clocks=cfg.mcCooldowns?data.timers.size():0;
-        if (count==0 && clocks==0) return;
+        if (count==0 && clocks==0) return null;
         int details=cfg.mcLevels && cfg.mcXp?data.detailCount():0;
-        Frame frame=Frame.of(g.guiWidth(),g.guiHeight(),top,count,clocks,cfg.mcScale,cfg.mcPosition,details);
+        return Frame.of(g.guiWidth(),g.guiHeight(),top,count,clocks,cfg.mcScale,cfg.mcPosition,details);
+    }
+    static void draw(GuiGraphicsExtractor g,Settings cfg,McMmo data,int top,long now) {
+        Frame frame=frame(g,cfg,data,top);
+        if(frame==null)return;
         g.nextStratum();
         Ui ui=new Ui(g,cfg.face.select(Minecraft.getInstance().font),-1,-1,PANEL,cfg.theme);
         paint(g,ui,cfg,data,frame,now);

@@ -217,6 +217,14 @@ Neue Nachrichten erscheinen unten links für zehn Sekunden. Mit der Chattaste od
 
 Beide Ansichten teilen sich Schriftart, Chatschriftgröße, Zeilenzahl, Deckkraft und die lokalen Nachrichtenfilter. Mit dem Mausrad scrollst du durch den geöffneten Chat. Halte **Umschalt** für einzelne Zeilen gedrückt.
 
+### Verlauf und Suche
+
+Drücke im geöffneten Chat **Strg + F**, um nach Namen, Text oder eingeblendeten Uhrzeiten zu suchen. Das funktioniert auch im fokussierten Inventarchat. **Enter** springt zum nächsten älteren Treffer, **Umschalt + Enter** zurück. **Esc** schließt die Suche und behält deinen Entwurf.
+
+Beim Verlassen speichert die Mod bis zu 1.024 empfangene Nachrichten einschließlich privater Nachrichten als Klartext mit Uhrzeit. Der Verlauf liegt pro Minecraft-Konto lokal in `config/inventarmakros/<UUID>-blockstal-chat.json`. Zum Löschen kannst du die Datei bei geschlossenem Spiel entfernen. Andere Chatmods können eigene Kopien führen. Alte Links und Klickbefehle bleiben im Archiv inaktiv.
+
+Öffentliche Nachrichten bis 2.048 Zeichen teilt die Mod in Abschnitte von höchstens 256 Zeichen. Sie trennt am letzten passenden Leerzeichen, bei langen Zeichenfolgen an einer Zeichengrenze. Die Teile folgen im Abstand von 300 ms. Befehle einschließlich privater Nachrichten per `/msg` bleiben ungeteilt. Beim Verlassen verwirft die Mod noch ausstehende Teile.
+
 ## Inventarchat
 Der Chat bleibt unten links lesbar, auch wenn die Mod Hotbar und Herzen ausblendet. Scrolle mit dem Mausrad über den Nachrichten oder nutze bei aktiver Eingabe **Bild ↑** und **Bild ↓**, um ältere Zeilen zu lesen.
 
@@ -233,7 +241,13 @@ Der Chat bleibt unten links lesbar, auch wenn die Mod Hotbar und Herzen ausblend
 | Inventar schließen | Beim Schreiben bleibt die Inventartaste frei für Text. Drücke **Esc** einmal zum Verlassen des Chats und ein zweites Mal zum Schließen des Inventars. |
 | Im Amboss schreiben | Klicke ausdrücklich ins Chatfeld. Tab und die Chattaste bleiben dem Amboss überlassen. Nach dem Chatten kannst du den Gegenstand weiter umbenennen. |
 
-Die Mod nutzt den Chatverlauf und die Vervollständigung von Minecraft. Welche Befehle, Argumente und Spielernamen zur Auswahl stehen, hängt vom Server und deinen Berechtigungen ab. Auch wenn automatische Befehlsvorschläge deaktiviert sind, kannst du sie mit **Tab** aufrufen. Die Mod speichert keine eigene Protokolldatei. Deine Chat-Sichtbarkeit und manuelles Ausblenden über F1 gelten weiterhin.
+Die Mod nutzt den Chatverlauf und die Vervollständigung von Minecraft. Welche Befehle, Argumente und Spielernamen zur Auswahl stehen, hängt vom Server und deinen Berechtigungen ab. Auch wenn automatische Befehlsvorschläge deaktiviert sind, kannst du sie mit **Tab** aufrufen. Deine Chat-Sichtbarkeit und manuelles Ausblenden über F1 gelten weiterhin.
+
+## Effekte, Shulkerkisten und Ladebildschirm
+
+- Aktive Effekte haben im Spiel und im Inventar einen eigenen Bereich mit Symbol, Stufe und Restzeit. Der Balken leert sich von rechts nach links. Beim Beitritt gilt die zuerst gemeldete Restdauer als volle Länge. **∞** steht für einen dauerhaften Effekt.
+- Fahre mit der Maus über eine Shulkerkiste, um die 27 Plätze, Stapelgrößen und Gesamtzahl zu sehen. Die Vorschau verwendet die vom Server freigegebenen Inhalte.
+- Beim Spielstart und beim Neuladen von Ressourcen siehst du einen dunklen Hintergrund mit gelbem Fortschrittsbalken. Diese Anzeige erscheint schon vor der Serverwahl.
 
 ## Inventare
 
