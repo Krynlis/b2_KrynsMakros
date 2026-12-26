@@ -62,13 +62,37 @@ final class QuestJournal {
         return Rules.key(label.strip()).replaceFirst("^\\[quests?]\\s*","")
             .replaceFirst("^[-•–*»]\\s*","").replaceFirst("[\\s:»–(\\[\\-]+$","").replaceAll("\\s+"," ");
     }
-    private record Goal(String label,int done,int total) {
+    // Keep the original label for live counter matching. Only the HUD uses the shorter wording.
+    static String instruction(String label){
+        String text=label.strip().replaceFirst("(?iu)^\\[quests?]\\s*","")
+            .replaceFirst("^[-•–*»]\\s*","").replaceFirst("[\\s:»–(\\[\\-]+$","").replaceAll("\\s+"," ");
+        if(text.regionMatches(true,0,"Sprich mit ",0,11))return "Mit "+text.substring(11)+" sprechen";
+        int space=text.indexOf(' ');
+        if(space<1)return text;
+        String action=Rules.key(text.substring(0,space));
+        String verb=switch(action){
+            case "abbauen","platzieren","herstellen","benutzen","schneiden","schmelzen","brauen",
+                 "zähmen","konsumieren","abgeben","sammeln","zerstören","pflanzen" -> action;
+            case "killen","töte","töten" -> "töten";
+            case "liefere","liefern","bringe" -> "bringen";
+            case "schere" -> "scheren";
+            default -> "";
+        };
+        return verb.isEmpty()?text:text.substring(space+1)+" "+verb;
+    }
+    private record Goal(String label,int done,int total,String task) {
+        static Goal objective(String line){
+            if(COUNT.matcher(line).find())return parse(line);
+            if(!BULLET.matcher(line).matches())return null;
+            return new Goal(key(line),0,0,instruction(line));
+        }
         static Goal parse(String line){
             var match=COUNT.matcher(line);
             if(!match.find())return null;
             int n=Integer.parseInt(match.group(1)),max=Integer.parseInt(match.group(2));
             if(n>max||max==0)return null;
-            return new Goal(key(line.substring(0,match.start())),n,max);
+            String label=line.substring(0,match.start());
+            return new Goal(key(label),n,max,instruction(label));
         }
     }
 
@@ -85,7 +109,17 @@ final class QuestJournal {
         void replace(int index,Goal goal){
             var old=goals.get(index);
             done+=goal.done-old.done;
-            goals.set(index,new Goal(old.label,goal.done,old.total));
+            goals.set(index,new Goal(old.label,goal.done,old.total,old.task));
+        }
+        String task(){
+            String first="";
+            int open=0;
+            for(var goal:goals){
+                if(goal.task.isBlank()||goal.total>0&&goal.done>=goal.total)continue;
+                if(open++==0)first=goal.task;
+            }
+            if(open==0&&total>0&&done>=total)return "Ziel erreicht";
+            return open>1?first+" · +"+(open-1):first;
         }
     }
 
@@ -104,7 +138,7 @@ final class QuestJournal {
             for(int i=1;i<lines.size();i++){
                 String line=lines.get(i);
                 objective|=BULLET.matcher(line).matches();
-                parsed.add(Goal.parse(line));
+                parsed.add(Goal.objective(line));
             }
             if(!journal&&(!objective||parsed.total==0&&SuiteData.defaultDays(name)==0))return null;
             result.put(name,parsed);
@@ -116,7 +150,7 @@ final class QuestJournal {
         var old=data.quests.get(name);
         boolean pinned=old==null||old.ready()!=0||old.pinned();
         int days=old==null?SuiteData.defaultDays(name):old.days();
-        var current=new SuiteData.Quest(page.done,page.total,0,days,pinned);
+        var current=new SuiteData.Quest(page.done,page.total,0,days,pinned,page.task());
         boolean added=data.importedQuests.add(name);
         if(current.equals(old))return added;
         data.quests.put(name,current);
@@ -157,7 +191,12 @@ final class QuestJournal {
             if(update.label.equals(quest)){
                 if(page.goals.size()==1&&page.total==update.total)page.replace(0,update);
                 else if(page.total!=update.total||page.done!=update.done){
+                    // A page total can change without identifying which individual goal changed.
+                    // Keep the task until the next complete journal supplies the new objective.
+                    String task=page.task();
                     page.goals.clear();page.done=update.done;page.total=update.total;
+                    if(!task.isEmpty()&&!task.equals("Ziel erreicht"))
+                        page.goals.add(new Goal("",update.done,update.total,task));
                 }
                 return set(data,name,page);
             }
@@ -194,7 +233,7 @@ final class QuestJournal {
             if(line.equalsIgnoreCase("Ziele"))return false;
             if(BULLET.matcher(line).matches()){
                 var page=pages.get(accepted);
-                var goal=Goal.parse(line);
+                var goal=Goal.objective(line);
                 if(goal==null)return false;
                 for(int i=0;i<page.goals.size();i++){
                     var previous=page.goals.get(i);

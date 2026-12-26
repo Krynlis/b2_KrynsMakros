@@ -9,8 +9,10 @@ import static de.inventarmakros.Ui.*;
 import static de.inventarmakros.SuiteData.*;
 
 final class Dashboard {
-    record Line(String name,String value,double fraction) {
-        Line(String name,String value){this(name,value,-1);}
+    record Line(String name,String value,double fraction,String task) {
+        Line(String name,String value){this(name,value,-1,"");}
+        Line(String name,String value,double fraction){this(name,value,fraction,"");}
+        int height(){return task.isEmpty()?13:21;}
     }
     final Inventarmakros mod;
     final Settings cfg;
@@ -47,10 +49,10 @@ final class Dashboard {
                     var q=entry.getValue();
                     if(!q.pinned()||q.ready()<0)continue;
                     if(q.ready()>0)rows.add(new Line(entry.getKey(),delay(q.ready()-System.currentTimeMillis())));
-                    else if(q.total()<=0)rows.add(new Line(entry.getKey(),"Aktiv"));
-                    else rows.add(new Line(entry.getKey(),q.done()+"/"+q.total(),q.done()/(double)q.total()));
+                    else if(q.total()<=0)rows.add(new Line(entry.getKey(),"Aktiv",-1,q.task()));
+                    else rows.add(new Line(entry.getKey(),q.done()+"/"+q.total(),q.done()/(double)q.total(),q.task()));
                 }
-                if(rows.isEmpty()&&editing)rows.add(new Line("Beispiel", "12/20",0.6));
+                if(rows.isEmpty()&&editing)rows.add(new Line("Der Erzfarmer","4/16",0.25,"Tiefenschiefer-Diamanterz abbauen"));
             }
             case "Finanzen"->{
                 rows.add(new Line("Saldo",d.balance<0?"/bal":money(d.balance),d.goal>0&&d.balance>=0?Math.min(1,d.balance/(double)d.goal):-1));
@@ -93,9 +95,13 @@ final class Dashboard {
                 var list=lines(name,now);
                 if(list.isEmpty())continue;
                 float zoom=t.zoom()/100f;
-                int max=Math.max(1,((int)((h-28)/zoom)-19)/13);
-                int rows=Math.min(list.size(),max);
-                int width=name.equals("Quests")?166:134,height=18+13*rows;
+                int available=(int)((h-28)/zoom);
+                int width=name.equals("Quests")?166:134,height=18,rows=0;
+                for(var line:list){
+                    if(rows>0&&height+line.height()>available)break;
+                    height+=line.height();
+                    rows++;
+                }
                 int bw=(int)Math.ceil(width*zoom),bh=(int)Math.ceil(height*zoom);
                 var p=t.pos();
                 b=new Box((int)Math.round(p.x()*(w-bw)),(int)Math.round(p.y()*(h-bh)),bw,bh);
@@ -106,13 +112,16 @@ final class Dashboard {
                     ui.fit(new Box(6,1,width-12,13),name+(list.size()>rows?" · +"+(list.size()-rows):""),ACCENT,BODY);
                     ui.fill(new Box(5,14,width-10,1),BORDER);
                     var bars=McMmoHud.Bars.of(g);
+                    int y=16;
                     for(int i=0;i<rows;i++){
                         var l=list.get(i);
-                        var row=new Box(6,16+13*i,width-12,11);
+                        var row=new Box(6,y,width-12,l.height()-2);
                         int left=width-66;
                         ui.fit(row.part(0,0,left,10),l.name,TEXT,CAPTION);
                         ui.right(row.part(left+1,0,53,10),l.value,ACCENT,CAPTION);
-                        if(l.fraction>=0)bars.draw(ui,row,0,left,l.fraction,ACCENT);
+                        if(!l.task.isEmpty())ui.fit(row.part(0,10,row.w(),8),l.task,MUTED,0.55f);
+                        if(l.fraction>=0)bars.draw(ui,row,0,l.task.isEmpty()?left:row.w(),l.fraction,ACCENT);
+                        y+=l.height();
                     }
                 }finally{pose.popMatrix();}
             }

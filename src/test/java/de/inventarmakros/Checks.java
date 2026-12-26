@@ -342,7 +342,7 @@ public final class Checks {
 
     private static void iconMasks() throws Exception {
         String path="/assets/inventarmakros/textures/gui/";
-        for (String id:List.of("overlay","cube","smithing","banknote","palette","github","icephoenix","wing","clock")) {
+        for (String id:List.of("overlay","cube","smithing","banknote","palette","github","icephoenix","wing","clock","settings")) {
             try (var source=Ui.class.getResourceAsStream(path+id+".png");
                  var tint=Ui.class.getResourceAsStream(path+id+"_mask.png")) {
                 var art=javax.imageio.ImageIO.read(Objects.requireNonNull(source));
@@ -572,7 +572,12 @@ public final class Checks {
                 boxes.add(controls.warps());
                 boxes.add(controls.links().report());
                 var themes=controls.links().themes();
-                eq(true,controls.links().report().x()+controls.links().report().w()<=themes.x());
+                var settings=controls.settings();
+                boxes.add(settings);
+                eq(true,controls.links().report().w()>=40);
+                eq(true,controls.links().report().x()+controls.links().report().w()<=settings.x());
+                eq(true,settings.x()+settings.w()<=themes.x());
+                eq(null,controls.links().at(settings.x()+1,settings.y()+1));
                 eq(true,themes.x()+themes.w()<=controls.links().repo().x());
                 eq(null,controls.links().at(themes.x()+1,themes.y()+1));
                 boxes.add(themes);
@@ -580,7 +585,7 @@ public final class Checks {
                 boxes.add(controls.links().donate());
                 boxes.add(chat.panel());
                 var mix=controls.mixSwitch();
-                for (var button:List.of(mix,themes,controls.links().repo(),controls.links().donate(),
+                for (var button:List.of(mix,settings,themes,controls.links().repo(),controls.links().donate(),
                         controls.links().report(),chat.send())) eq(12,button.h());
                 eq(false,boxes.stream().anyMatch(other -> overlap(other,mix)));
                 eq(true,mix.x()>=0 && mix.y()>=0 && mix.x()+mix.w()<=width && mix.y()+mix.h()<=height);
@@ -1389,8 +1394,14 @@ public final class Checks {
         eq(5,d.quests.size());
         eq(5,cfg.copy().suite.importedQuests.size());
         eq(true,d.quests.values().stream().allMatch(SuiteData.Quest::pinned));
-        eq(new SuiteData.Quest(1,3,0,14,true),d.quests.get("Wärter des Lichts?"));
-        eq(new SuiteData.Quest(4,16,0,1,true),d.quests.get("Der Erzfarmer"));
+        eq(new SuiteData.Quest(1,3,0,14,true,"Wärter töten"),d.quests.get("Wärter des Lichts?"));
+        eq(new SuiteData.Quest(4,16,0,1,true,"Tiefenschiefer-Diamanterz abbauen"),d.quests.get("Der Erzfarmer"));
+        eq("Mit Humboldt sprechen",d.quests.get("Wilde Wesen").task());
+        eq("Tiefenschiefer-Diamanterz abbauen",cfg.copy().suite.quests.get("Der Erzfarmer").pin().task());
+        eq("Steine · +1",d.quests.get("Mehrere Ziele").task());
+        eq(true,journal.progress(d,"Steine: 7/7"));
+        eq("Holz",d.quests.get("Mehrere Ziele").task());
+        eq(true,journal.progress(d,"Steine: 3/7"));
         eq(0,d.quests.get("Wilde Wesen").total());
         eq(5,d.quests.get("Mehrere Ziele").done());
         eq(10,d.quests.get("Mehrere Ziele").total());
@@ -1413,8 +1424,16 @@ public final class Checks {
         eq(true,journal.message(d,"Quest angenommen: Ein Löffelchen voll Zucker",16100));
         eq(false,journal.message(d,"Ziele",16120));
         eq(true,journal.message(d,"- Platzieren Zuckerrohr: 0/10",16140));
-        eq(new SuiteData.Quest(0,10,0,1,true),d.quests.get("Ein Löffelchen voll Zucker"));
+        eq(new SuiteData.Quest(0,10,0,1,true,"Zuckerrohr platzieren"),d.quests.get("Ein Löffelchen voll Zucker"));
         eq(true,journal.message(d,"Du hast die Quest Ein Löffelchen voll Zucker aufgegeben",16150));
+        eq(true,journal.message(d,"Quest angenommen: Test",16151));
+        eq(true,journal.message(d,"- Sprich mit Adalbert",16152));
+        eq("Mit Adalbert sprechen",d.quests.get("Test").task());
+        eq("Diamanten zu Martin bringen",QuestJournal.instruction("- Liefere Diamanten zu Martin: "));
+        eq("Fisch fangen",QuestJournal.instruction("- Fisch fangen:"));
+        eq("Werkbank herstellen",QuestJournal.instruction("Herstellen Werkbank"));
+        eq(21,new Dashboard.Line("Test","1/3",1/3.0,"Testziel").height());
+        eq(13,new Dashboard.Line("Test","Bereit").height());
         eq(false,d.quests.containsKey("Ein Löffelchen voll Zucker"));
         journal.join(20000);
         journal.reset();

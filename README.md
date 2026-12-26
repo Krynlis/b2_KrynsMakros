@@ -7,7 +7,7 @@ Links kannst du [im Inventar chatten](#inventarchat). Rechts sendest du per Klic
 ![Inventarvorschau von Kryn´s Makros mit Chat links, markiertem fünften Hotbar-Slot und aktivem Baumix unter den Werkstationen rechts neben Homes und Warps](docs/Blockstal-Inventar-Baumix-e9a85808.png)
 
 <p align="center">
-  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.0.3/b2_KrynsMakros-2.0.3%2Bmc26.3.jar"><img src="docs/download-2.0.3.svg" width="384" alt="JAR herunterladen · v2.0.3"></a>
+  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.0.4/b2_KrynsMakros-2.0.4%2Bmc26.3.jar"><img src="docs/download-2.0.4.svg" width="384" alt="JAR herunterladen · v2.0.4"></a>
 </p>
 
 <p align="center">
@@ -42,8 +42,8 @@ Noch nie eine Mod installiert? Die **[Windows-Anleitung](docs/Installation.md)**
 | [Minecraft Launcher](https://www.minecraft.net/de-de/download) | Starte die Java Edition in Version **26.3**. |
 | [Fabric Installer](https://fabricmc.net/use/installer/) | Installiere **Fabric Loader ab 0.20.1** für Minecraft **26.3** im Reiter **Client**. |
 | [Fabric API 0.170.0+26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) | Erforderliche Bibliothek. Lege die JAR in den Ordner `mods`. |
-| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.0.3/b2_KrynsMakros-2.0.3%2Bmc26.3.jar) | Lege `b2_KrynsMakros-2.0.3+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
-| [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) | **Optional für die Einstellungen im Spiel.** Lege die JAR in `mods`. Öffne dann **Mods → Kryn´s Makros → Einstellungen**. |
+| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.0.4/b2_KrynsMakros-2.0.4%2Bmc26.3.jar) | Lege `b2_KrynsMakros-2.0.4+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
+| [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) | **Optional.** Lege die JAR in `mods`, um die Einstellungen auch über **Mods → Kryn´s Makros → Einstellungen** zu öffnen. Im Inventar genügt das Zahnrad. |
 
 Der [offizielle Launcher bringt Java mit](https://docs.fabricmc.net/players/installing-java/windows). Falls dein Launcher eine eigene Java-Installation verlangt, verwende [Java 25](https://adoptium.net/temurin/releases/?version=25).
 
@@ -51,11 +51,17 @@ Unter Windows liegt der Standardordner bei `%APPDATA%\.minecraft\mods`. Bei eine
 
 Beim ersten Start wird die optionale Schrift Archivo Black von Google geladen. Hinweise zur lokalen Speicherung und zum Offline-Betrieb stehen unter [Schriften](#schriften).
 
+## Einstellungen im Inventar
+
+Klicke unten rechts auf das **Zahnrad links neben der Farbpalette**. Hier findest du die gleichen Einstellungen wie in Mod Menu, inklusive HUD-Editor. **Speichern** übernimmt die Änderungen direkt im geöffneten Inventar. **Abbrechen** oder **Esc** im Hauptdialog verwirft den Entwurf. Lege vor dem Öffnen einen Gegenstand am Mauszeiger ab.
+
+Das Zahnrad gehört zur Makroleiste. Falls du die Leiste überall deaktivierst, kannst du sie in Mod Menu wieder einschalten.
+
 ## Quest-HUD
 
 Das Quest-HUD ist ab Version 2.0.2 in allen vier Profilen standardmäßig eingeschaltet. Eine bereits gespeicherte Entscheidung zum Ausblenden bleibt erhalten. Auf BlocksTal.de ruft die Mod nach dem Beitritt einmal `/quests tagebuch` auf, sobald kein Menü mehr offen ist. Sie liest alle Seiten des erkannten Questbuchs im Hintergrund und zeigt die aktiven Quests links oben an. Bei leerem Tagebuch bleibt die Anzeige frei.
 
-**Eine Buchseite entspricht einer Quest.** Die Mod summiert die Zähler pro Seite. Wenn sich die Seitenreihenfolge ändert, ordnet sie die Werte weiterhin über den Questnamen zu. Eindeutige Fortschrittsmeldungen aus Chat und Aktionsleiste aktualisieren den passenden Balken sofort.
+**Eine Buchseite entspricht einer Quest.** Unter dem Questnamen steht in kleinerer Schrift die nächste offene Aufgabe, zum Beispiel „Tiefenschiefer-Diamanterz abbauen“. Ein **+1** bedeutet, dass es auf derselben Seite ein weiteres offenes Ziel gibt. Die Mod summiert die Zähler pro Seite. Wenn sich die Seitenreihenfolge ändert, ordnet sie die Werte weiterhin über den Questnamen zu. Eindeutige Fortschrittsmeldungen aus Chat und Aktionsleiste aktualisieren den passenden Balken sofort.
 
 Solange eine aktive Serverquest im HUD eingeblendet ist, gleicht die Mod die Seiten ungefähr alle zehn Sekunden über `/quests tagebuch` im Hintergrund ab. So übernimmt sie auch Fortschritte ohne eigene Meldung oder mit mehrdeutigem Zielnamen. Bei geöffneten Menüs, während der Itembenutzung und im inaktiven Fenster wartet sie. Bleibt die Serverantwort aus, behält die Mod den letzten Stand und verlängert die Wartezeit.
 
@@ -224,6 +230,7 @@ Ein **Linksklick** sendet den Befehl sofort und trägt ihn in den Chatverlauf ei
 | Stonecutter | `/sc` | Steinsäge |
 | Smithingtable | `/st` | Schmiedetisch |
 | Fehler melden | [Neues GitHub-Ticket](https://github.com/Krynlis/b2_KrynsMakros/issues/new) | Du entscheidest, welche Angaben du abschickst. |
+| Zahnrad | [Einstellungen öffnen](#einstellungen-im-inventar) | Direkt im aktuellen Inventar |
 | Palette | [Themes öffnen](#themes-und-schrift) | Mit den Pfeiltasten zur gewünschten Farbe wechseln und mit Enter übernehmen. |
 | GitHub-Logo | [Repository](https://github.com/Krynlis/b2_KrynsMakros) | Quellcode, Anleitung und Downloads |
 | 💵 | [GitHub Sponsors](https://github.com/sponsors/Krynlis) | Der rote Hinweis erklärt, dass die Spende an den Mod-Ersteller Krynlis geht. BlocksTal erhält keine Spende über diesen Button. |
@@ -267,7 +274,7 @@ Das [Geldschein-Emoji von Twemoji](https://github.com/jdecked/twemoji/blob/main/
 
 ## Selbst bauen
 
-Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-2.0.3+mc26.3.jar`.
+Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-2.0.4+mc26.3.jar`.
 
 ## Veröffentlichungen
 

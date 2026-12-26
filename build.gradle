@@ -9,7 +9,7 @@ plugins {
 }
 
 group = 'de.inventarmakros'
-version = '2.0.3+mc26.3'
+version = '2.0.4+mc26.3'
 base { archivesName = 'b2_KrynsMakros' }
 
 repositories {
@@ -103,14 +103,23 @@ def generateGui = tasks.register('generateGui') {
         } finally { g.dispose() }
         ImageIO.write(tools, 'png', new File(file.parentFile, 'smithing.png'))
 
-        ['wing','clock'].each { id ->
+        ['wing','clock','settings'].each { id ->
             def art = new BufferedImage(64,64,BufferedImage.TYPE_INT_ARGB)
             def pen = art.createGraphics()
             try {
                 pen.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
                 pen.color = Color.WHITE
                 pen.stroke = new BasicStroke(5.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND)
-                if (id=='clock') {
+                if (id=='settings') {
+                    def gear = new java.awt.geom.Area(new java.awt.geom.Ellipse2D.Double(10,10,44,44))
+                    for (int i=0; i<8; i++) {
+                        def tooth = new java.awt.geom.RoundRectangle2D.Double(26,3,12,16,3,3)
+                        def turn = java.awt.geom.AffineTransform.getRotateInstance(Math.PI*i/4,32,32)
+                        gear.add(new java.awt.geom.Area(turn.createTransformedShape(tooth)))
+                    }
+                    gear.subtract(new java.awt.geom.Area(new java.awt.geom.Ellipse2D.Double(21,21,22,22)))
+                    pen.fill(gear)
+                } else if (id=='clock') {
                     pen.drawOval(8,8,48,48)
                     pen.drawPolyline([32,32,44] as int[], [18,32,39] as int[], 3)
                 } else {
@@ -144,7 +153,7 @@ def generateGui = tasks.register('generateGui') {
         ImageIO.write(palette, 'png', new File(file.parentFile, 'palette.png'))
 
         // Shared masks preserve the edge coverage and the internal shading of detailed symbols.
-        ['overlay','banknote','github','icephoenix','cube','palette','smithing','wing','clock'].each { id ->
+        ['overlay','banknote','github','icephoenix','cube','palette','smithing','wing','clock','settings'].each { id ->
             def source = icons.file(id+'.png').asFile
             if (!source.exists()) source = new File(file.parentFile,id+'.png')
             def icon = ImageIO.read(source)

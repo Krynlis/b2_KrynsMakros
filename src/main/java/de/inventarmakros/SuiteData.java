@@ -11,8 +11,10 @@ final class SuiteData {
     record Tile(boolean visible,int zoom,int opacity,McMmoHud.Position pos) {
         Tile { zoom=Math.clamp(zoom,50,150);opacity=Math.clamp(opacity,20,100); }
     }
-    record Quest(int done,int total,long ready,int days,boolean pinned) {
-        Quest pin() { return new Quest(done,total,ready,days,!pinned); }
+    record Quest(int done,int total,long ready,int days,boolean pinned,String task) {
+        Quest { if(task==null)task=""; } // Profiles saved before 2.0.4 have no task text.
+        Quest(int done,int total,long ready,int days,boolean pinned){this(done,total,ready,days,pinned,"");}
+        Quest pin() { return new Quest(done,total,ready,days,!pinned,task); }
     }
     record Entry(long time,long change,long balance) {}
     record Store(long time,Map<String,Integer> stock) {}
@@ -148,7 +150,7 @@ final class SuiteData {
     boolean progress(String name,int done,int total){
         if(name.isBlank()||total<=0||done>total||done<0)return false;
         Quest old=quests.get(name);
-        var q=new Quest(done,total,0,old==null?defaultDays(name):old.days,old==null||old.pinned);
+        var q=new Quest(done,total,0,old==null?defaultDays(name):old.days,old==null||old.pinned,old==null?"":old.task);
         return !q.equals(quests.put(name,q));
     }
     void finish(String name,long now){

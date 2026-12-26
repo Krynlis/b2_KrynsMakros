@@ -17,7 +17,7 @@ final class Ui {
         return Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/"+name+"_mask.png");
     }
     private static final Identifier GITHUB=mask("github"), BANKNOTE=mask("banknote"), ICEPHOENIX=mask("icephoenix");
-    private static final Identifier OVERLAY=mask("overlay"), PALETTE=mask("palette");
+    private static final Identifier OVERLAY=mask("overlay"), PALETTE=mask("palette"), SETTINGS=mask("settings");
     private static final Identifier SMITHING=mask("smithing"), CUBE=mask("cube");
     private static final Identifier WING=mask("wing"), CLOCK=mask("clock");
     private static final Identifier CORNERS=Identifier.fromNamespaceAndPath("inventarmakros","textures/gui/corners.png");
@@ -307,6 +307,12 @@ final class Ui {
         swatch(b,theme.field());
         fill(b.part(2,b.h-1,b.w-4,1),focused?ACCENT:over(b)?MUTED:BORDER);
     }
+    void settingsButton(Box box,boolean enabled) {
+        boolean hot=enabled&&over(box);
+        if(hot)hand();
+        iconButton(box,SETTINGS,9,hot);
+    }
+
     URI links(Links links,boolean enabled) {
         URI hover=enabled?links.at(mx,my):null;
         if (hover!=null || enabled && over(links.themes)) hand();

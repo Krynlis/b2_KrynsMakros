@@ -39,7 +39,7 @@ final class InventoryChat {
     private boolean focused,escapeHeld;
     private int openingKey=-1,offset;
     private double wheel;
-    private String error="";
+    private String error="",draft="";
 
     InventoryChat(Inventarmakros mod,Screen screen,OverlayLayout.Chat layout) {
         this.mod=mod;
@@ -50,6 +50,9 @@ final class InventoryChat {
         history=layout.history();
         rows=layout.rows();
     }
+
+    String draft(){return field==null?draft:field.getValue();}
+    void restoreDraft(String text){draft=text;}
 
     int width() { return history.w(); }
     boolean focused() { return focused; }
@@ -74,6 +77,8 @@ final class InventoryChat {
             field=Ui.input(font,input,"","Chat");
             field.setWidth(layout.fieldWidth());
             field.setMaxLength(256);
+            field.setValue(draft);
+            draft="";
             int limit=Math.clamp((int)(history.h()/(12*layout.zoom())),1,10);
             suggestions=new CommandSuggestions(mc,screen,field,font,false,false,1,limit,true,0xF0000000);
             suggestions.setAllowHiding(false);
@@ -333,8 +338,8 @@ final class InventoryChat {
         ui.dialogInput(input,focused);
         if (focused) {
             drawWidget(g,mx,my,delta,false);
-        } else if (field!=null && !field.getValue().isBlank()) {
-            ui.fit(input.part(4,0,input.w()-8,input.h()),ui.clip(field.getValue(),layout.fieldWidth()),MUTED,0.91f*layout.zoom());
+        } else if (!draft().isBlank()) {
+            ui.fit(input.part(4,0,input.w()-8,input.h()),ui.clip(draft(),layout.fieldWidth()),MUTED,0.91f*layout.zoom());
         } else {
             boolean badge=shortcutsAllowed() && input.w()>=70;
             if (badge) ui.badge(input.part(input.w()-25,(input.h()-11)/2,20,11),"Tab",false);

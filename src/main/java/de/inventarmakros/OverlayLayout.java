@@ -39,7 +39,7 @@ record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
     record Action(Box box,Icon icon,String label,String command) {}
     record Controls(List<Action> actions,Box filters,int filterRows,int filterHeight,int chatTop,
                     Box mixSwitch,
-                    Box homes,Box warps,Box rail,Box tools,Ui.Links links,int storageY,int questsY,int stationsY) {
+                    Box homes,Box warps,Box rail,Box tools,Ui.Links links,Box settings,int storageY,int questsY,int stationsY) {
         Action at(double x,double y) {
             for (Action action:actions) if (action.box.has(x,y)) return action;
             return null;
@@ -95,9 +95,12 @@ record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
             new Action(new Box(rx,pad+4*step,rw,bh),Icon.CLOCK,"Flugzeit",FlightBalance.COMMAND));
 
         int linkY=height-m.footer()+pad;
-        int icons=width-pad-3*18-2*GAP;
+        int side=grouped()?18:13;
+        int icons=width-pad-4*side-3*GAP;
+        Box settings=new Box(icons,linkY,side,bh);
         Ui.Links links=new Ui.Links(new Box(left+pad,linkY,Math.min(80,icons-left-pad-GAP),bh),
-            new Box(icons,linkY,18,bh),new Box(icons+18+GAP,linkY,18,bh),new Box(width-pad-18,linkY,18,bh));
+            new Box(icons+side+GAP,linkY,side,bh),new Box(icons+2*(side+GAP),linkY,side,bh),
+            new Box(width-pad-side,linkY,side,bh));
         int mixY=pad+3*step;
         Box mixSwitch=new Box(tx,mixY,tw,bh);
         int chatTop=grouped()?0:stations+3*step+2;
@@ -105,7 +108,7 @@ record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
             new Box(right,m.top(),homesWidth(),m.listHeight(height)),
             new Box(right+homesWidth(),m.top(),travelWidth-homesWidth(),m.listHeight(height)),
             new Box(left,0,rightWidth(),height),grouped()?null:new Box(0,0,toolsWidth,chatTop-2),
-            links,grouped()?storageY:-1,quests,stations);
+            links,settings,grouped()?storageY:-1,quests,stations);
     }
 
     Chat chat(int height,int top,Settings settings) {

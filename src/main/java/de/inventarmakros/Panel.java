@@ -22,12 +22,13 @@ final class Panel {
     private final Screen screen;
     private final Inventarmakros mod;
     private final OverlayLayout layout;
-    private final OverlayLayout.Controls controls;
+    private OverlayLayout.Controls controls;
+    private ConfigScreen config;
     private final Links links;
     private final Box footer,hub,multi;
-    private final InventoryChat chat;
-    private final Section homes,warps,filters;
-    private final List<Section> sections;
+    private InventoryChat chat;
+    private Section homes,warps,filters;
+    private List<Section> sections;
     private Section drag;
     private SortDrag sorting;
     private int dragOffset,held=-1;
@@ -41,13 +42,7 @@ final class Panel {
         this.mod=mod;
         layout=Inventarmakros.layout(screen);
         int center=screen.width/2, bottom=screen.height;
-        Settings cfg=mod.settings;
-        controls=layout.controls(screen.width,bottom,cfg);
-        chat=new InventoryChat(mod,screen,layout.chat(bottom,controls.chatTop(),cfg));
-        homes=new Section(Settings.Kind.HOMES,"home",controls.homes(),cfg.rowHeight(18));
-        warps=new Section(Settings.Kind.WARPS,"warp",controls.warps(),cfg.warpHeight());
-        filters=new Section(Settings.Kind.FILTERS,"filter",controls.filters(),controls.filterHeight());
-        sections=List.of(homes,warps,filters);
+        layoutContent();
         links=controls.links();
         int barY=layout.grouped()?5:14;
         int left=layout.grouped()?0:layout.toolsWidth()+2;
@@ -58,10 +53,38 @@ final class Panel {
         footer=new Box(center-88,bottom-32,176,28);
     }
 
+    private void layoutContent(){
+        Settings cfg=mod.settings;
+        controls=layout.controls(screen.width,screen.height,cfg);
+        var next=new InventoryChat(mod,screen,layout.chat(screen.height,controls.chatTop(),cfg));
+        if(chat!=null)next.restoreDraft(chat.draft());
+        chat=next;
+        homes=new Section(Settings.Kind.HOMES,"home",controls.homes(),cfg.rowHeight(18));
+        warps=new Section(Settings.Kind.WARPS,"warp",controls.warps(),cfg.warpHeight());
+        filters=new Section(Settings.Kind.FILTERS,"filter",controls.filters(),controls.filterHeight());
+        var previous=sections;
+        sections=List.of(homes,warps,filters);
+        if(previous!=null)for(int i=0;i<sections.size();i++){
+            var section=sections.get(i);
+            section.offset=Math.min(previous.get(i).offset,section.limit());
+        }
+    }
+
+    // Keep vanilla's container screen installed so a server inventory stays open.
+    private void openConfig(){
+        Settings before=mod.settings;
+        config=new ConfigScreen(screen,()->{
+            config=null;
+            if(mod.settings!=before)layoutContent();
+        });
+        config.init(screen.width,screen.height);
+    }
+
     void attach() {
         ScreenEvents.remove(screen).register(s -> {
             if (mod.active()) mod.inventories.leavingPanel(mc);
             chat.blur();
+            config=null;
             closeEditor();
             closeMix();
             if(popup instanceof ToolMenu tools)tools.dispose();
@@ -70,6 +93,11 @@ final class Panel {
         ScreenEvents.afterExtract(screen).register((s,g,x,y,t) -> draw(g,x,y,t));
         ScreenMouseEvents.allowMouseClick(screen).register((s,e) -> {
             if (!Inventarmakros.visible(s)) return true;
+            if(config!=null){
+                held=e.button();
+                config.mouseClicked(e,false);
+                return false;
+            }
             if (sorting!=null || drag!=null) return false;
             if (popup!=null) {
                 held=e.button();
@@ -119,6 +147,7 @@ final class Panel {
             return false;
         });
         ScreenMouseEvents.allowMouseDrag(screen).register((s,e,dx,dy) -> {
+            if(config!=null){config.mouseDragged(e,dx,dy);return false;}
             if (popup!=null) {
                 if(popup instanceof ToolMenu tools)tools.move(e.x(),e.y());
                 else if (MacroInput.left(e)) popup.drag(e.x());
@@ -135,6 +164,7 @@ final class Panel {
             return false;
         });
         ScreenMouseEvents.allowMouseRelease(screen).register((s,e) -> {
+            if(config!=null){held=-1;config.mouseReleased(e);return false;}
             if (e.button()!=held) return mixEditor==null && popup==null;
             held=-1;
             drag=null;
@@ -152,6 +182,7 @@ final class Panel {
             return false;
         });
         ScreenMouseEvents.allowMouseScroll(screen).register((s,x,y,dx,dy) -> {
+            if(config!=null){config.mouseScrolled(x,y,dx,dy);return false;}
             if (!Inventarmakros.visible(s)) return true;
             if (popup!=null) { popup.scroll(dy); return false; }
             if (mixEditor!=null) { mixEditor.scroll(dy); return false; }
@@ -164,6 +195,7 @@ final class Panel {
             return !hit(x,y);
         });
         ScreenKeyboardEvents.allowKeyPress(screen).register((s,e) -> {
+            if(config!=null){config.keyPressed(e);return false;}
             if (sorting!=null && e.isEscape()) { sorting=null; return false; }
             if (!Inventarmakros.visible(s)) return true;
             if (popup!=null) {
@@ -181,8 +213,9 @@ final class Panel {
             } else if (editor.field!=null) editor.field.keyPressed(e);
             return false;
         });
-        ScreenKeyboardEvents.allowKeyRelease(screen).register((s,e) -> popup==null && mixEditor==null && !chat.keyReleased(e));
+        ScreenKeyboardEvents.allowKeyRelease(screen).register((s,e) -> config==null && popup==null && mixEditor==null && !chat.keyReleased(e));
         ScreenKeyboardEvents.allowCharType(screen).register((s,e) -> {
+            if(config!=null){config.charTyped(e);return false;}
             if (!Inventarmakros.visible(s)) return true;
             if (popup instanceof ToolMenu tools){tools.character(e);return false;}
             if (popup!=null) return false;
@@ -239,7 +272,7 @@ final class Panel {
     }
 
     private boolean hit(double x,double y) {
-        if(hub.has(x,y)||multi.has(x,y))return true;
+        if(hub.has(x,y)||multi.has(x,y)||controls.settings().has(x,y))return true;
         if (controls.mixSwitch().has(x,y)) return true;
         if (links.themes().has(x,y) || links.at(x,y)!=null) return true;
         if (controls.at(x,y)!=null) return true;
@@ -250,6 +283,11 @@ final class Panel {
     private void draw(GuiGraphicsExtractor g,int mx,int my,float delta) {
         if (!Inventarmakros.visible(screen)) return;
         g.nextStratum();
+        if(config!=null){
+            g.fill(0,0,screen.width,screen.height,0x99050910);
+            config.extractRenderState(g,mx,my,delta);
+            return;
+        }
         var font=mod.settings.face.select(mc.font);
         Theme preview=popup==null?mod.settings.theme:popup.palette(mod.settings.theme);
         Ui ui=new Ui(g,font,mx,my,mod.settings.panelColor(),preview);
@@ -304,7 +342,10 @@ final class Panel {
         if(ui.over(multi))hint="MultiBreak   Rechtsklick · Fläche und Filter";
         if(ui.over(hub))hint="Werkzeuge und Profile   Rechtsklick · HUD";
         chat.draw(ui,g,font,mx,my,delta);
-        URI hovered=ui.links(links,editor==null && mixEditor==null && popup==null && sorting==null && drag==null);
+        boolean enabled=editor==null && mixEditor==null && popup==null && sorting==null && drag==null;
+        ui.settingsButton(controls.settings(),enabled);
+        if(enabled&&ui.over(controls.settings()))hint="Einstellungen";
+        URI hovered=ui.links(links,enabled);
         if (popup!=null) {
             if(popup instanceof ToolMenu tools)tools.render(modal,g,mx,my,delta);
             else popup.draw(modal,screen.width,screen.height);
@@ -368,6 +409,7 @@ final class Panel {
             return;
         }
         if (MacroInput.left(e)) {
+            if(controls.settings().has(e.x(),e.y())){openConfig();return;}
             if (links.themes().has(e.x(),e.y())) {
                 popup=new ThemeMenu(screen.width,screen.height,mod.settings.theme,chosen->{
                     Settings next=mod.settings.copy();

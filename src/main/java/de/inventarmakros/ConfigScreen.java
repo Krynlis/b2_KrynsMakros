@@ -15,6 +15,8 @@ final class ConfigScreen extends Screen {
     private static final int PAGES=Math.ceilDiv(InventoryKind.ALL.size(),PER_PAGE);
     private static final String[] SWITCHES={"Makros auf BlocksTal.de","Homes per Tab laden","Alle Warp-Seiten abrufen","Hinweise unter dem Inventar"};
     private final Screen parent;
+    private final Runnable returnToInventory;
+    private Box themeButton(){return returnToInventory==null?links.themes():card.control(221,201,74);}
     private final Inventarmakros mod;
     private final Settings draft;
     private final List<String> listedWarps;
@@ -70,8 +72,11 @@ final class ConfigScreen extends Screen {
     }
     private Slider focused,dragging;
 
-    ConfigScreen(Screen parent) {
+    ConfigScreen(Screen parent) { this(parent,null); }
+
+    ConfigScreen(Screen parent,Runnable returnToInventory) {
         super(Component.literal("Kryn´s Makros"));
+        this.returnToInventory=returnToInventory;
         this.parent=parent;
         this.mod=Inventarmakros.instance;
         draft=mod.config().copy();
@@ -301,11 +306,12 @@ final class ConfigScreen extends Screen {
         if (tab!=0 && tab!=INVENTORIES && tab!=MCMMO) ui.caption(card.part(9,174,286,15),error.isEmpty()?info:error,error.isEmpty()?MUTED:RED);
         ui.button(save(),"Speichern");
         ui.button(cancel(),"Abbrechen");
-        ui.linkHint(ui.links(links,true),card.x()+card.w()/2,links.report().y()-2,286);
+        if(returnToInventory==null)ui.linkHint(ui.links(links,true),card.x()+card.w()/2,links.report().y()-2,286);
+        else ui.button(themeButton(),"Themes");
         if (themes!=null) {
             g.nextStratum();
             themes.draw(new Ui(g,draft.face.select(font),mx,my,PANEL,preview),width,height);
-        } else if (ui.over(links.themes())) {
+        } else if (ui.over(themeButton())) {
             Box tip=card.part(83,168,205,20);
             ui.rounded(tip,ROW);
             ui.center(tip,"Themes · "+draft.theme.label,ACCENT);
@@ -331,7 +337,7 @@ final class ConfigScreen extends Screen {
             if (themes.click(x,y)) themes=null;
             return true;
         }
-        if (links.themes().has(x,y)) {
+        if (themeButton().has(x,y)) {
             stopEditing();
             themes=new ThemeMenu(width,height,draft.theme,theme->{ draft.theme=theme; return true; });
             return true;
@@ -360,7 +366,7 @@ final class ConfigScreen extends Screen {
             return true;
         }
         if (cancel().has(x,y)) { onClose(); return true; }
-        var url=links.at(x,y);
+        var url=returnToInventory==null?links.at(x,y):null;
         if (url!=null) { ConfirmLinkScreen.confirmLinkNow(this,url,false); return true; }
         if (tab==0) {
             if (toggle(0).has(x,y)) draft.enabled=!draft.enabled;
@@ -450,5 +456,9 @@ final class ConfigScreen extends Screen {
         return true;
     }
     @Override public boolean charTyped(CharacterEvent e) { return field!=null && field.charTyped(e); }
-    @Override public void onClose() { minecraft.gui.setScreen(parent); }
+    @Override public void onClose() {
+        stopEditing();
+        if(returnToInventory!=null)returnToInventory.run();
+        else minecraft.gui.setScreen(parent);
+    }
 }
