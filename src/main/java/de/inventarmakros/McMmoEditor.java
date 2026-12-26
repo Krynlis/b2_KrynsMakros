@@ -42,7 +42,7 @@ final class McMmoEditor {
             preview.levels.put(McMmo.POWER,live.levels.get(McMmo.POWER));
         if (draft.mcCooldowns || !draft.mcLevels) {
             preview.timers.putAll(live.timers);
-            if (preview.timers.isEmpty()) preview.timers.put("Baumfäller",new McMmo.Timer(now+152000,false,false));
+            if (preview.timers.isEmpty()) preview.timers.put("Baumfäller",McMmo.Timer.example(now));
         }
         resize(width,height);
         this.fromThumbnail=fromThumbnail;

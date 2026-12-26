@@ -64,8 +64,12 @@ final class McMmo {
     private static final Pattern CD_HEADER=Pattern.compile("(?iu)[= -]*mcMMO (?:Fähigkeiten |Ability )?Cooldowns[= -]*");
     private static final Pattern HEADINGS=Pattern.compile("(?iu)[=\\- ]*(?:Sammelskills|Kampfskills|Weitere Skills|Gathering Skills|Combat Skills|Misc Skills)[=\\- ]*");
 
-    record Timer(long end,boolean estimated,boolean active) {
+    record Timer(long end,long duration,boolean estimated,boolean active) {
         int seconds(long now) { return (int)Math.max(0,Math.ceilDiv(end-now,1000L)); }
+        double remaining(long now) {
+            return duration<=0?0:Math.clamp((end-now)/(double)duration,0,1);
+        }
+        static Timer example(long now) { return new Timer(now+152000,240000,false,false); }
         String text(long now) {
             if (active) return "Aktiv";
             int s=seconds(now);
@@ -295,8 +299,16 @@ final class McMmo {
     }
 
     private void sync(String ability,int seconds,long now) {
-        if (seconds==0) timers.remove(ability);
-        else timers.put(ability,new Timer(now+seconds*1000L,false,false));
+        if (seconds==0) { timers.remove(ability); return; }
+        Timer previous=timers.get(ability);
+        long remaining=seconds*1000L, duration=remaining;
+        if (previous!=null && !previous.active() && previous.end()>now) {
+            // A repeated whole-second reading must not restart the bar or delay its end.
+            if (!previous.estimated() && previous.seconds(now)==seconds) return;
+            if (previous.estimated()) duration+=previous.duration()-(previous.end()-now);
+            else duration=Math.max(previous.duration(),remaining);
+        }
+        timers.put(ability,new Timer(now+remaining,duration,false,false));
     }
     private void schedule(long now) {
         if (automatic) timersDue=now+450;
@@ -375,11 +387,11 @@ final class McMmo {
         Timer previous=timers.get(name);
         if (state.equalsIgnoreCase("aktiviert") || state.equalsIgnoreCase("activated")) {
             if (previous!=null && previous.active()) return;
-            timers.put(name,new Timer(now+60000,false,true));
+            timers.put(name,new Timer(now+60000,0,false,true));
             schedule(now);
         } else if (previous==null || previous.active()) {
             // Standard mcMMO fallback only after expiry. Any server time takes precedence.
-            timers.put(name,new Timer(now+240000,true,false));
+            timers.put(name,new Timer(now+240000,240000,true,false));
             if (previous==null) schedule(now);
         }
     }

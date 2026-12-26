@@ -220,6 +220,17 @@ final class Ui {
     void logo(int x,int y) { symbol(ICEPHOENIX,x,y,20,false); }
 
     void fill(Box b, int color) { g.fill(b.x,b.y,b.x+b.w,b.y+b.h,theme.color(color)); }
+    // track is already in framebuffer pixels, including the HUD offset.
+    void pixelBar(Box track,int guiScale,double fraction,int color) {
+        var pose=g.pose();
+        pose.pushMatrix();
+        try {
+            pose.identity().scale(1f/guiScale);
+            fill(track,0x38FFFFFF);
+            int filled=(int)Math.round(track.w()*fraction);
+            if (filled>0) fill(track.part(0,0,filled,track.h()),color);
+        } finally { pose.popMatrix(); }
+    }
     void dialog(Box b,int footerY) {
         // A modal obscures the hover target underneath, including vanilla text fields.
         g.requestCursor(CursorType.DEFAULT);

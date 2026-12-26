@@ -1118,6 +1118,46 @@ public final class Checks {
         eq(120,cfg.chatScale);
     }
 
+    private static void mcMmoBars() {
+        var data=new McMmo();
+        data.configure(new Settings(),1000);
+        data.message("(Baumfäller ist für 152s pausiert)","",2000);
+        var first=data.timers.get("Baumfäller");
+        eq(1.0,first.remaining(2000));
+        eq(0.75,first.remaining(40000));
+        eq(0.5,first.remaining(78000));
+        eq(0.0,first.remaining(154000));
+        eq(0.0,first.remaining(154001));
+        data.message("(Baumfäller ist für 76s pausiert)","",78300);
+        eq(first,data.timers.get("Baumfäller"));
+        data.board(McMmo.COOLDOWNS,Map.of("Baumfäller","38","Gigabohrer","60"),116000);
+        eq(0.25,data.timers.get("Baumfäller").remaining(116000));
+        eq(1.0,data.timers.get("Gigabohrer").remaining(116000));
+        data.message("Baumfäller aktiviert","",120000);
+        eq(true,data.timers.get("Baumfäller").active());
+        data.message("(Baumfäller ist für 100s pausiert)","",121000);
+        eq(1.0,data.timers.get("Baumfäller").remaining(121000));
+        data.message("(Baumfäller ist für 50s pausiert)","",221100);
+        eq(1.0,data.timers.get("Baumfäller").remaining(221100));
+        data.message("Berserker abgelaufen","",230000);
+        eq(0.5,data.timers.get("Berserker").remaining(350000));
+        data.message("(Berserker ist für 60s pausiert)","",290000);
+        eq(0.5,data.timers.get("Berserker").remaining(290000));
+        for (int gui=1;gui<=6;gui++) for (int zoom=50;zoom<=150;zoom+=5) {
+            var bars=McMmoHud.Bars.grid(gui,zoom/100f,413.25f,5.75f);
+            int height=Math.max(1,Math.round(gui*zoom/100f));
+            for (int row=0;row<20;row++) {
+                var xp=bars.track(new Ui.Box(-99,15+row*10,96,10),3,67);
+                var clock=bars.track(new Ui.Box(-102,220+row*13,102,13),14,58);
+                eq(height,xp.h());
+                eq(height,clock.h());
+                // Either adjacent pixel is valid for an edge exactly halfway between them.
+                double edge=(5.75+(25+row*10)*zoom/100.0)*gui;
+                eq(true,Math.abs(xp.y()+xp.h()-edge)<=0.5001);
+            }
+        }
+    }
+
     private static void mcMmo() {
         var cfg=new Settings();
         var data=new McMmo();
@@ -1227,6 +1267,7 @@ public final class Checks {
 
     public static void main(String[] args) throws Exception {
         mcMmo();
+        mcMmoBars();
         mcMmoScaling();
         mcMmoPosition();
         mcMmoExperience();

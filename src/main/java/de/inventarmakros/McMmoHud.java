@@ -188,24 +188,46 @@ final class McMmoHud {
         }
     }
 
-    private static void timer(Ui ui,Box row,String name,String value) {
-        ui.glyph(Icon.CLOCK,row.x()+4,row.y()+(row.h()-7)/2,7);
-        ui.fit(row.part(14,0,58,row.h()),name,TEXT,BODY);
-        ui.right(row.part(72,0,24,row.h()),value,ACCENT,BODY);
+    // Both HUD and preview use a uniform scale and translation. Snap the origin and
+    // thickness separately so adjacent rows never alternate between e.g. 3 and 4 px.
+    record Bars(int guiScale,float pixels,float left,float top,int thickness) {
+        static Bars of(GuiGraphicsExtractor g) {
+            var pose=g.pose();
+            return grid(Minecraft.getInstance().getWindow().getGuiScale(),pose.m00(),pose.m20(),pose.m21());
+        }
+        static Bars grid(int guiScale,float zoom,float x,float y) {
+            float pixels=guiScale*zoom;
+            return new Bars(guiScale,pixels,x*guiScale,y*guiScale,Math.max(1,Math.round(pixels)));
+        }
+        Box track(Box row,int inset,int width) {
+            return new Box(Math.round(left+(row.x()+inset)*pixels),
+                Math.round(top+(row.y()+row.h())*pixels)-thickness,Math.round(width*pixels),thickness);
+        }
+        void draw(Ui ui,Box row,int inset,int width,double fraction,int color) {
+            ui.pixelBar(track(row,inset,width),guiScale,fraction,color);
+        }
     }
 
-    private static void skill(Ui ui,Box row,String skill,String value,boolean bright,Double xp) {
+    private static void timer(Ui ui,Bars bars,Box row,String name,McMmo.Timer timer,long now) {
+        int textHeight=row.h();
+        if (!timer.active()) {
+            textHeight--;
+            bars.draw(ui,row,14,58,timer.remaining(now),ACCENT);
+        }
+        ui.glyph(Icon.CLOCK,row.x()+4,row.y()+(textHeight-7)/2,7);
+        ui.fit(row.part(14,0,58,textHeight),name,TEXT,BODY);
+        ui.right(row.part(72,0,24,textHeight),timer.text(now),ACCENT,BODY);
+    }
+
+    private static void skill(Ui ui,Bars bars,Box row,String skill,String value,boolean bright,Double xp) {
         if (bright) {
             ui.fill(row,0x3828524B);
             ui.fill(row.part(0,0,1,row.h()),ACCENT);
         }
         int textHeight=row.h();
         if (xp!=null) {
-            int width=row.w()-29;
-            int filled=(int)Math.round(xp*width);
             textHeight--;
-            ui.fill(row.part(3,textHeight,width,1),0x38FFFFFF);
-            if (filled>0) ui.fill(row.part(3,textHeight,filled,1),bright?HIGHLIGHT:ACCENT);
+            bars.draw(ui,row,3,row.w()-29,xp,bright?HIGHLIGHT:ACCENT);
         }
         ui.fit(row.part(3,0,row.w()-29,textHeight),skill,bright?HIGHLIGHT:TEXT,CAPTION);
         ui.right(row.part(row.w()-26,0,23,row.h()),value,ACCENT,BODY);
@@ -219,8 +241,9 @@ final class McMmoHud {
         try {
             pose.translate(area.x()+(area.w()-102*zoom)/2,area.y()+(area.h()-27*zoom)/2).scale(zoom);
             ui.rounded(new Box(0,0,102,27),cfg.mcPanelColor());
-            skill(ui,new Box(3,2,96,10),"Holzfällen","96",false,cfg.mcXp?0.65:null);
-            timer(ui,new Box(0,12,102,13),"Baumfäller","2:32");
+            Bars bars=Bars.of(g);
+            skill(ui,bars,new Box(3,2,96,10),"Holzfällen","96",false,cfg.mcXp?0.65:null);
+            timer(ui,bars,new Box(0,12,102,13),"Baumfäller",McMmo.Timer.example(0),0);
         } finally { pose.popMatrix(); }
     }
 
@@ -240,25 +263,25 @@ final class McMmoHud {
         pose.pushMatrix();
         try {
             pose.translate(box.x()+box.w(),box.y()).scale(frame.layout().scale());
-            drawPanels(ui,frame.layout(),data,frame.clocks(),cfg,now);
+            drawPanels(ui,Bars.of(g),frame.layout(),data,frame.clocks(),cfg,now);
         } finally { pose.popMatrix(); }
     }
 
-    private static void drawPanels(Ui ui,Layout layout,McMmo data,int clocks,Settings cfg,long now) {
+    private static void drawPanels(Ui ui,Bars bars,Layout layout,McMmo data,int clocks,Settings cfg,long now) {
         int backdrop=cfg.mcPanelColor();
-        if (layout.rows()>0) drawLevels(ui,layout,data,cfg,now,backdrop);
+        if (layout.rows()>0) drawLevels(ui,bars,layout,data,cfg,now,backdrop);
         if (clocks>0) {
             int clockH=layout.clockLine();
             Box card=new Box(-102,layout.timerTop(),102,clocks*clockH+5);
             ui.rounded(card,backdrop);
             int i=0;
             for (var entry:data.timers.entrySet()) {
-                timer(ui,card.part(0,2+(i++)*clockH,102,clockH),entry.getKey(),entry.getValue().text(now));
+                timer(ui,bars,card.part(0,2+(i++)*clockH,102,clockH),entry.getKey(),entry.getValue(),now);
             }
         }
     }
 
-    private static void drawLevels(Ui ui,Layout layout,McMmo data,Settings cfg,long now,int backdrop) {
+    private static void drawLevels(Ui ui,Bars bars,Layout layout,McMmo data,Settings cfg,long now,int backdrop) {
         int rows=layout.rows();
         int w=layout.width(),cell=layout.cell(),line=layout.line();
         Box panel=new Box(-w,0,w,layout.levelHeight());
@@ -273,7 +296,7 @@ final class McMmoHud {
             Integer level=data.levels.get(name);
             if (level==null) continue;
             Box row=panel.part(3+i/rows*cell,15+i%rows*line,cell,line);
-            skill(ui,row,name,level.toString(),data.highlight(name,now),cfg.mcXp?data.progress.get(name):null);
+            skill(ui,bars,row,name,level.toString(),data.highlight(name,now),cfg.mcXp?data.progress.get(name):null);
             i++;
         }
     }
