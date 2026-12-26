@@ -47,7 +47,7 @@ final class Panel {
         layoutContent();
         links=controls.links();
         int barY=layout.grouped()?5:14;
-        int left=layout.grouped()?pets.rail().w()+5:pets.menu().x()+pets.menu().w()+GAP;
+        int left=layout.grouped()?pets.rail().w()+5:pets.compactMenu().x()+pets.compactMenu().w()+GAP;
         int right=screen.width-layout.rightWidth()-2;
         int span=Math.min(170,right-left), start=Math.clamp(center-span/2,left,right-span);
         hub=new Box(start,barY,span/2-4,BUTTON_H);
@@ -274,7 +274,7 @@ final class Panel {
     }
 
     private boolean hit(double x,double y) {
-        if(pets.menu().has(x,y)||pets.at(x,y)!=null)return true;
+        if(pets.menuAt(x,y)||pets.at(x,y)!=null)return true;
         if(hub.has(x,y)||multi.has(x,y)||controls.settings().has(x,y))return true;
         if (controls.mixSwitch().has(x,y)) return true;
         if (links.themes().has(x,y) || links.at(x,y)!=null) return true;
@@ -399,15 +399,16 @@ final class Panel {
                 ui.key(pet,"");
                 if (ui.over(pet.box())) hint="/"+pet.command()+"   Rechtsklick · MyPet";
             }
+        } else {
+            ui.button(pets.compactMenu(),"MyPet");
+            if (ui.over(pets.compactMenu())) hint="MyPet · Lager, Skilltree und Petshop";
         }
-        ui.button(pets.menu(),rail==null?"MyPet":"Mehr");
-        if (ui.over(pets.menu())) hint="MyPet · Lager, Skilltree und Shop";
     }
 
     private void click(MouseButtonEvent e) {
         if (editor!=null) { editor.click(e); return; }
         var pet=pets.at(e.x(),e.y());
-        if (pets.menu().has(e.x(),e.y()) || pet!=null) {
+        if (pets.menuAt(e.x(),e.y()) || pet!=null) {
             if (MacroInput.right(e) || pet==null && MacroInput.left(e)) popup=new ToolMenu(mod,screen,10);
             else if (MacroInput.left(e)) mod.submit(screen,pet.command());
             return;

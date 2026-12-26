@@ -189,7 +189,7 @@ Fehlt eine Sorte, schaltet der Baumix auf **aus** und meldet das fehlende Materi
 
 ## MyPet
 
-Oben links im Inventar rufst du dein Pet mit **Rufen** (`/petcall`) und schickst es mit **Wegschicken** (`/petsa`) zurück. **Status** (`/petinfo`) zeigt seine Daten, **Inventar** (`/petinventory`) öffnet seinen Rucksack. Die dritte Reihe öffnet **Lager** (`/psw`) und **Skilltree** (`/pcst`). Über **Mehr** oder einen Rechtsklick erreichst du das MyPet-Menü mit dem Shop. Auf schmalen Bildschirmen öffnet **MyPet** das gemeinsame Menü.
+Oben links im Inventar rufst du dein Pet mit **Rufen** (`/petcall`) und schickst es mit **Wegschicken** (`/petsa`) zurück. **Status** (`/petinfo`) zeigt seine Daten, **Inventar** (`/petinventory`) öffnet seinen Rucksack. Die dritte Reihe öffnet **Lager** (`/psw`) und **Skilltree** (`/pcst`). Über **Petshop** (`/petshop`) rechts neben der Überschrift öffnest du den Shop direkt. Ein Rechtsklick auf eine Pet-Aktion öffnet das MyPet-Menü. Auf schmalen Bildschirmen findest du den Shop unter **MyPet → Petshop**.
 
 ## Rework Chat
 

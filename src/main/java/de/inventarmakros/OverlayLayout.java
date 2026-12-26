@@ -37,7 +37,10 @@ record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
     }
 
     record Action(Box box,Icon icon,String label,String command) {}
-    record Pets(Box menu,Box rail,List<Action> actions) {
+    record Pets(Box compactMenu,Box rail,List<Action> actions) {
+        boolean menuAt(double x,double y) {
+            return compactMenu!=null && compactMenu.has(x,y);
+        }
         Action at(double x,double y) {
             for (var a:actions) if (a.box.has(x,y)) return a;
             return null;
@@ -50,8 +53,8 @@ record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
         var m=metrics(height);
         int pad=m.pad(),step=m.step(),gap=m.gap(),w=84;
         var rail=new Box(0,0,2*w+2*pad+gap,2*pad+3*step+BUTTON_H);
-        var menu=rail.part(rail.w()-pad-42,pad,42,BUTTON_H);
-        return new Pets(menu,rail,List.of(
+        return new Pets(null,rail,List.of(
+            new Action(rail.part(pad+w+gap,pad,w,BUTTON_H),Icon.HOME,"Petshop","petshop"),
             new Action(rail.part(pad,pad+step,w,BUTTON_H),Icon.FLAG,"Rufen","petcall"),
             new Action(rail.part(pad+w+gap,pad+step,w,BUTTON_H),Icon.UNDO,"Wegschicken","petsa"),
             new Action(rail.part(pad,pad+2*step,w,BUTTON_H),Icon.BOOK,"Status","petinfo"),

@@ -332,7 +332,7 @@ final class ToolMenu extends OverlayDialog {
             case 10->{
                 row("Begleiter",cmd("Rufen","petcall"),cmd("Wegschicken","petsa"));
                 row("Ausrüstung",cmd("Status","petinfo"),cmd("Inventar","petinventory"));
-                row("Verwaltung",cmd("Lager","psw"),cmd("Skilltree","pcst"),cmd("Shop","petshop"));
+                row("Verwaltung",cmd("Lager","psw"),cmd("Skilltree","pcst"),cmd("Petshop","petshop"));
             }
             case 11->{
                 row("Gebiet und Mitglieder · Verwaltung im Chat",cmd("Info","rg info"));

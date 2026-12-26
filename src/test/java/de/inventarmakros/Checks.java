@@ -568,11 +568,14 @@ public final class Checks {
                 boxes.add(controls.links().donate());
                 boxes.add(chat.panel());
                 var pets=layout.pets(height);
-                eq(false,boxes.stream().anyMatch(b->overlap(b,pets.menu())));
-                boxes.add(pets.menu());
                 if (layout.grouped()) {
+                    eq(null,pets.compactMenu());
+                    var shop=pets.actions().getFirst();
+                    eq("Petshop",shop.label());
+                    eq(pets.actions().get(2).box().x(),shop.box().x());
+                    eq(false,pets.menuAt(shop.box().x()+1,shop.box().y()+1));
                     eq(false,overlap(pets.rail(),chat.panel()));
-                    eq(List.of("petcall","petsa","petinfo","petinventory","psw","pcst"),
+                    eq(List.of("petshop","petcall","petsa","petinfo","petinventory","psw","pcst"),
                         pets.actions().stream().map(OverlayLayout.Action::command).toList());
                     for (var pet:pets.actions()) {
                         var b=pet.box();
@@ -580,7 +583,13 @@ public final class Checks {
                         eq(false,boxes.stream().anyMatch(other->overlap(other,b)));
                         boxes.add(b);
                     }
-                } else eq(true,pets.actions().isEmpty());
+                } else {
+                    eq(true,pets.actions().isEmpty());
+                    var menu=pets.compactMenu();
+                    eq(true,pets.menuAt(menu.x()+1,menu.y()+1));
+                    eq(false,boxes.stream().anyMatch(b->overlap(b,menu)));
+                    boxes.add(menu);
+                }
                 var mix=controls.mixSwitch();
                 for (var button:List.of(mix,settings,themes,controls.links().repo(),controls.links().donate(),
                         controls.links().report(),chat.send())) eq(12,button.h());
@@ -1866,6 +1875,11 @@ public final class Checks {
     }
 
     public static void main(String[] args) throws Exception {
+        if(Arrays.equals(args,new String[]{"shortcuts"})){
+            shortcuts();
+            System.out.println("Petshop + inventory layout OK");
+            return;
+        }
         if(Arrays.equals(args,new String[]{"phoenix"})){
             var file=java.nio.file.Files.createTempFile("phoenix-profile",".json");
             try {
