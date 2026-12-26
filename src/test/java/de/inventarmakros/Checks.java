@@ -1059,55 +1059,51 @@ public final class Checks {
         System.out.println("Block catalog: "+catalog);
     }
 
-    private static void bossEditor() {
+    private static net.minecraft.client.gui.components.LerpingBossEvent event(String title,boolean music) {
+        return new net.minecraft.client.gui.components.LerpingBossEvent(UUID.randomUUID(),Component.literal(title),
+            0.25f,net.minecraft.world.BossEvent.BossBarColor.YELLOW,
+            net.minecraft.world.BossEvent.BossBarOverlay.PROGRESS,false,music,false);
+    }
+
+    private static void liveSkills() {
         var cfg=new Settings();
-        var hud=new Dashboard(null,cfg,true);
-        String key=SuiteData.SKILL_BAR;
-        var initial=hud.tile(key);
-        var levels=hud.tile("mcMMO");
-        hud.w=320;hud.h=240;
-        var start=McMmoHud.bossFrame(320,240,initial,1,0).bounds();
-        eq(0,start.y());
-        eq(160,start.x()+start.w()/2);
-        hud.tools=Dashboard.toolBox(320,240,start);
-        eq(false,overlap(start,hud.tools));
-        var pick=hud.pick(SuiteData.WIDGETS.indexOf(key));
-        eq(false,overlap(pick,hud.visibility()));
-        hud.click(pick.x()+1,pick.y()+1);
-        eq(key,hud.selected);
-        hud.positions.put(key,start);
-        hud.click(start.x()+5,5);
-        hud.drag(320,240);
-        hud.release();
-        eq(new McMmoHud.Position(1,1),hud.tile(key).pos());
-        for(int i=1;i<=2;i++){
-            var track=hud.track(i);
-            hud.click(track.x()+(i==1?126:2),track.y()+12);
-            hud.release();
+        var hud=new McMmoHud(null);
+        hud.data.configure(cfg,1000);
+        var mining=event("Bergbau Level: 1,104 (10,643/23,100XP)",false);
+        var dragon=event("Ender Dragon",true);
+        var wither=event("Wither",false);
+        var protectedBoss=event("Bergbau Level: 15",true);
+        var mixed=List.of(wither,mining,dragon,protectedBoss);
+        eq(List.of(wither,dragon,protectedBoss),hud.filterBars(mixed));
+        hud.readBars(mixed);
+        eq(1104,hud.data.levels.get("Bergbau"));
+        eq(10643/23100.0,hud.data.progress.get("Bergbau"));
+        eq(10643,hud.data.liveBars.get("Bergbau").current());
+        eq(23100,hud.data.liveBars.get("Bergbau").target());
+        mining.setName(Component.literal("§bBergbau Level: 1.104 (10.710 / 23.100 XP)"));
+        hud.readBars(mixed);
+        hud.readBars(mixed);
+        eq(67L,hud.data.gained.get("Bergbau"));
+        eq(10710/23100.0,hud.data.progress.get("Bergbau"));
+        hud.readBars(List.of(mining,event("Angeln Level: 9",false)));
+        eq(2,hud.data.liveBars.size());
+        hud.readBars(List.of(dragon));
+        eq(true,hud.data.liveBars.isEmpty());
+        eq(10710/23100.0,hud.data.progress.get("Bergbau"));
+        hud.data.message("Bergbau erhöht auf 1105.","",1500);
+        hud.readBars(mixed);
+        eq(null,hud.data.liveBars.get("Bergbau"));
+        eq(null,hud.data.progress.get("Bergbau"));
+        for(int zoom:new int[]{50,70,100,150}){
+            var frame=McMmoHud.Frame.of(320,240,5,19,3,zoom,cfg.mcPosition,2);
+            eq(true,frame.bounds().h()<=210);
+            eq(18,frame.layout().extra());
+            eq(true,frame.layout().timerTop()>frame.layout().levelHeight());
         }
-        eq(150,hud.tile(key).zoom());
-        eq(20,hud.tile(key).opacity());
-        eq(levels,hud.tile("mcMMO"));
-        var moved=hud.tile(key);
-        var stack=McMmoHud.bossFrame(320,240,moved,2,1).bounds();
-        eq(320,stack.x()+stack.w());
-        eq(240,stack.y()+stack.h());
-        eq(54,stack.h());
-        eq(39,McMmoHud.bossFrame(320,240,initial,1,2).bounds().y());
-        eq(0,McMmoHud.bossFrame(320,240,initial,1,0).bounds().y());
-        var left=new SuiteData.Tile(true,70,50,new McMmoHud.Position(0,0));
-        eq(0,McMmoHud.bossFrame(854,462,left,1,2).bounds().y());
-        eq(moved,cfg.copy().suite.tile(key));
-        cfg.suite.switchProfile(cfg,1);
-        eq(initial,hud.tile(key));
-        cfg.suite.switchProfile(cfg,0);
-        eq(moved,hud.tile(key));
-        hud.click(hud.visibility().x()+1,hud.visibility().y()+1);
-        eq(false,hud.tile(key).visible());
-        hud.click(hud.resetButton().x()+1,hud.resetButton().y()+1);
-        eq(initial,hud.tile(key));
-        eq(levels,hud.tile("mcMMO"));
-        eq(true,hud.click(hud.doneButton().x()+1,hud.doneButton().y()+1));
+        cfg.suite.put("mcMMO-Bossbar",cfg.suite.tile("mcMMO"));
+        cfg.suite.normalize();
+        eq(false,SuiteData.WIDGETS.contains("mcMMO-Bossbar"));
+        eq(false,cfg.suite.layouts.get(0).containsKey("mcMMO-Bossbar"));
     }
 
     private static void mcMmoExperience() {
@@ -2139,7 +2135,7 @@ public final class Checks {
             return;
         }
         if(Arrays.equals(args,new String[]{"bossbars"})){
-            bossEditor();
+            liveSkills();
             mcMmoExperience();
             System.out.println("mcMMO boss bars + XP OK");
             return;
@@ -2256,7 +2252,7 @@ public final class Checks {
         mcMmoBars();
         mcMmoScaling();
         mcMmoPosition();
-        bossEditor();
+        liveSkills();
         mcMmoExperience();
         minecraftInventory();
         mixSearch();

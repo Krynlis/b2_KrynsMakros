@@ -7,8 +7,7 @@ import java.util.regex.*;
 /** Player-local data. Amounts are cents, times are epoch milliseconds. */
 final class SuiteData {
     static final List<String> PROFILES=List.of("Bauen","Farmen","Kämpfen","Handel");
-    static final String SKILL_BAR="mcMMO-Bossbar";
-    static final List<String> WIDGETS=List.of("mcMMO","Quests","Finanzen","Flugzeit","Werkzeug","Votes","Server","Jobs",SKILL_BAR);
+    static final List<String> WIDGETS=List.of("mcMMO","Quests","Finanzen","Flugzeit","Werkzeug","Votes","Server","Jobs");
     record Tile(boolean visible,int zoom,int opacity,McMmoHud.Position pos) {
         Tile { zoom=Math.clamp(zoom,50,150);opacity=Math.clamp(opacity,20,100); }
     }
@@ -64,6 +63,7 @@ final class SuiteData {
             (!"mcMMO".equals(e.getKey())&&!"Jobs".equals(e.getKey())&&e.getValue().pos()==null)));
         // Keep the position of the visible panel when merging old HUD layouts.
         for(var layout:layouts.values()){
+            layout.remove("mcMMO-Bossbar");
             var wallet=layout.remove("Guthaben");
             var server=layout.get("Server");
             if(wallet!=null&&(server==null||!server.visible()&&wallet.visible()))
@@ -88,7 +88,6 @@ final class SuiteData {
         if(name.equals("mcMMO"))return new Tile(profile!=3,Settings.DEFAULT_HUD_SCALE,Settings.DEFAULT_HUD_OPACITY,Settings.DEFAULT_MC_POSITION);
         if(name.equals("Server"))return new Tile(true,Settings.DEFAULT_HUD_SCALE,Settings.DEFAULT_HUD_OPACITY,new McMmoHud.Position(1,1));
         if(name.equals("Jobs"))return new Tile(true,Settings.DEFAULT_HUD_SCALE,Settings.DEFAULT_HUD_OPACITY,null);
-        if(name.equals(SKILL_BAR))return new Tile(true,Settings.DEFAULT_HUD_SCALE,Settings.DEFAULT_HUD_OPACITY,new McMmoHud.Position(0.5,0));
         int n=WIDGETS.indexOf(name);
         boolean visible=name.equals("Quests")||switch(profile){
             case 1->name.equals("Werkzeug");

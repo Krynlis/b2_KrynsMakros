@@ -18,8 +18,6 @@ public final class McMmoHud {
     private long nextRead,saveAt;
     private boolean sending;
     private Objective automaticBoard;
-    private record Bar(String title,float value) {}
-    private final Map<UUID,Bar> observed=new HashMap<>();
     private final Map<String,McMmo.XpBar> titles=new HashMap<>();
 
     McMmoHud(Inventarmakros mod) { this.mod=mod; }
@@ -43,7 +41,6 @@ public final class McMmoHud {
     }
 
     void reset() {
-        observed.clear();
         titles.clear();
         if (mod.settings!=null && mod.settings.enabled) flush();
         saveAt=0;
@@ -92,9 +89,8 @@ public final class McMmoHud {
             if (objective==null) objective=board.getDisplayObjective(DisplaySlot.SIDEBAR);
             mod.suite.scoreboard(objective,now);
             if(cfg.mcLevels||cfg.mcCooldowns)read(objective,now);
-            if (cfg.mcLevels) readBars((BossBarsAccessor)mc.gui.hud.getBossOverlay());
-            else observed.clear();
         }
+        if(cfg.mcLevels)readBars(((BossBarsAccessor)mc.gui.hud.getBossOverlay()).inventarmakros$bars().values());
         if (cfg.mcLevels && !data.levels.equals(cfg.skillLevels)) {
             cfg.skillLevels=new LinkedHashMap<>(data.levels);
             if (saveAt==0 || saveAt>now+1500) saveAt=now+1500;
@@ -114,93 +110,35 @@ public final class McMmoHud {
         finally { sending=false; }
     }
 
-    record BossFrame(Box bounds,float zoom) {}
-    record SkillBar(McMmo.XpBar xp,double fraction) {}
-    private static final int BAR_WIDTH=182,BAR_HEIGHT=17,BAR_STEP=19;
-    private static final SkillBar EXAMPLE=new SkillBar(new McMmo.XpBar("Bergbau",42,650,1000),0.65);
-
-    static BossFrame bossFrame(int w,int h,SuiteData.Tile tile,int count,int vanillaCount) {
-        int height=BAR_HEIGHT+BAR_STEP*(count-1);
-        float zoom=Math.min(tile.zoom()/100f,Math.min(w/(float)BAR_WIDTH,h/(float)height));
-        int bw=Math.min(w,(int)Math.ceil(BAR_WIDTH*zoom));
-        int bh=Math.min(h,(int)Math.ceil(height*zoom));
-        int x=(int)Math.round(tile.pos().x()*(w-bw));
-        int y=(int)Math.round(tile.pos().y()*(h-bh));
-        // Vanilla starts at y=12 and stops before the next row reaches one third of the screen.
-        if(vanillaCount>0 && x<w/2+91 && x+bw>w/2-91){
-            int shown=Math.min(vanillaCount,Math.max(1,Math.ceilDiv(h/3-12,BAR_STEP)));
-            y=Math.min(h-bh,Math.max(y,shown*BAR_STEP+1));
-        }
-        return new BossFrame(new Box(x,y,bw,bh),zoom);
-    }
-
-    private SkillBar skillBar(LerpingBossEvent event) {
+    private McMmo.XpBar skillBar(LerpingBossEvent event) {
         if(event.shouldPlayBossMusic() || event.shouldDarkenScreen() || event.shouldCreateWorldFog())return null;
         String title=event.getName().getString();
         if(!titles.containsKey(title)){
             if(titles.size()>=16)titles.clear();
             titles.put(title,McMmo.parseBar(title));
         }
-        var bar=titles.get(title);
-        if(bar==null)return null;
-        float progress=event.getProgress();
-        return Float.isFinite(progress)?new SkillBar(bar,bar.fraction(progress)):null;
+        return titles.get(title);
     }
 
-    public static Collection<LerpingBossEvent> drawBossBars(GuiGraphicsExtractor g,Collection<LerpingBossEvent> events) {
+    public static Collection<LerpingBossEvent> vanillaBars(Collection<LerpingBossEvent> events) {
         var mod=Inventarmakros.instance;
         if(mod==null || !mod.active())return events;
-        var cfg=mod.settings;
-        var tile=cfg.suite.tile(SuiteData.SKILL_BAR);
+        return mod.mmo.filterBars(events);
+    }
+
+    Collection<LerpingBossEvent> filterBars(Collection<LerpingBossEvent> events) {
         var vanilla=new ArrayList<LerpingBossEvent>(events.size());
-        var skills=new ArrayList<SkillBar>();
+        for(var event:events)if(skillBar(event)==null)vanilla.add(event);
+        return vanilla.size()==events.size()?events:vanilla;
+    }
+
+    void readBars(Collection<LerpingBossEvent> events) {
+        // Only live detail rows expire. Keep the last confirmed level and progress.
+        data.liveBars.clear();
         for(var event:events){
-            var skill=mod.mmo.skillBar(event);
-            if(skill==null)vanilla.add(event);
-            else skills.add(skill);
+            var bar=skillBar(event);
+            if(bar!=null)data.experienceBar(bar,event.getProgress());
         }
-        if(skills.isEmpty())return events;
-        if(tile.visible()){
-            var ui=new Ui(g,cfg.face.select(Minecraft.getInstance().font),-1,-1,PANEL,cfg.theme);
-            paintBossBars(g,ui,tile,skills,vanilla.size());
-        }
-        return vanilla;
-    }
-
-    static Box bossPreview(GuiGraphicsExtractor g,Ui ui,SuiteData.Tile tile) {
-        return paintBossBars(g,ui,tile,List.of(EXAMPLE),0);
-    }
-
-    private static Box paintBossBars(GuiGraphicsExtractor g,Ui ui,SuiteData.Tile tile,List<SkillBar> skills,int vanillaCount) {
-        var frame=bossFrame(g.guiWidth(),g.guiHeight(),tile,skills.size(),vanillaCount);
-        var pose=g.pose();
-        pose.pushMatrix();
-        try {
-            pose.translate(frame.bounds().x(),frame.bounds().y()).scale(frame.zoom());
-            var bars=Bars.of(g);
-            int color=(Math.round(tile.opacity()*2.55f)<<24)|0x192128;
-            int y=0;
-            for(var skill:skills){
-                var bar=skill.xp();
-                var panel=new Box(0,y,BAR_WIDTH,BAR_HEIGHT);
-                ui.rounded(panel,color);
-                ui.fit(panel.part(5,1,86,11),bar.skill()+" · Level "+bar.level(),TEXT,BODY);
-                if(bar.target()>0)ui.right(panel.part(92,1,61,11),bar.current()+" / "+bar.target()+" XP",MUTED,CAPTION);
-                ui.right(panel.part(154,1,23,11),Math.round(skill.fraction()*100)+" %",ACCENT,BODY);
-                bars.draw(ui,"boss:"+bar.skill()+":"+bar.level(),panel.part(5,12,172,2),0,172,skill.fraction(),ACCENT);
-                y+=BAR_STEP;
-            }
-        }finally{pose.popMatrix();}
-        return frame.bounds();
-    }
-
-    void readBars(BossBarsAccessor overlay) {
-        var bars=overlay.inventarmakros$bars();
-        observed.keySet().retainAll(bars.keySet());
-        bars.forEach((id,event)->{
-            var sample=new Bar(event.getName().getString(),event.getProgress());
-            if (!sample.equals(observed.put(id,sample))) data.experienceBar(sample.title(),sample.value());
-        });
     }
 
     void read(Objective objective,long now) {
@@ -236,9 +174,12 @@ public final class McMmoHud {
 
     record Frame(Layout layout,Box bounds,int clocks) {
         static Frame of(int width,int height,int top,int count,int clocks,int percent,Position position) {
+            return of(width,height,top,count,clocks,percent,position,0);
+        }
+        static Frame of(int width,int height,int top,int count,int clocks,int percent,Position position,int details) {
             // Only automatic placement follows the changing heights of notices and status icons.
             int margin=position==null?top:5;
-            Layout layout=Layout.of(width,height-margin-26,count,clocks,percent);
+            Layout layout=Layout.of(width,height-margin-26,count,clocks,percent,details);
             int w=(int)Math.ceil(layout.width()*layout.scale());
             int h=(int)Math.ceil(layout.height(clocks)*layout.scale());
             int left=position==null?width-5-w:(int)Math.round(position.x()*(width-w));
@@ -248,17 +189,22 @@ public final class McMmoHud {
     }
 
     // Layout in unscaled GUI units, measured before placing the combined HUD.
-    record Layout(float scale,int columns,int rows,int cell,int line,int clockLine) {
+    private static final int DETAIL_HEIGHT=9;
+    record Layout(float scale,int columns,int rows,int cell,int line,int clockLine,int extra) {
         int width() { return columns*cell+6; }
-        int levelHeight() { return rows==0?0:17+rows*line; }
+        int levelHeight() { return rows==0?0:17+rows*line+extra; }
         int timerTop() { return rows==0?0:levelHeight()+2; }
         int height(int clocks) { return clocks==0?levelHeight():timerTop()+clocks*clockLine+5; }
         private static int fixed(int rows,int clocks) {
             return (rows>0?17:0)+(clocks>0?5:0)+(rows>0 && clocks>0?2:0);
         }
         static Layout of(int screenWidth,int height,int count,int clocks,int percent) {
+            return of(screenWidth,height,count,clocks,percent,0);
+        }
+        static Layout of(int screenWidth,int height,int count,int clocks,int percent,int details) {
             int room=screenWidth/2-7;
-            int fixed=fixed(count,clocks);
+            int extra=details*DETAIL_HEIGHT;
+            int fixed=fixed(count,clocks)+extra;
             float requested=percent/100f;
             float one=Math.min(room/102f,height/(float)Math.max(1,fixed+8*count+10*clocks));
             int half=Math.ceilDiv(count,2);
@@ -271,7 +217,7 @@ public final class McMmoHud {
             int space=(int)(height/scale+0.0001f)-fixed;
             int line=rows==0?10:Math.min(10,(space-10*clocks)/rows);
             int clockLine=clocks==0?13:Math.min(13,(space-line*rows)/clocks);
-            return new Layout(scale,columns,rows,cell,line,clockLine);
+            return new Layout(scale,columns,rows,cell,line,clockLine,extra);
         }
     }
 
@@ -320,6 +266,17 @@ public final class McMmoHud {
         ui.right(row.part(row.w()-26,0,23,row.h()),value,ACCENT,BODY);
     }
 
+    private static void liveSkill(Ui ui,Bars bars,Box row,McMmo.XpBar bar,double fraction) {
+        int line=row.h()-DETAIL_HEIGHT;
+        // Keep the existing track under the skill fixed when the extra text comes and goes.
+        skill(ui,bars,row.part(0,0,row.w(),line),bar.skill(),Integer.toString(bar.level()),true,fraction);
+        ui.fill(row.part(0,line,row.w(),DETAIL_HEIGHT),0x3828524B);
+        ui.fill(row.part(0,line,1,DETAIL_HEIGHT),ACCENT);
+        String xp=bar.target()>0?bar.current()+" / "+bar.target()+" XP":"Fortschritt";
+        ui.fit(row.part(3,line,row.w()-30,DETAIL_HEIGHT),xp,MUTED,0.61f);
+        ui.right(row.part(row.w()-26,line,23,DETAIL_HEIGHT),Math.round(fraction*100)+" %",ACCENT,CAPTION);
+    }
+
     static void preview(GuiGraphicsExtractor g,Ui ui,Settings cfg,Box area) {
         ui.rounded(area,0xFF77969B);
         float zoom=cfg.mcScale/100f;
@@ -338,7 +295,8 @@ public final class McMmoHud {
         int count=cfg.mcLevels?data.levels.size()-(data.levels.containsKey(McMmo.POWER)?1:0):0;
         int clocks=cfg.mcCooldowns?data.timers.size():0;
         if (count==0 && clocks==0) return;
-        Frame frame=Frame.of(g.guiWidth(),g.guiHeight(),top,count,clocks,cfg.mcScale,cfg.mcPosition);
+        int details=cfg.mcLevels && cfg.mcXp?data.liveBars.size():0;
+        Frame frame=Frame.of(g.guiWidth(),g.guiHeight(),top,count,clocks,cfg.mcScale,cfg.mcPosition,details);
         g.nextStratum();
         Ui ui=new Ui(g,cfg.face.select(Minecraft.getInstance().font),-1,-1,PANEL,cfg.theme);
         paint(g,ui,cfg,data,frame,now);
@@ -379,12 +337,17 @@ public final class McMmoHud {
         ui.fill(panel.part(5,13,w-10,1),BORDER);
         ui.fill(panel.part(5,13,14,1),ACCENT);
         if (layout.columns()==2) ui.fill(panel.part(w/2,16,1,rows*line-1),BORDER);
-        int i=0;
+        int i=0,offset=0;
         for (String name:data.ordered(cfg.mcOrder)) {
             Integer level=data.levels.get(name);
             if (level==null) continue;
-            Box row=panel.part(3+i/rows*cell,15+i%rows*line,cell,line);
-            skill(ui,bars,row,name,level.toString(),data.highlight(name,now),cfg.mcXp?data.progress.get(name):null);
+            if(i%rows==0)offset=0;
+            var live=cfg.mcXp?data.liveBars.get(name):null;
+            int extra=live==null?0:DETAIL_HEIGHT;
+            Box row=panel.part(3+i/rows*cell,15+i%rows*line+offset,cell,line+extra);
+            if(live!=null)liveSkill(ui,bars,row,live,data.progress.get(name));
+            else skill(ui,bars,row,name,level.toString(),data.highlight(name,now),cfg.mcXp?data.progress.get(name):null);
+            offset+=extra;
             i++;
         }
     }

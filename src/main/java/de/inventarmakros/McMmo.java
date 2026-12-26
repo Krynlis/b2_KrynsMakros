@@ -51,7 +51,7 @@ final class McMmo {
     private static final String NAME="([\\p{L} .\\-]{2,36}?)", NUMBER="(\\d{1,3}(?:[.,]\\d{3}){1,2}|\\d{1,8})";
     private static final Pattern XP=Pattern.compile("(?iu)\\b(?:XP|Erfahrung)\\s*:?\\s*[(\\[]?\\s*"+NUMBER+"\\s*/\\s*"+NUMBER+"(?![\\d.,])");
     private static final Pattern XP_TITLE=Pattern.compile("(?iu)"+NAME+"\\s+(?:Level|Lvl|Lv)\\s*[.:]?\\s*"+NUMBER+
-        "(?:\\s+\\d+(?:[.,]\\d+)?\\s*%)?(?:\\s*\\(\\s*"+NUMBER+"\\s*/\\s*"+NUMBER+"\\s*\\))?");
+        "(?:\\s+\\d+(?:[.,]\\d+)?\\s*%)?(?:\\s*\\(\\s*"+NUMBER+"\\s*/\\s*"+NUMBER+"\\s*(?:XP\\s*)?\\))?");
     private static final Pattern BOARD_NUMBER=Pattern.compile(NUMBER);
     private static final Pattern LEVEL=Pattern.compile("(?iu)"+NAME+" (?:erhöht auf|increased to) "+NUMBER+"[.!]?");
     private static final Pattern STAT=Pattern.compile("(?iu)"+NAME+"\\s*[:»|\\-]?\\s*(?:\\b(?:Level|Lvl)[: ]+)?"+NUMBER+
@@ -81,6 +81,7 @@ final class McMmo {
     final Map<String,Long> gained=new HashMap<>();
     private final Map<String,int[]> samples=new HashMap<>();
     final Map<String,Double> progress=new LinkedHashMap<>();
+    final Map<String,XpBar> liveBars=new HashMap<>();
     private Settings.SkillOrder lastOrder;
     private List<String> sorted=List.of();
     private Map<String,Integer> sortedLevels=Map.of();
@@ -108,6 +109,7 @@ final class McMmo {
         receivedStats=receivedTimers=false;
         levels.clear();
         samples.clear();gained.clear();
+        liveBars.clear();
         progress.clear();
         sortedLevels=Map.of();
         sorted=List.of();
@@ -134,6 +136,7 @@ final class McMmo {
         if (cfg.mcLevels && auto && (!showLevels || !automatic)) statsDue=now+4000;
         if (cfg.mcCooldowns && auto && (!showTimers || !automatic)) timersDue=now+7500;
         showLevels=cfg.mcLevels;
+        if(!showLevels)liveBars.clear();
         showTimers=cfg.mcCooldowns;
         automatic=auto;
         if (!showLevels || !auto) statsDue=quietStats=0;
@@ -260,6 +263,7 @@ final class McMmo {
         Integer old=levels.put(skill,level);
         if (old==null || old==level) return;
         progress.remove(skill);
+        liveBars.remove(skill);
         if (updateTotal && earnsXp(skill))
             levels.computeIfPresent(POWER,(key,power)->Math.max(0,power+level-old));
     }
@@ -275,7 +279,9 @@ final class McMmo {
         if (total<=0||current>total||!earnsXp(skill))return;
         setProgress(skill,current/(double)total);
         int level=levels.getOrDefault(skill,0);
-        int[] old=samples.put(skill,new int[]{level,current,total});
+        int[] old=samples.get(skill);
+        if(old!=null && old[0]==level && old[1]==current && old[2]==total)return;
+        samples.put(skill,new int[]{level,current,total});
         if(old==null)return;
         long diff=old[0]==level?current-old[1]:old[0]+1==level?old[2]-old[1]+current:0;
         if(diff>0)gained.merge(skill,diff,Long::sum);
@@ -301,13 +307,17 @@ final class McMmo {
     }
 
     void experienceBar(String title,float value) {
-        if (!showLevels) return;
-        XpBar bar=parseBar(title);
-        if(bar==null)return;
+        experienceBar(parseBar(title),value);
+    }
+
+    void experienceBar(XpBar bar,float value) {
+        if(!showLevels || bar==null)return;
+        if(bar.target()==0 && !(value>=0 && value<=1))return;
         String skill=bar.skill();
         int level=bar.level();
         if (level<levels.getOrDefault(skill,0)) return; // A fading bar from before the level-up.
         setLevel(skill,level,true);
+        liveBars.put(skill,bar);
         if (bar.target()>0) ratio(skill,bar.current(),bar.target());
         else setProgress(skill,value);
     }

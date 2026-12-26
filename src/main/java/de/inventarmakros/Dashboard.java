@@ -170,10 +170,7 @@ final class Dashboard {
             var t=tile(name);
             if(!t.visible()&&!(editing&&selected.equals(name)))continue;
             Box b;
-            if(name.equals(SKILL_BAR)){
-                if(!editing)continue; // In play this belongs to the boss overlay, even with the chat open.
-                b=McMmoHud.bossPreview(g,ui,t);
-            }else if(name.equals("Jobs")){
+            if(name.equals("Jobs")){
                 var reward=editing?JobRewards.SAMPLE:mod.suite.rewards.current(now);
                 var jobs=jobLines(mod.suite.sidebar,editing);
                 if(reward==null&&jobs.isEmpty())continue;
