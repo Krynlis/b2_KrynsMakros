@@ -9,6 +9,9 @@ import java.util.*;
 final class Settings {
     private static final Gson JSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
+    SuiteData suite=new SuiteData();
+    boolean updates=true;
+    String skippedRelease="";
     boolean enabled = true, autoHomes = true, autoPages = true, hints = true;
     MacroFonts.Face face=MacroFonts.Face.REGULAR;
     Theme theme=Theme.CLASSIC;
@@ -76,7 +79,7 @@ final class Settings {
 
     List<String> ordered(Kind kind) {
         List<String> original=listed(kind);
-        if (!custom(kind)) return original;
+        if (!custom(kind)) return pinned(kind,original);
         Map<String,String> pending=new LinkedHashMap<>();
         for (String id:original) pending.put(Rules.key(id),id);
         List<String> result=new ArrayList<>(original.size());
@@ -85,7 +88,12 @@ final class Settings {
             if (actual!=null) result.add(actual);
         }
         result.addAll(pending.values());
-        return result;
+        return pinned(kind,result);
+    }
+
+    private List<String> pinned(Kind kind,List<String> rows) {
+        if (suite.favorites.isEmpty()) return rows;
+        return rows.stream().sorted(Comparator.comparing(id->!suite.favorites.contains(SuiteData.favorite(kind,id)))).toList();
     }
 
     boolean move(Kind kind,String id,int target) {
@@ -106,6 +114,8 @@ final class Settings {
         Settings s = JSON.fromJson(Files.readString(file), Settings.class);
         if (s == null) throw new IOException("Leere Konfigurationsdatei");
         // Gson maps the old PACK setting and unknown font names to null.
+        if (s.suite==null) s.suite=new SuiteData();
+        s.suite.normalize();
         if (s.skillLevels==null) s.skillLevels=new LinkedHashMap<>();
         if (s.skillProgress==null) s.skillProgress=new LinkedHashMap<>();
         if (s.mcOrder==null) s.mcOrder=SkillOrder.DEFAULT;

@@ -78,6 +78,8 @@ final class McMmo {
     }
 
     final Map<String,Integer> levels=new LinkedHashMap<>();
+    final Map<String,Long> gained=new HashMap<>();
+    private final Map<String,int[]> samples=new HashMap<>();
     final Map<String,Double> progress=new LinkedHashMap<>();
     private Settings.SkillOrder lastOrder;
     private List<String> sorted=List.of();
@@ -91,6 +93,7 @@ final class McMmo {
 
     void reset() {
         levels.clear();
+        samples.clear();gained.clear();
         progress.clear();
         sortedLevels=Map.of();
         sorted=List.of();
@@ -254,7 +257,13 @@ final class McMmo {
         if (earnsXp(skill) && value>=0 && value<=1) progress.put(skill,value);
     }
     private void ratio(String skill,int current,int total) {
-        if (total>0) setProgress(skill,current/(double)total);
+        if (total<=0||current>total||!earnsXp(skill))return;
+        setProgress(skill,current/(double)total);
+        int level=levels.getOrDefault(skill,0);
+        int[] old=samples.put(skill,new int[]{level,current,total});
+        if(old==null)return;
+        long diff=old[0]==level?current-old[1]:old[0]+1==level?old[2]-old[1]+current:0;
+        if(diff>0)gained.merge(skill,diff,Long::sum);
     }
 
     // The short boss-bar title includes the level, the long one also carries exact XP.

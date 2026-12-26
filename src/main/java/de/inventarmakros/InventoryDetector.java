@@ -58,6 +58,7 @@ final class InventoryDetector {
             if (level.isClientSide() && player==Minecraft.getInstance().player && mod.active()) {
                 var block=level.getBlockState(hit.getBlockPos()).getBlock();
                 remember(BuiltInRegistries.BLOCK.getKey(block).getPath());
+                mod.suite.target(Minecraft.getInstance(),hit,pending);
             }
             return InteractionResult.PASS;
         });

@@ -44,7 +44,7 @@ enum Theme {
     // Opaque so the same control looks identical over the world, lists and dialogs.
     ButtonStyle action(boolean enabled,boolean hovered) {
         boolean hot=enabled && hovered;
-        int fill=blend(button,0xFFFFFF,hot?24:14);
+        int fill=blend(button,0xFFFFFF,hot?25:12);
         int ink=enabled?(hot?0xFFFFFFFF:Ui.TEXT):0xFFD3DADF;
         return new ButtonStyle(0xFF000000 | fill,color(ink));
     }

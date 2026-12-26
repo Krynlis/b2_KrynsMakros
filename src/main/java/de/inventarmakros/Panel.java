@@ -24,7 +24,7 @@ final class Panel {
     private final OverlayLayout layout;
     private final OverlayLayout.Controls controls;
     private final Links links;
-    private final Box footer;
+    private final Box footer,hub,multi;
     private final InventoryChat chat;
     private final Section homes,warps,filters;
     private final List<Section> sections;
@@ -49,6 +49,12 @@ final class Panel {
         filters=new Section(Settings.Kind.FILTERS,"filter",controls.filters(),controls.filterHeight());
         sections=List.of(homes,warps,filters);
         links=controls.links();
+        int barY=layout.grouped()?5:14;
+        int left=layout.grouped()?0:layout.toolsWidth()+2;
+        int right=screen.width-layout.rightWidth()-2;
+        int span=Math.min(170,right-left), start=Math.clamp(center-span/2,left,right-span);
+        hub=new Box(start,barY,span/2-4,BUTTON_H);
+        multi=new Box(start+hub.w()+3,barY,span-hub.w()-3,BUTTON_H);
         footer=new Box(center-88,bottom-32,176,28);
     }
 
@@ -58,6 +64,7 @@ final class Panel {
             chat.blur();
             closeEditor();
             closeMix();
+            if(popup instanceof ToolMenu tools)tools.dispose();
             popup=null;
         });
         ScreenEvents.afterExtract(screen).register((s,g,x,y,t) -> draw(g,x,y,t));
@@ -66,7 +73,7 @@ final class Panel {
             if (sorting!=null || drag!=null) return false;
             if (popup!=null) {
                 held=e.button();
-                if (MacroInput.left(e) && popup.click(e.x(),e.y())) popup=null;
+                if (MacroInput.left(e) && (popup instanceof ToolMenu tools?tools.press(e):popup.click(e.x(),e.y()))) popup=null;
                 return false;
             }
             if (mixEditor!=null) {
@@ -74,6 +81,14 @@ final class Panel {
                 held=e.button();
                 if (mixEditor.click(e)) closeMix();
                 return false;
+            }
+            if(editor==null&&MacroInput.right(e)&&e.hasShiftDown()&&screen instanceof ContainerAccessor acc){
+                var slot=acc.inventarmakros$hoveredSlot();
+                if(slot!=null&&slot.hasItem()&&((MenuAccess<?>)screen).getMenu().getCarried().isEmpty()){
+                    held=e.button();chat.blur();
+                    mod.submit(screen,"shs "+slot.getItem().getItem().getDefaultInstance().getHoverName().getString());
+                    return false;
+                }
             }
             if (editor==null && MacroInput.middle(e) && screen instanceof InventoryScreen) {
                 int index=hotbarAt(e.x(),e.y());
@@ -105,7 +120,8 @@ final class Panel {
         });
         ScreenMouseEvents.allowMouseDrag(screen).register((s,e,dx,dy) -> {
             if (popup!=null) {
-                if (MacroInput.left(e)) popup.drag(e.x());
+                if(popup instanceof ToolMenu tools)tools.move(e.x(),e.y());
+                else if (MacroInput.left(e)) popup.drag(e.x());
                 return false;
             }
             if (mixEditor!=null) {
@@ -168,6 +184,7 @@ final class Panel {
         ScreenKeyboardEvents.allowKeyRelease(screen).register((s,e) -> popup==null && mixEditor==null && !chat.keyReleased(e));
         ScreenKeyboardEvents.allowCharType(screen).register((s,e) -> {
             if (!Inventarmakros.visible(s)) return true;
+            if (popup instanceof ToolMenu tools){tools.character(e);return false;}
             if (popup!=null) return false;
             if (mixEditor!=null) { mixEditor.character(e); return false; }
             if (editor==null) return !chat.character(e);
@@ -222,6 +239,7 @@ final class Panel {
     }
 
     private boolean hit(double x,double y) {
+        if(hub.has(x,y)||multi.has(x,y))return true;
         if (controls.mixSwitch().has(x,y)) return true;
         if (links.themes().has(x,y) || links.at(x,y)!=null) return true;
         if (controls.at(x,y)!=null) return true;
@@ -242,6 +260,10 @@ final class Panel {
         if (sorting!=null) sorting.update(mx,my);
         Box rail=controls.rail();
         ui.rail(rail);
+        if(layout.grouped())ui.rounded(new Box(hub.x()-3,hub.y()-3,hub.w()+multi.w()+9,BUTTON_H+6),mod.settings.panelColor());
+        int top=controls.homes().y();
+        ui.fill(rail.part(0,0,rail.w(),top-1),0x24192128);
+        ui.fill(rail.part(0,top-1,rail.w(),1),BORDER);
         if (controls.tools()!=null) ui.rail(controls.tools());
         int lineY=homes.box.y()+homes.box.h();
         ui.fill(new Box(rail.x(),lineY,rail.w(),1),BORDER);
@@ -268,15 +290,24 @@ final class Panel {
                     boolean flying=mod.toggles.state(ServerToggles.FLY)==ServerToggles.State.ON;
                     help=(flying?"   Restzeit · ":"   Guthaben · ")+balance+"   Klick zum Aktualisieren";
                 }
+                if(action.command().equals("back"))help="   Rechtsklick · Verlauf /bt";
+                if(action.command().equals("quests tagebuch"))help="   Rechtsklick · Anheften";
                 hint="/"+action.command()+help;
             }
         }
         for (Section section:sections) section.draw(ui);
         drawMix(ui,mx,my);
+        ui.buttonBase(hub);
+        for(int i=0;i<4;i++)ui.rounded(hub.part(5+(i%2)*5,2+(i/2)*5,3,3),ACCENT);
+        ui.fit(hub.part(18,0,hub.w()-21,hub.h()),"Übersicht",TEXT,BODY);
+        ui.switchKey(multi,Icon.PICK,"MultiBreak","",mod.suite.mb);
+        if(ui.over(multi))hint="MultiBreak   Rechtsklick · Fläche und Filter";
+        if(ui.over(hub))hint="Werkzeuge und Profile   Rechtsklick · HUD";
         chat.draw(ui,g,font,mx,my,delta);
         URI hovered=ui.links(links,editor==null && mixEditor==null && popup==null && sorting==null && drag==null);
         if (popup!=null) {
-            popup.draw(modal,screen.width,screen.height);
+            if(popup instanceof ToolMenu tools)tools.render(modal,g,mx,my,delta);
+            else popup.draw(modal,screen.width,screen.height);
             return;
         }
         if (mixEditor!=null) {
@@ -315,12 +346,22 @@ final class Panel {
 
     private void click(MouseButtonEvent e) {
         if (editor!=null) { editor.click(e); return; }
+        if(hub.has(e.x(),e.y())){popup=new ToolMenu(mod,screen,MacroInput.right(e)?12:-1);return;}
+        if(multi.has(e.x(),e.y())){
+            if(MacroInput.right(e))popup=new ToolMenu(mod,screen,1);
+            else if(MacroInput.left(e))mod.submit(screen,"mb Toggle");
+            return;
+        }
         if (controls.mixSwitch().has(e.x(),e.y())) {
             if (MacroInput.right(e)) mixEditor=new MixEditor(mod,screen,e.hasShiftDown());
             else if (MacroInput.left(e)) mod.mix.toggle();
             return;
         }
         var action=controls.at(e.x(),e.y());
+        if(MacroInput.right(e)&&action!=null){
+            if(action.command().equals("back")){mod.submit(screen,"bt");return;}
+            if(action.command().equals("quests tagebuch")){popup=new ToolMenu(mod,screen,8);return;}
+        }
         if (MacroInput.right(e) && action!=null && action.icon()==Icon.MAGNET) {
             popup=new MagnetMenu(screen.width,screen.height,mod.toggles.lastRadius(),mod::magnetRadii,
                 command->mod.submit(screen,command));
@@ -437,7 +478,8 @@ final class Panel {
         }
         void draw(Ui ui) {
             int space=this==filters?6:this==homes?31:17;
-            ui.fit(box.part(5,0,box.w()-5-space,18),title,TEXT,BODY);
+            ui.fill(box.part(1,1,box.w()-2,16),0x0FFFFFFF);
+            ui.fit(box.part(5,0,box.w()-5-space,18),title,ACCENT,BODY);
             if (this!=filters) {
                 ui.glyphButton(reload,Icon.REFRESH,this!=warps || !mod.warps.busy());
                 if (ui.over(reload)) hint=this==homes?"/homes   Liste aktualisieren":"/warps   Liste aktualisieren";
@@ -450,6 +492,7 @@ final class Panel {
                 }
             }
             ui.fill(box.part(4,18,box.w()-8,1),BORDER);
+            ui.fill(box.part(4,18,Math.min(14,box.w()-8),1),ACCENT);
             List<String> entries=items();
             offset=Math.clamp(offset,0,limit());
             if (entries.isEmpty()) {
@@ -462,7 +505,9 @@ final class Panel {
                 String id=entries.get(i+offset);
                 Box r=row(i);
                 boolean hot=ui.over(r) && editor==null && sorting==null;
-                boolean selected=this==filters && id.equals(mod.toggles.filterSlot());
+                boolean pinned=mod.settings.suite.favorites.contains(SuiteData.favorite(kind,id));
+                boolean selected=pinned||this==filters && id.equals(mod.toggles.filterSlot());
+                if(!selected&&!hot&&i%2==1)ui.fill(r,0x0AFFFFFF);
                 ui.listRow(r,selected,hot);
                 if (sorting!=null && sorting.section==this) {
                     if (sorting.id.equals(id)) ui.fill(r,ROW);
@@ -478,6 +523,7 @@ final class Panel {
                     hint=(label.equals(id)?"":ui.clip(label,70)+"  ")+cmd+
                         (this==homes?"   Rechtsklick zum Löschen":"   Rechtsklick zum Umbenennen");
                 }
+                if(hot&&this!=filters)hint+=" · Umschalt+Klick "+(pinned?"lösen":"anheften");
                 float scale=mod.settings.scale*0.01f;
                 int y=r.y()+Math.max(0,Math.round((rowH-8*scale)/2f));
                 int dx=4;
@@ -523,6 +569,12 @@ final class Panel {
             }
             for (int i=0;i<visible && i+offset<items().size();i++) if (row(i).has(x,y)) {
                 String id=items().get(i+offset);
+                if(this!=filters&&MacroInput.left(e)&&e.hasShiftDown()){
+                    var favorites=mod.settings.suite.favorites;
+                    String key=SuiteData.favorite(kind,id);
+                    if(!favorites.add(key))favorites.remove(key);
+                    rendered=null;offset=0;mod.save(mod.settings);return;
+                }
                 if (MacroInput.left(e)) mod.submit(screen,Rules.command(verb,id));
                 else if (MacroInput.right(e)) editor=new Editor(this,id);
                 else if (MacroInput.middle(e)) sorting=new SortDrag(this,id,y);

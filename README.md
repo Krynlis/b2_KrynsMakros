@@ -7,7 +7,7 @@ Links kannst du [im Inventar chatten](#inventarchat). Rechts sendest du per Klic
 ![Inventarvorschau von Kryn´s Makros mit Chat links, markiertem fünften Hotbar-Slot und aktivem Baumix unter den Werkstationen rechts neben Homes und Warps](docs/Blockstal-Inventar-Baumix-e9a85808.png)
 
 <p align="center">
-  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.10.4/b2_KrynsMakros-1.10.4%2Bmc26.3.jar"><img src="docs/download-1.10.4.svg" width="384" alt="JAR herunterladen · v1.10.4"></a>
+  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.0.0/b2_KrynsMakros-2.0.0%2Bmc26.3.jar"><img src="docs/download-2.0.0.svg" width="384" alt="JAR herunterladen · v2.0.0"></a>
 </p>
 
 <p align="center">
@@ -16,6 +16,22 @@ Links kannst du [im Inventar chatten](#inventarchat). Rechts sendest du per Klic
   <a href="https://github.com/Krynlis/b2_KrynsMakros/issues/new"><img src="docs/fehler-melden.svg" width="134" alt="Fehler melden"></a>
   <a href="https://github.com/sponsors/Krynlis" title="Krynlis auf GitHub Sponsors unterstützen"><img src="docs/spenden.svg" width="102" alt="Für Krynlis auf GitHub spenden"></a>
 </p>
+
+## Neu in Version 2.0
+
+Öffne im Inventar oben mittig die **[Übersicht](docs/Version-2.md)**. Dort findest du 16 Werkzeuge in vier Gruppen. Plane zum Beispiel einen Weg, übernimm die fehlenden Blöcke in die Einkaufsliste und suche direkt nach Shops. Mit einem Rechtsklick auf **Übersicht** wechselst du zu den HUD-Profilen.
+
+### Update im Hauptmenü
+
+Bei einer neueren stabilen Version mit passender JAR erscheint der Hinweis mittig im Minecraft-Hauptmenü.
+
+| Auswahl | Was passiert? |
+| --- | --- |
+| **Auf GitHub öffnen** | Minecraft fragt dich, ob es die Release-Seite im Browser öffnen darf. Du entscheidest selbst über Download und Installation. |
+| **Diese Version überspringen** | Dieses Minecraft-Profil erhält für diese Version keine Erinnerung mehr. Die nächste passende Version wird wieder angezeigt. |
+| **Schließen** oder **Esc** | Beim nächsten Minecraft-Start erscheint die Erinnerung erneut, solange das Update verfügbar ist. |
+
+Unter **Mods → Kryn´s Makros → Einstellungen → Updates** kannst du die Prüfung abschalten. Die Mod ruft im Hauptmenü im Hintergrund die [öffentlichen Release-Daten](https://api.github.com/repos/Krynlis/b2_KrynsMakros/releases/latest) ab. Dabei sieht GitHub die IP-Adresse und die Kennung `KrynsMakros-Update`. Der Versionsvergleich findet lokal statt. Spielername, UUID und Spielstände werden dafür nicht übertragen.
 
 ## Installation
 
@@ -26,7 +42,7 @@ Noch nie eine Mod installiert? Die **[Windows-Anleitung](docs/Installation.md)**
 | [Minecraft Launcher](https://www.minecraft.net/de-de/download) | Starte die Java Edition in Version **26.3**. |
 | [Fabric Installer](https://fabricmc.net/use/installer/) | Installiere **Fabric Loader ab 0.20.1** für Minecraft **26.3** im Reiter **Client**. |
 | [Fabric API 0.170.0+26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) | Erforderliche Bibliothek. Lege die JAR in den Ordner `mods`. |
-| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v1.10.4/b2_KrynsMakros-1.10.4%2Bmc26.3.jar) | Lege `b2_KrynsMakros-1.10.4+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
+| [Kryn´s Makros herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.0.0/b2_KrynsMakros-2.0.0%2Bmc26.3.jar) | Lege `b2_KrynsMakros-2.0.0+mc26.3.jar` in `mods`. Ersetze beim Update die bisherige Mod-JAR. Deine Einstellungen bleiben erhalten. |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) | **Optional für die Einstellungen im Spiel.** Lege die JAR in `mods`. Öffne dann **Mods → Kryn´s Makros → Einstellungen**. |
 
 Der [offizielle Launcher bringt Java mit](https://docs.fabricmc.net/players/installing-java/windows). Falls dein Launcher eine eigene Java-Installation verlangt, verwende [Java 25](https://adoptium.net/temurin/releases/?version=25).
@@ -65,7 +81,7 @@ Unter **Allgemein → Schriftart** wählst du die Schrift für die gesamte Mod. 
 
 ## Schalter und Menüs
 
-Oben stehen die fünf Schalter **Magnet**, **Autotool**, **Filter**, **Baumix** und **Fliegen**. Daneben findest du die Reiseziele. Unter der scrollbaren Filterliste stehen **Rucksack und Enderchest** als Paar, **Angenommene Quests** in einer eigenen Zeile zwischen zwei Trennlinien und die drei **Werkstationen** als Gruppe. Auf schmalen Bildschirmen stehen Rucksack und Enderchest oben mittig. Die Schalter, Filter, Quests und Werkstationen wechseln dann nach links über den Chat.
+Rechts oben stehen in der großen Ansicht die fünf Schalter **Magnet**, **Autotool**, **Filter**, **Baumix** und **Fliegen**. Daneben findest du die Reiseziele. Unter der scrollbaren Filterliste stehen **Rucksack und Enderchest** als Paar, **Angenommene Quests** in einer eigenen Zeile zwischen zwei Trennlinien und die drei **Werkstationen** als Gruppe. Auf schmalen Bildschirmen stehen Rucksack und Enderchest oben mittig. Die Schalter, Filter, Quests und Werkstationen wechseln dann nach links über den Chat.
 
 Bei **Magnet**, **Autotool**, **Filter** und **Fliegen** zeigt **An** oder **Aus** die letzte Bestätigung des Servers für diesen Schalter. Das funktioniert auch bei selbst eingegebenen Befehlen und bei geschlossenem Inventar. Ein Strich bedeutet, dass der Server seit dem Verbinden noch keinen Status für diese Funktion gemeldet hat. Ein Klick allein ändert die Anzeige nicht. Der **Baumix** zeigt seinen lokalen Zustand und die gewählte Mischung direkt an.
 
@@ -177,7 +193,8 @@ Ein **Linksklick** sendet den Befehl sofort und trägt ihn in den Chatverlauf ei
 | Spawn | `/spawn` | |
 | Farmwelt | `/warp farm` | Funktioniert auch bei leerer Warp-Liste. |
 | Nether | `/warp nether` | Funktioniert auch bei leerer Warp-Liste. |
-| Zurück | `/back` | |
+| Zurück | `/back` | Rechtsklick sendet `/bt`. |
+| MultiBreak | `/mb Toggle` | Rechtsklick öffnet die Einstellungen. |
 | Homes | `/home Name` | **+** setzt ein Home am Standort mit `/sethome Name`. Rechtsklick und Bestätigung senden `/delhome Name`. |
 | Warps | `/warp Name` | Rechtsklick ändert den lokalen Anzeigenamen. Die Ziele `spawn`, `farm` und `nether` erscheinen nur als eigene Buttons. |
 | Magnet | `/invmag toggle` | Rechtsklick öffnet den [Radiusregler](#magnetradius). |
@@ -189,7 +206,7 @@ Ein **Linksklick** sendet den Befehl sofort und trägt ihn in den Chatverlauf ei
 | Inventarfilter | `/invfilter Select-Slot 1` bis `9` | Rechtsklick ändert den lokalen Anzeigenamen. Filterregeln werden über die Serverbefehle verwaltet. |
 | Rucksack | `/pv` | |
 | Enderchest | `/ec` | Beim Öffnen aus dem Inventar bleibt der Mauszeiger an seiner letzten Position. |
-| Angenommene Quests | `/quests tagebuch` | |
+| Angenommene Quests | `/quests tagebuch` | Rechtsklick öffnet die lokale Questliste. |
 | Werkbank | `/wb` | |
 | Stonecutter | `/sc` | Steinsäge |
 | Smithingtable | `/st` | Schmiedetisch |
@@ -237,7 +254,7 @@ Das [Geldschein-Emoji von Twemoji](https://github.com/jdecked/twemoji/blob/main/
 
 ## Selbst bauen
 
-Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-1.10.4+mc26.3.jar`.
+Mit JDK 25 im Projektordner unter Windows `./gradlew.bat build`, unter Linux oder macOS `./gradlew build` ausführen. Der Build prüft unter anderem Maustasten, Befehle, Zeilenhöhen, Sortierung, Listenausgaben, Serverabgrenzung und Speicherung. Die spielbare Datei liegt danach in `build/libs/b2_KrynsMakros-2.0.0+mc26.3.jar`.
 
 ## Veröffentlichungen
 

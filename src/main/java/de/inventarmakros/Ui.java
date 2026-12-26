@@ -101,9 +101,8 @@ final class Ui {
     }
     private int shade(int rgb) { return (background & 0xFF000000) | rgb; }
     void rail(Box b) {
-        int split=b.y+b.h/3;
-        g.fillGradient(b.x,b.y,b.x+b.w,split,theme.color(shade(0x293840)),theme.color(background));
-        g.fillGradient(b.x,split,b.x+b.w,b.y+b.h,theme.color(background),theme.color(shade(0x18232B)));
+        swatch(b,theme.color(background));
+        fill(b.part(0,0,b.w,1),BORDER);
     }
     // Sample alpha coverage at screen resolution. No overlap, even with translucent panels.
     void rounded(Box b,int color) {
@@ -131,6 +130,7 @@ final class Ui {
         if (hot) hand();
         var style=theme.action(enabled,hot);
         swatch(b,style.fill());
+        if(hot)fill(b.part(0,2,1,b.h-4),ACCENT);
         return style.text();
     }
     void key(OverlayLayout.Action action,String value) {
@@ -179,6 +179,7 @@ final class Ui {
 
     private void switchState(Box track,ServerToggles.State state) {
         swatch(track,theme.field());
+        if(state==ServerToggles.State.ON)rounded(track,0x2491E4C9);
         if (state==ServerToggles.State.UNKNOWN) {
             fill(track.part((track.w-5)/2,track.h/2,5,1),MUTED);
             return;
@@ -235,6 +236,8 @@ final class Ui {
         // A modal obscures the hover target underneath, including vanilla text fields.
         g.requestCursor(CursorType.DEFAULT);
         rounded(b,PANEL);
+        fill(b.part(1,1,b.w-2,Math.min(20,b.h-2)),0x09FFFFFF);
+        fill(b.part(INSET,0,Math.min(32,b.w-2*INSET),1),ACCENT);
         fill(b.part(INSET,footerY,b.w-2*INSET,1),BORDER);
     }
     void listRow(Box b,boolean selected,boolean hot) {
@@ -297,7 +300,7 @@ final class Ui {
     }
     void choice(Box b,String label,boolean selected) {
         button(b,label);
-        if (selected) fill(b.part(3,b.h-1,b.w-6,1),ACCENT);
+        if (selected) fill(b.part(3,b.h-2,b.w-6,2),ACCENT);
     }
     void dialogInput(Box b,boolean focused) {
         if (over(b)) g.requestCursor(CursorTypes.IBEAM);

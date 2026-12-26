@@ -1,0 +1,213 @@
+package de.inventarmakros;
+
+import java.time.*;
+import java.util.*;
+import java.util.regex.Pattern;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.network.chat.Component;
+import static de.inventarmakros.Inventarmakros.now;
+
+final class Suite {
+    final Inventarmakros mod;
+    Suite(Inventarmakros mod){this.mod=mod;}
+    SuiteData data(){return mod.settings.suite;}
+    long began,firstBalance=-1,checkAt,journalUntil,voteUntil,saveAfter,noticeEnd,blockUntil;
+    long lastFlight=-1;
+    boolean toolLow;
+    String notice="",block="",current="",mbSlot="";
+    ServerToggles.State mb=ServerToggles.State.UNKNOWN;
+    final Map<String,Integer> initial=new LinkedHashMap<>();
+    final Set<String> ready=new HashSet<>(),sites=new LinkedHashSet<>();
+    private Screen container;
+    private String lastScore="";
+    private static final Pattern PROGRESS=Pattern.compile("(\\d{1,7})\\s*/\\s*(\\d{1,7})");
+    static final Pattern VOTE=Pattern.compile("(?iu)^\\[Vote] Danke an (\\S+) für den Vote auf ([a-z0-9.-]+)!$");
+    static final Pattern MB_STATE=Pattern.compile("(?iu)^\\[(?:MultiBreak|MB|Abbauradius)] (?:Die Funktion ist nun )?(deaktiviert|aktiviert|eingeschaltet|ausgeschaltet|enabled|disabled)(?: \\([1-9]x[1-9](?:x[1-9])?\\))?[.!]?$");
+    private static final Pattern SIZE=Pattern.compile("(?i)\\b([1-9]x[1-9](?:x[1-9])?)\\b");
+    void reset(){
+        if(saveAfter!=0 && mod.settings!=null && mod.settings.enabled)mod.save(mod.settings);
+        firstBalance=lastFlight=-1;lastScore="";
+        saveAfter=journalUntil=voteUntil=checkAt=noticeEnd=blockUntil=0;
+        began=now();mb=ServerToggles.State.UNKNOWN;
+        toolLow=false;block=current=notice=mbSlot="";
+        initial.clear();ready.clear();sites.clear();container=null;
+    }
+    void join(){
+        initial.putAll(mod.mmo.data.levels);
+        sites.addAll(List.of("minecraft-server.eu","minecraft-serverlist.net","serverliste.net"));
+        data().day(LocalDate.now());
+        if(data().voteReminder&&data().votes.isEmpty())alert("Heute noch kein Vote markiert");
+    }
+    void dirty(){if(saveAfter==0)saveAfter=now()+1800;}
+    void alert(String text){notice=text;noticeEnd=now()+4800;}
+    // Only use a labeled amount. Right-hand scoreboard numbers may just be sorting weights.
+    void scoreboard(net.minecraft.world.scores.Objective objective,long time){
+        if(objective==null){lastScore="";return;}
+        var board=objective.getScoreboard();
+        for(var entry:board.listPlayerScores(objective)){
+            if(entry.isHidden())continue;
+            var team=board.getPlayersTeam(entry.owner());
+            String s=WarpReader.plain(net.minecraft.world.scores.PlayerTeam.formatNameForTeam(team,entry.ownerName()).getString());
+            if(!SuiteData.BAL.matcher(s).matches())continue;
+            if(!s.equals(lastScore))message(s,time);
+            lastScore=s;
+            return;
+        }
+        lastScore="";
+    }
+    void request(String command,long time){
+        if(command.equalsIgnoreCase("quests tagebuch"))journalUntil=time+8000;
+        if(command.equalsIgnoreCase("vote all"))voteUntil=time+8000;
+        if(command.matches("(?i)mb size [1-9]x[1-9](x[1-9])?"))mb=ServerToggles.State.UNKNOWN;
+        if(command.matches("(?i)mb select-slot [1-9]\\d?")){
+            mbSlot=command.substring(command.lastIndexOf(' ')+1);
+            mb=ServerToggles.State.UNKNOWN;
+        }
+    }
+    void message(String raw,long time){
+        for(String line:raw.split("\\R")){
+            String s=WarpReader.plain(line);
+            if(s.isBlank())continue;
+            long before=data().balance;
+            if(data().parse(s,System.currentTimeMillis(),time<journalUntil)){
+                dirty();
+            }
+            if(firstBalance<0&&data().balance>=0&&(before!=data().balance||SuiteData.BAL.matcher(s).matches())){
+                firstBalance=data().balance;
+            }
+            var state=MB_STATE.matcher(s);
+            if(state.matches()){
+                mb=switch(Rules.key(state.group(1))){
+                    case "aktiviert","eingeschaltet","enabled"->ServerToggles.State.ON;
+                    default->ServerToggles.State.OFF;
+                };
+                var m=SIZE.matcher(s);if(m.find()){data().size=m.group(1).toLowerCase(Locale.ROOT);dirty();}
+            }
+            var vote=VOTE.matcher(s);
+            if(vote.matches()&&vote.group(1).equalsIgnoreCase(Minecraft.getInstance().getUser().getName())){
+                data().markVote(Minecraft.getInstance().getUser().getName(),vote.group(1),vote.group(2),LocalDate.now());dirty();
+            }
+            if(time<voteUntil){
+                var match=Pattern.compile("https?://([\\w.-]+)").matcher(s);
+                while(match.find())sites.add(match.group(1));
+            }
+        }
+    }
+    void target(Minecraft mc,BlockHitResult hit,String id){
+        block="";blockUntil=0;
+        if(!data().recordStorage||!id.matches(".*chest|barrel|.*shulker_box"))return;
+        if(id.equals("ender_chest"))return;
+        var pos=hit.getBlockPos();
+        block=mc.level.dimension().identifier().getPath()+" · "+pos.getX()+" "+pos.getY()+" "+pos.getZ();
+        blockUntil=now()+2200;
+    }
+    void open(Screen screen){
+        if(screen==container)return;
+        current="";container=screen;
+        if(screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen ||
+           screen instanceof net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen){
+            if(now()<blockUntil)current=block;
+        }
+        blockUntil=0;
+    }
+    void scan(Minecraft mc,long time){
+        if(!(mc.gui.screen() instanceof MenuAccess<?> access))return;
+        var menu=access.getMenu();
+        boolean journal=access instanceof Screen screen&&screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen&&
+            (Rules.key(screen.getTitle().getString()).contains("tagebuch")||
+             time<journalUntil&&Rules.key(screen.getTitle().getString()).contains("quest"));
+        if(!journal && (current.isEmpty()||!data().recordStorage))return;
+        var stock=new TreeMap<String,Integer>();
+        for(var slot:menu.slots){
+            if(slot.container==mc.player.getInventory()||!slot.hasItem())continue;
+            var stack=slot.getItem();
+            if(journal){
+                String name=WarpReader.plain(stack.getHoverName().getString());
+                for(Component c:stack.getOrDefault(DataComponents.LORE,ItemLore.EMPTY).lines()){
+                    var m=PROGRESS.matcher(WarpReader.plain(c.getString()));
+                    if(m.find()){
+                        if(data().progress(name,Integer.parseInt(m.group(1)),Integer.parseInt(m.group(2))))dirty();
+                        break;
+                    }
+                }
+            }else stock.merge(BuildingMix.id(stack.getItem()),stack.getCount(),Integer::sum);
+        }
+        if(journal||current.isEmpty()||!data().recordStorage||!menu.getCarried().isEmpty())return;
+        var before=data().stores.get(current);
+        if(before==null&&stock.isEmpty())return;
+        if(before==null||!before.stock().equals(stock)){
+            data().stores.put(current,new SuiteData.Store(System.currentTimeMillis(),stock));
+            dirty();
+        }
+    }
+    long hourly(long n){return Math.round(n*3600000.0/Math.max(1000,now()-began));}
+    void tick(Minecraft mc,long time){
+        if(mc.player==null||mc.level==null||time<checkAt)return;
+        checkAt=time+300;
+        if(mc.gui.screen()==null){container=null;current="";}
+        else scan(mc,time);
+        var d=data();
+        for(var entry:mod.mmo.data.levels.entrySet()){
+            String name=entry.getKey();int level=entry.getValue();
+            initial.putIfAbsent(name,level);
+            if(d.best.getOrDefault(name,-1)<level){d.best.put(name,level);dirty();}
+        }
+        var tool=mc.player.getMainHandItem();
+        boolean low=tool.isDamageableItem()&&tool.getMaxDamage()-tool.getDamageValue()<=d.warnAt;
+        if(low&&!toolLow&&d.toolWarnings)alert("Haltbarkeit · "+(tool.getMaxDamage()-tool.getDamageValue())+" übrig");
+        toolLow=low;
+        long remaining=mod.flightBalance.flyingSeconds(time);
+        if(remaining>0&&d.flightWarnings){
+            for(int limit:new int[]{10,60,300})if(remaining<=limit&&(lastFlight>limit||lastFlight<0)){
+                alert("Flugzeit · "+mod.flightBalance.value(time)+" übrig");break;
+            }
+        }
+        lastFlight=remaining;
+        if(!d.voteDay.equals(LocalDate.now().toString())){
+            d.day(LocalDate.now());dirty();
+            if(d.voteReminder)alert("Neuer Tag · /vote all");
+        }
+        d.quests.forEach((name,q)->{
+            if(q.ready()>0&&q.ready()<=System.currentTimeMillis()){
+                if(ready.add(name)&&q.pinned())alert("Quest wieder verfügbar · "+name);
+            }else ready.remove(name);
+        });
+        if(saveAfter!=0&&time>=saveAfter){saveAfter=0;mod.save(mod.settings);}
+    }
+    static Map<String,String> commands(Settings cfg){
+        var items=new LinkedHashMap<String,String>();
+        for(var a:OverlayLayout.of(854,176).controls(854,462,cfg).actions())items.put(a.command(),a.label());
+        items.put("mb Toggle","MultiBreak wechseln");items.put("bt","Rückweg");items.put("mb","MultiBreak");items.put("mb on","MultiBreak an");items.put("mb off","MultiBreak aus");
+        items.put("mb toggle-filter","Abbaufilter");items.put("bal","Kontostand");items.put("sho","Shops");
+        items.put("map","Onlinekarte");items.put("vote all","Vote");items.put("petcall","Pet rufen");items.put("petinventory","Pet-Inventar");
+        items.put("petinfo","Pet-Status");items.put("petsa","Pet wegschicken");items.put("rg info","Grundstück");
+        items.put("jobs browse","Jobauswahl");items.put("jobs stats","Jobstatistik");items.put("quests liste","Questliste");
+        items.put("mcstats","Skills");items.put("mccooldown","Cooldowns");items.put("@mix","Baumix");
+        items.put("psw","Pet-Lager");items.put("pcst","Pet-Skilltree");items.put("petshop","Pet-Shop");
+        items.put("jobs gtop","Job-Rangliste");items.put("mcrank","Skill-Ränge");items.put("mb Get-Filter","Abbaufilter anzeigen");
+        items.put("ps hide","Claimblock verstecken");
+        for(String id:cfg.suite.mbNames.keySet())if(id.matches("[1-9]\\d?"))items.put("mb Select-Slot "+id,"MultiBreak · "+cfg.suite.mbNames.get(id));
+        for(var kind:Settings.Kind.values())for(String id:cfg.listed(kind)){
+            String cmd=Rules.command(kind==Settings.Kind.HOMES?"home":kind==Settings.Kind.WARPS?"warp":"filter",id);
+            items.put(cmd,kind.title+" · "+id);
+        }
+        return items;
+    }
+    static boolean shortcut(int code){
+        var mod=Inventarmakros.instance;
+        if(mod==null||!mod.active())return false;
+        var mc=Minecraft.getInstance();
+        if(mc.gui.screen()!=null||mc.gui.overlay()!=null||mc.player==null||!mc.isWindowActive())return false;
+        String cmd=mod.settings.suite.keys.get(code);
+        if(cmd==null||!commands(mod.settings).containsKey(cmd))return false;
+        if(cmd.equals("@mix"))mod.mix.toggle();
+        else if(mc.player.chatAbilities().canSendCommands())mc.player.connection.sendCommand(cmd);
+        return true;
+    }
+}

@@ -48,6 +48,8 @@ public final class Inventarmakros implements ClientModInitializer {
     boolean inventoryChatFocused;
     final ServerToggles toggles=new ServerToggles();
     final FlightBalance flightBalance=new FlightBalance();
+    final Suite suite=new Suite(this);
+    final UpdateHint updates=new UpdateHint(this);
     final McMmoHud mmo=new McMmoHud(this);
     private String notification="";
     private long expires;
@@ -55,6 +57,7 @@ public final class Inventarmakros implements ClientModInitializer {
 
     @Override public void onInitializeClient() {
         instance=this;
+        updates.register();
         mix.register();
         mmo.register();
         inventories.register(this);
@@ -66,6 +69,7 @@ public final class Inventarmakros implements ClientModInitializer {
                 config();
                 connection=handler;
                 mmo.data.configure(settings,now());
+                suite.join();
             }
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler,client) -> clearSession());
@@ -79,6 +83,7 @@ public final class Inventarmakros implements ClientModInitializer {
         ScreenEvents.AFTER_INIT.register((client,screen,width,height) -> {
             if (!active()) return;
             inventories.restoreEnderCursor(client,screen);
+            suite.open(screen);
             // Items also work in containers where the macro rail is hidden. Draw dialogs last.
             if (screen instanceof ContainerAccessor inventory) {
                 ScreenEvents.afterExtract(screen).register((s,g,x,y,t) -> {
@@ -123,6 +128,7 @@ public final class Inventarmakros implements ClientModInitializer {
     }
 
     private void clearRequests() {
+        suite.reset();
         inventories.clear();
         toggles.reset();
         flightBalance.reset();
@@ -163,6 +169,8 @@ public final class Inventarmakros implements ClientModInitializer {
         if (message!=null && instance!=null && instance.active()) instance.mmo.message(message.getString());
     }
 
+    public static boolean shortcut(int code) { return Suite.shortcut(code); }
+
     public static boolean hideHud() {
         if (instance==null || instance.settings==null || !instance.settings.hideHud) return false;
         return visible(Minecraft.getInstance().gui.screen());
@@ -201,6 +209,7 @@ public final class Inventarmakros implements ClientModInitializer {
         if (!active()) return;
         long time=now();
         String command=raw.strip().replaceFirst("^/","");
+        suite.request(command,time);
         mmo.outgoing(command,time);
         toggles.outgoing(command);
         if (command.equalsIgnoreCase(FlightBalance.COMMAND)) flightBalance.takeQuery();
@@ -227,6 +236,7 @@ public final class Inventarmakros implements ClientModInitializer {
     private void incoming(Component msg) {
         long time=now();
         String text=msg.getString();
+        suite.message(text,time);
         toggles.message(text);
         flightBalance.flying(toggles.state(ServerToggles.FLY)==ServerToggles.State.ON,time);
         flightBalance.message(text,Minecraft.getInstance().getUser().getName(),time);
@@ -253,7 +263,7 @@ public final class Inventarmakros implements ClientModInitializer {
         }
     }
 
-    private static CompletableFuture<Suggestions> complete(ClientPacketListener handler,String input) {
+    static CompletableFuture<Suggestions> complete(ClientPacketListener handler,String input) {
         // The leading slash must remain part of the suggestion packet, but not the command root.
         StringReader reader=new StringReader(input);
         reader.skip();
@@ -302,6 +312,7 @@ public final class Inventarmakros implements ClientModInitializer {
         mix.tick(mc,false);
         long time=now();
         mmo.tick(mc,time);
+        suite.tick(mc,time);
         if (mc.player!=null && flightBalance.takeQuery() && mc.player.chatAbilities().canSendCommands())
             connection.sendCommand(FlightBalance.COMMAND);
         // Home discovery and interactive completions share the same server suggestion provider.

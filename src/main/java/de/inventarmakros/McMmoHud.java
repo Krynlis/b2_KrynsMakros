@@ -26,7 +26,9 @@ final class McMmoHud {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("inventarmakros","mcmmo"),(g,t)->{
             Minecraft mc=Minecraft.getInstance();
             if (!mod.active() || mc.player==null || mc.gui.screen()!=null || mc.gui.hud.isHidden()) return;
-            draw(g,mod.settings,data,defaultTop(mc),Inventarmakros.now());
+            var cfg=mod.settings;
+            var ui=new Ui(g,cfg.face.select(mc.font),-1,-1,PANEL,cfg.theme);
+            new Dashboard(mod,cfg,false).draw(g,ui,-1,-1,Inventarmakros.now());
         });
     }
 
@@ -79,13 +81,14 @@ final class McMmoHud {
         Settings cfg=mod.settings;
         if (mc.level==null || mc.player==null) return;
         data.expire(now);
-        if (now>=nextRead && (cfg.mcLevels || cfg.mcCooldowns)) {
+        if (now>=nextRead) {
             nextRead=now+250;
             Scoreboard board=mc.level.getScoreboard();
             PlayerTeam team=board.getPlayersTeam(mc.player.getScoreboardName());
             Objective objective=team==null?null:team.getColor().map(c->board.getDisplayObjective(c.displaySlot())).orElse(null);
             if (objective==null) objective=board.getDisplayObjective(DisplaySlot.SIDEBAR);
-            read(objective,now);
+            mod.suite.scoreboard(objective,now);
+            if(cfg.mcLevels||cfg.mcCooldowns)read(objective,now);
             if (cfg.mcLevels) readBars((BossBarsAccessor)mc.gui.hud.getBossOverlay());
             else observed.clear();
         }
@@ -290,6 +293,7 @@ final class McMmoHud {
         Integer total=data.levels.get(McMmo.POWER);
         ui.right(panel.part(w-52,1,46,12),total==null?"Level":"Σ "+total,TEXT,BODY);
         ui.fill(panel.part(5,13,w-10,1),BORDER);
+        ui.fill(panel.part(5,13,14,1),ACCENT);
         if (layout.columns()==2) ui.fill(panel.part(w/2,16,1,rows*line-1),BORDER);
         int i=0;
         for (String name:data.ordered(cfg.mcOrder)) {

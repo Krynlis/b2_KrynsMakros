@@ -44,6 +44,7 @@ final class FlightBalance {
         return Math.max(0,balanceMs-Math.max(0,now-anchorMs));
     }
 
+    long flyingSeconds(long now) { return !flying||balanceMs<0?-1:Math.ceilDiv(remaining(now),1000L); }
     String value(long now) {
         if (balanceMs<0) return "";
         long seconds=Math.ceilDiv(remaining(now),1000L);

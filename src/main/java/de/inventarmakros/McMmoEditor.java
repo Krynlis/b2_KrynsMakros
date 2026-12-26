@@ -59,6 +59,7 @@ final class McMmoEditor {
         frame=McMmoHud.Frame.of(width,height,top,count,preview.timers.size(),draft.mcScale,position);
     }
 
+    void sample(GuiGraphicsExtractor g,Ui ui){McMmoHud.paint(g,ui,draft,preview,frame,time);}
     Box bounds() { return frame.bounds(); }
 
     // The toolbox sits opposite the HUD. Hide it during a drag so every point is reachable.

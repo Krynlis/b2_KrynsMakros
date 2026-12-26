@@ -284,8 +284,15 @@ final class InventoryChat {
         Deque<FormattedCharSequence> lines=new ArrayDeque<>(rows);
         int seen=0;
         var visible=chat.inventarmakros$visible();
+        String previous=null;
         for (GuiMessage msg:chat.inventarmakros$messages()) {
             if (!visible.test(msg) || (!full && msg.source()==GuiMessageSource.PLAYER)) continue;
+            var prefs=mod.settings.suite;
+            if(prefs.ads||prefs.afk||prefs.duplicates){
+                String plain=msg.content().getString();
+                if(prefs.hidden(plain)||prefs.duplicates&&plain.equals(previous))continue;
+                previous=plain;
+            }
             var wrapped=cache.computeIfAbsent(msg,m -> wrap(font,m));
             for (int i=wrapped.size()-1;i>=0 && seen<offset+rows;i--) {
                 if (lines.size()==rows) lines.removeFirst();
@@ -299,12 +306,14 @@ final class InventoryChat {
         ui.rail(panel);
         int head=layout.heading();
         if (head>0) {
+            ui.fill(panel.part(1,1,panel.w()-2,head-2),0x0FFFFFFF);
             ui.title(panel.part(7,0,43,head),Icon.BUBBLE,"Chat");
             if (panel.w()>=129) {
                 ui.fit(panel.part(panel.w()-56,0,26,head),"Verlauf",MUTED,0.64f);
                 ui.badge(panel.part(panel.w()-25,(head-11)/2,19,11),"↑ ↓",false);
             }
             ui.fill(panel.part(7,head-1,panel.w()-14,1),BORDER);
+            ui.fill(panel.part(7,head-1,14,1),ACCENT);
         }
         if (!lines.isEmpty()) {
             var pose=g.pose();

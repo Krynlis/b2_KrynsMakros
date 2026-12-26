@@ -1265,7 +1265,144 @@ public final class Checks {
         eq("",data.query(210000));
     }
 
+    private static void updateChecks() throws Exception {
+        String tag="v2.10.0";
+        String json="""
+            {"tag_name":"v2.10.0","draft":false,"prerelease":false,
+             "assets":[{"name":"b2_KrynsMakros.jar","size":300,"state":"uploaded"},
+                       {"name":"b2_KrynsMakros-2.10.0+mc26.3.jar","size":300,"state":"uploaded"}]}
+            """;
+        String v="2.9.9+mc26.3";
+        eq(tag,UpdateHint.candidate(json,v,"26.3"));
+        eq("",UpdateHint.candidate(json,"2.10.0+mc26.3","26.3"));
+        eq("",UpdateHint.candidate(json,"3.0.0+mc26.3","26.3"));
+        eq("",UpdateHint.candidate(json,v,"26.4"));
+        eq("",UpdateHint.candidate(json.replace("uploaded","new"),v,"26.3"));
+        eq("",UpdateHint.candidate(json.replace("false","true"),v,"26.3"));
+        eq("",UpdateHint.candidate(json.replace(tag,"v2.10.0-rc1"),v,"26.3"));
+        eq("",UpdateHint.candidate("not json",v,"26.3"));
+        eq("",UpdateHint.candidate("{}",v,"26.3"));
+        var cfg=new Settings();
+        eq(true,UpdateHint.show(tag,"",cfg));
+        eq(false,UpdateHint.show(tag,tag,cfg));
+        eq(true,UpdateHint.show(tag,"",cfg.copy()));
+        cfg.skippedRelease=tag;
+        eq(false,UpdateHint.show(tag,"",cfg.copy()));
+        eq(true,UpdateHint.show("v2.11.0","",cfg.copy()));
+        cfg.updates=false;
+        eq(false,UpdateHint.show("v2.11.0","",cfg.copy()));
+        for(int w:new int[]{320,427,854,1920})for(int h:new int[]{240,321,462,1080}){
+            var b=UpdateHint.card(w,h);
+            eq(true,Math.abs(2*b.x()+b.w()-w)<=1&&Math.abs(2*b.y()+b.h()-h)<=1);
+            for(int i=0;i<3;i++){
+                var a=UpdateHint.action(b,i);
+                eq(true,b.has(a.x(),a.y())&&b.has(a.x()+a.w()-1,a.y()+a.h()-1));
+                if(i>0)eq(false,overlap(a,UpdateHint.action(b,i-1)));
+            }
+        }
+    }
+
+    private static void suiteChecks() throws Exception {
+        Settings cfg=new Settings();
+        var d=cfg.suite;
+        eq(1250,ToolMenu.volume("250 × 5"));
+        eq(120,ToolMenu.volume("4x5x6"));
+        eq(0,ToolMenu.volume("0"));
+        eq(0,ToolMenu.volume("9999999*9999999"));
+        var weights=new LinkedHashMap<String,Integer>();
+        weights.put("Kies",5900);
+        weights.put("Stein",2000);
+        weights.put("Andesit",MixPlan.AUTO);
+        weights.put("Bruchstein",MixPlan.AUTO);
+        for(int i=1;i<1000;i++){
+            var items=SuiteData.calculate(weights,i,Map.of("Stein",1000));
+            eq(i,items.stream().mapToInt(SuiteData.Material::need).sum());
+            eq(0,items.get(1).missing());
+            eq(true,Math.abs(items.get(2).need()-items.get(3).need())<=1);
+        }
+        eq(0,SuiteData.calculate(Map.of(),100,Map.of()).size());
+        eq(123456L,SuiteData.cents("1.234,56"));
+        eq(123456L,SuiteData.cents("1,234.56"));
+        eq(-1L,SuiteData.cents("-12"));
+        eq(100000L,SuiteData.cents("1.000"));
+        long time=System.currentTimeMillis();
+        eq(true,d.parse("Dein Kontostand beträgt 1.234,56 BT.",time,false));
+        eq(123456L,d.balance);
+        eq(false,d.parse("Guthaben: 1.234,56 BT",time,false));
+        eq(true,d.parse("Kontostand: 1.334,56 BT",time,false));
+        eq(true,d.parse("Balance: 1300 BT",time,false));
+        eq(2,d.ledger.size());
+        eq(10000L,d.total(java.time.LocalDate.now(),true));
+        eq(-3456L,d.total(java.time.LocalDate.now(),false));
+        eq(false,d.parse("Alex: Guthaben: 14 BT",time,false));
+        eq(true,d.parse("Du bist nun Level 7 in Miner.",time,false));
+        eq(7,d.jobs.get("Miner"));
+        eq(false,d.parse("Server: 7/8",time,false));
+        eq(true,d.parse("Froschfabrik: 42/64",time,true));
+        eq(false,d.parse("Froschfabrik: 42/64",time,true));
+        eq(42,d.quests.get("Froschfabrik").done());
+        eq(true,d.parse("Du hast die Quest Froschfabrik abgeschlossen!",time,false));
+        eq(time+86400000L,d.quests.get("Froschfabrik").ready());
+        eq(false,d.progress("Test",15,3));
+        eq(true,Suite.MB_STATE.matcher("[MultiBreak] Die Funktion ist nun aktiviert (2x2x1).").matches());
+        eq(true,Suite.MB_STATE.matcher("[MultiBreak] Die Funktion ist nun deaktiviert.").matches());
+        eq(false,Suite.MB_STATE.matcher("[MultiBreak] Der Filter wurde aktiviert.").matches());
+        var vote=Suite.VOTE.matcher("[Vote] Danke an Player für den Vote auf minecraft-server.eu!");
+        eq(true,vote.matches());
+        var today=java.time.LocalDate.now();
+        d.markVote("Test",vote.group(1),vote.group(2),today);
+        eq(0,d.votes.size());
+        d.markVote("Player",vote.group(1),vote.group(2),today);
+        eq(Set.of("minecraft-server.eu"),d.votes);
+        d.day(today.plusDays(1));eq(0,d.votes.size());
+        d.ads=d.afk=true;
+        eq(true,d.hidden("[Werbung] Beispiel"));
+        eq(true,d.hidden("* Alex ist wieder da."));
+        eq(false,d.hidden("Alex: [Werbung] Beispiel"));
+        cfg.homes.addAll(List.of("bed","Mine"));
+        d.favorites.add(SuiteData.favorite(Settings.Kind.HOMES,"mine"));
+        eq(List.of("Mine","bed"),cfg.ordered(Settings.Kind.HOMES));
+        eq("Homes · Mine",Suite.commands(cfg).get("home Mine"));
+        eq(true,Suite.commands(cfg).containsKey("mb Toggle"));
+        eq(0,Dashboard.snap(3,60,320,List.of(),true));
+        eq(260,Dashboard.snap(258,60,320,List.of(),true));
+        eq(133,Dashboard.snap(135,60,320,List.of(new Ui.Box(100,20,30,30)),true));
+        cfg.mcScale=140;cfg.mcOpacity=45;
+        var pos=new McMmoHud.Position(0.13,0.5);
+        cfg.mcPosition=pos;
+        d.switchProfile(cfg,3);
+        eq(false,d.tile("mcMMO").visible());
+        eq(true,d.tile("Finanzen").visible());
+        d.put("Finanzen",new SuiteData.Tile(true,90,35,pos));
+        d.switchProfile(cfg,0);
+        eq(pos,cfg.mcPosition);eq(140,cfg.mcScale);eq(45,cfg.mcOpacity);
+        eq(false,d.tile("Finanzen").visible());
+        d.stores.put("overworld · 1 2 3",new SuiteData.Store(time,Map.of("minecraft:gravel",17)));
+        d.shopping.put("Weg",Map.of("minecraft:stone",55));
+        d.keys.put(23,"mb Toggle");
+        var tmp=Files.createTempDirectory("kryns-v2");
+        Path file=tmp.resolve("upgrade.json");
+        try {
+            cfg.save(file);
+            var saved=Settings.load(file);
+            eq(cfg.suite.layouts,saved.suite.layouts);
+            eq(cfg.suite.keys,saved.suite.keys);
+            eq(cfg.suite.ledger,saved.suite.ledger);
+            eq(cfg.suite.shopping,saved.suite.shopping);
+            eq(cfg.suite.stores,saved.suite.stores);
+            eq(cfg.suite.quests,saved.suite.quests);
+            saved.suite.switchProfile(saved,3);
+            eq(90,saved.suite.tile("Finanzen").zoom());
+            Files.writeString(file,"{\"homes\":[\"bed\"],\"mcScale\":115,\"mcOpacity\":70}");
+            var old=Settings.load(file);
+            eq(115,old.mcScale);eq(70,old.mcOpacity);eq("bed",old.homes.getFirst());
+            eq(true,old.suite.tile("mcMMO").visible());
+        } finally {Files.deleteIfExists(file);Files.deleteIfExists(tmp);}
+    }
+
     public static void main(String[] args) throws Exception {
+        suiteChecks();
+        updateChecks();
         mcMmo();
         mcMmoBars();
         mcMmoScaling();

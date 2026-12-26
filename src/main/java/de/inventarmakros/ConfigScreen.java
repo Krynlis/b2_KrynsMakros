@@ -23,6 +23,9 @@ final class ConfigScreen extends Screen {
     private Links links;
     private ThemeMenu themes;
     private McMmoEditor placement;
+    private Dashboard dashboard;
+    private Box updateSwitch(){return card.control(122,6,82);}
+    private Box hudEdit(){return card.control(208,6,87);}
     private EditBox field;
     private String error="";
     private double wheel;
@@ -201,6 +204,7 @@ final class ConfigScreen extends Screen {
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta) {
         Theme preview=themes==null?draft.theme:themes.palette(draft.theme);
         Ui ui=new Ui(g,draft.face.select(font),themes==null?mx:-1,themes==null?my:-1,PANEL,preview);
+        if(dashboard!=null){dashboard.draw(g,ui,mx,my,Inventarmakros.now());return;}
         if (placement!=null) {
             if (minecraft.level==null) g.fillGradient(0,0,width,height,0xFF37424A,0xFF172027);
             else g.fill(0,0,width,height,0x40000000);
@@ -209,8 +213,9 @@ final class ConfigScreen extends Screen {
         }
         ui.dialog(card,194);
         ui.logo(card.x()+7,card.y()+2);
-        ui.heading(card.part(31,2,185,20),"Kryn´s Makros");
-        ui.caption(card.part(224,2,76,20),"BlocksTal.de",MUTED);
+        ui.heading(card.part(31,2,88,20),"Kryn´s Makros 2.0");
+        ui.setting(updateSwitch(),"Updates",draft.updates);
+        ui.button(hudEdit(),"HUD bearbeiten");
         for (int i=0;i<TABS.length;i++) ui.choice(tab(i),TABS[i],i==tab);
         String info="Nur auf BlocksTal.de aktiv";
         if (tab==0) {
@@ -311,6 +316,13 @@ final class ConfigScreen extends Screen {
         if (!MacroInput.left(e)) return false;
         double x=e.x(),y=e.y();
         focused=dragging=null;
+        if(dashboard!=null){if(dashboard.click(x,y))dashboard=null;return true;}
+        if(placement==null&&themes==null&&updateSwitch().has(x,y)){
+            stopEditing();draft.updates=!draft.updates;return true;
+        }
+        if(placement==null&&themes==null&&hudEdit().has(x,y)){
+            stopEditing();dashboard=new Dashboard(mod,draft,true);return true;
+        }
         if (placement!=null) {
             if (placement.click(x,y)) placement=null;
             return true;
@@ -340,6 +352,9 @@ final class ConfigScreen extends Screen {
             draft.warps=new ArrayList<>(mod.config().warps);
             draft.skillLevels=new LinkedHashMap<>(mod.config().skillLevels);
             draft.skillProgress=new LinkedHashMap<>(mod.config().skillProgress);
+            var latest=mod.config().copy().suite;
+            latest.layouts=draft.suite.layouts;
+            draft.suite=latest;
             if (mod.save(draft)) onClose();
             else error="Speichern fehlgeschlagen. Siehe Log.";
             return true;
@@ -377,6 +392,7 @@ final class ConfigScreen extends Screen {
     }
 
     @Override public boolean mouseDragged(MouseButtonEvent e,double dx,double dy) {
+        if(dashboard!=null){dashboard.drag(e.x(),e.y());return true;}
         if (placement!=null) {
             if (MacroInput.left(e)) placement.drag(e.x(),e.y());
             return true;
@@ -385,6 +401,7 @@ final class ConfigScreen extends Screen {
         return field!=null && field.mouseDragged(e,dx,dy);
     }
     @Override public boolean mouseReleased(MouseButtonEvent e) {
+        if(dashboard!=null){dashboard.release();return true;}
         if (placement!=null) {
             if (MacroInput.left(e)) placement.release(e.x(),e.y());
             return true;
@@ -393,7 +410,7 @@ final class ConfigScreen extends Screen {
         return field!=null && field.mouseReleased(e);
     }
     @Override public boolean mouseScrolled(double x,double y,double dx,double dy) {
-        if (themes!=null || placement!=null) return true;
+        if (dashboard!=null || themes!=null || placement!=null) return true;
         for (Slider s:sliders()) if (control(s).has(x,y)) {
             focused=s;
             s.step(draft,(int)Math.signum(dy));
@@ -410,6 +427,7 @@ final class ConfigScreen extends Screen {
         return true;
     }
     @Override public boolean keyPressed(KeyEvent key) {
+        if(dashboard!=null){if(key.isEscape()||key.isConfirmation())dashboard=null;return true;}
         if (placement!=null) {
             if (placement.key(key)) placement=null;
             return true;
