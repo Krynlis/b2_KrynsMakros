@@ -27,6 +27,18 @@ public final class Checks {
     }
 
     private static void weather() throws Exception {
+        // Two separate flakes, one crossing the left/right boundary of the repeating tile.
+        int[] pixels=new int[16*16];
+        for(int y=7;y<=8;y++) for(int x:new int[]{15,0,7,8}) pixels[y*16+x]=0xFF2266CC;
+        eq(pixels,WeatherSprites.shrink(pixels,16,16,1f).pixels());
+        eq(true,Arrays.stream(WeatherSprites.shrink(pixels,16,16,0f).pixels()).allMatch(p->p==0));
+        var half=WeatherSprites.shrink(pixels,16,16,0.5f);
+        int w=half.width(),h=half.height();
+        for(int y=0;y<h;y++) for(int x=0;x<w;x++){
+            double u=(x+0.5)*16/w,v=(y+0.5)*16/h;
+            boolean flake=Math.abs(v-8)<0.5 && (Math.abs(u-8)<0.5 || u<0.5 || u>15.5);
+            eq(flake?0xFF2266CC:0,half.pixels()[y*w+x]);
+        }
         Path file=Files.createTempFile("weather-settings-", ".json");
         try {
             Files.writeString(file,"{}");
