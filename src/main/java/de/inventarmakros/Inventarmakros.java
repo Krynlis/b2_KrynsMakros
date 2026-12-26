@@ -46,6 +46,7 @@ public final class Inventarmakros implements ClientModInitializer {
     private long nextHomeCheck, lastLookup=-10000, lookupId;
     private boolean readOnly, deletingLast;
     boolean inventoryChatFocused;
+    InventoryChat recentChat;
     final ServerToggles toggles=new ServerToggles();
     final FlightBalance flightBalance=new FlightBalance();
     private final QuietReplies replies=new QuietReplies();
@@ -148,6 +149,7 @@ public final class Inventarmakros implements ClientModInitializer {
 
     private void clearSession() {
         clearRequests();
+        recentChat=null;
         SharpText.clear();
         mix.reset();
         inventoryChatFocused=false;

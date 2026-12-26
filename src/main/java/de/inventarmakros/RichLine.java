@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.FormattedCharSink;
 
-/** The text and visible formatting of a line, without chat metadata or click actions. */
+/** Wrapped text. Keep interactive runs only for the open world chat. */
 record RichLine(String text,List<Run> runs) implements FormattedCharSequence {
     record Run(int start,Style style) {}
     private static final List<Run> PLAIN=List.of(new Run(0,Style.EMPTY));
@@ -24,6 +24,10 @@ record RichLine(String text,List<Run> runs) implements FormattedCharSequence {
     private static final Font UNICODE=new Font(Font.DIALOG,Font.PLAIN,1);
 
     static RichLine read(FormattedCharSequence sequence) {
+        return read(sequence,false);
+    }
+
+    static RichLine read(FormattedCharSequence sequence,boolean interactive) {
         var text=new StringBuilder();
         var runs=new ArrayList<Run>();
         sequence.accept(new FormattedCharSink() {
@@ -31,7 +35,7 @@ record RichLine(String text,List<Run> runs) implements FormattedCharSequence {
             @Override public boolean accept(int index,Style style,int cp) {
                 if (cp=='\r') return true;
                 if (style!=last) {
-                    var visible=Style.EMPTY.withColor(style.getColor()).withBold(style.isBold())
+                    var visible=interactive?style:Style.EMPTY.withColor(style.getColor()).withBold(style.isBold())
                         .withItalic(style.isItalic()).withUnderlined(style.isUnderlined())
                         .withStrikethrough(style.isStrikethrough());
                     if (runs.isEmpty() || !runs.getLast().style.equals(visible)) runs.add(new Run(text.length(),visible));
@@ -53,6 +57,20 @@ record RichLine(String text,List<Run> runs) implements FormattedCharSequence {
             i+=Character.charCount(cp);
         }
         return true;
+    }
+
+    Style styleAt(Font font,float size,int width,float x) {
+        if (text.isBlank() || x<0 || x>=width) return null;
+        TextLayout layout=layout(font,size,0xFFFFFF);
+        var bounds=layout.getBounds();
+        double left=Math.min(0,bounds.getMinX());
+        double right=Math.max(layout.getVisibleAdvance(),bounds.getMaxX());
+        double scale=Math.min(1,(width-1)/Math.max(1,right-left));
+        float local=(float)((x-0.5)/scale+left);
+        if (local<0 || local>=layout.getVisibleAdvance()) return null;
+        int index=layout.hitTestChar(local,0).getCharIndex();
+        for (int i=runs.size()-1;i>=0;i--) if (runs.get(i).start<=index) return runs.get(i).style;
+        return null;
     }
 
     private RichLine part(int first,int end) {

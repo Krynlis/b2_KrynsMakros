@@ -26,6 +26,7 @@ final class Panel {
     private ConfigScreen config;
     private final Links links;
     private final Box footer,hub,multi;
+    private final OverlayLayout.Pets pets;
     private InventoryChat chat;
     private Section homes,warps,filters;
     private List<Section> sections;
@@ -41,11 +42,12 @@ final class Panel {
         this.screen=screen;
         this.mod=mod;
         layout=Inventarmakros.layout(screen);
+        pets=layout.pets(screen.height);
         int center=screen.width/2, bottom=screen.height;
         layoutContent();
         links=controls.links();
         int barY=layout.grouped()?5:14;
-        int left=layout.grouped()?0:layout.toolsWidth()+2;
+        int left=layout.grouped()?pets.rail().w()+5:pets.menu().x()+pets.menu().w()+GAP;
         int right=screen.width-layout.rightWidth()-2;
         int span=Math.min(170,right-left), start=Math.clamp(center-span/2,left,right-span);
         hub=new Box(start,barY,span/2-4,BUTTON_H);
@@ -272,6 +274,7 @@ final class Panel {
     }
 
     private boolean hit(double x,double y) {
+        if(pets.menu().has(x,y)||pets.at(x,y)!=null)return true;
         if(hub.has(x,y)||multi.has(x,y)||controls.settings().has(x,y))return true;
         if (controls.mixSwitch().has(x,y)) return true;
         if (links.themes().has(x,y) || links.at(x,y)!=null) return true;
@@ -337,10 +340,11 @@ final class Panel {
         drawMix(ui,mx,my);
         ui.buttonBase(hub);
         for(int i=0;i<4;i++)ui.rounded(hub.part(5+(i%2)*5,2+(i/2)*5,3,3),ACCENT);
-        ui.fit(hub.part(18,0,hub.w()-21,hub.h()),"Übersicht",TEXT,BODY);
+        if(hub.w()>=45)ui.fit(hub.part(18,0,hub.w()-21,hub.h()),"Übersicht",TEXT,BODY);
         ui.switchKey(multi,Icon.PICK,"MultiBreak","",mod.suite.mb);
         if(ui.over(multi))hint="MultiBreak   Rechtsklick · Fläche und Filter";
         if(ui.over(hub))hint="Werkzeuge und Profile   Rechtsklick · HUD";
+        drawPets(ui);
         chat.draw(ui,g,font,mx,my,delta);
         boolean enabled=editor==null && mixEditor==null && popup==null && sorting==null && drag==null;
         ui.settingsButton(controls.settings(),enabled);
@@ -385,8 +389,29 @@ final class Panel {
         }
     }
 
+    private void drawPets(Ui ui) {
+        var rail=pets.rail();
+        if (rail!=null) {
+            ui.rail(rail);
+            int pad=OverlayLayout.metrics(screen.height).pad();
+            ui.fit(rail.part(pad, pad,64,BUTTON_H),"MyPet",ACCENT,TITLE);
+            for (var pet:pets.actions()) {
+                ui.key(pet,"");
+                if (ui.over(pet.box())) hint="/"+pet.command()+"   Rechtsklick · MyPet";
+            }
+        }
+        ui.button(pets.menu(),rail==null?"MyPet":"Mehr");
+        if (ui.over(pets.menu())) hint="MyPet · Lager, Skilltree und Shop";
+    }
+
     private void click(MouseButtonEvent e) {
         if (editor!=null) { editor.click(e); return; }
+        var pet=pets.at(e.x(),e.y());
+        if (pets.menu().has(e.x(),e.y()) || pet!=null) {
+            if (MacroInput.right(e) || pet==null && MacroInput.left(e)) popup=new ToolMenu(mod,screen,10);
+            else if (MacroInput.left(e)) mod.submit(screen,pet.command());
+            return;
+        }
         if(hub.has(e.x(),e.y())){popup=new ToolMenu(mod,screen,MacroInput.right(e)?12:-1);return;}
         if(multi.has(e.x(),e.y())){
             if(MacroInput.right(e))popup=new ToolMenu(mod,screen,1);

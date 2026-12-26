@@ -9,6 +9,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.inventory.AnvilScreen;
 import net.minecraft.client.input.*;
 import net.minecraft.client.multiplayer.chat.*;
@@ -21,7 +22,7 @@ import org.apache.commons.lang3.StringUtils;
 import static de.inventarmakros.Ui.*;
 
 /** A screen-local view of Minecraft's chat. No second message history or saved drafts. */
-final class InventoryChat {
+public final class InventoryChat {
     private final Minecraft mc=Minecraft.getInstance();
     private final Inventarmakros mod;
     private final Screen screen;
@@ -51,13 +52,125 @@ final class InventoryChat {
         rows=layout.rows();
     }
 
+    // ChatScreen keeps ownership of the input, responder, history, draft, restrictions
+    // and Brigadier provider. Only map its widgets into the inventory chat layout.
+    private boolean worldChat,selecting;
+    private final Map<Box,FormattedCharSequence> visibleLines=new HashMap<>();
+
+    private static boolean reworked() {
+        var mod=Inventarmakros.instance;
+        return mod!=null && mod.active() && mod.settings.suite.reworkChat;
+    }
+
+    public static Font chatFont(Screen screen,Font vanilla) {
+        return screen.getClass()==ChatScreen.class && reworked()
+            ?Inventarmakros.instance.settings.face.select(Minecraft.getInstance().font):vanilla;
+    }
+
+    public static InventoryChat bind(Screen screen,EditBox input,CommandSuggestions suggestions) {
+        if (screen.getClass()!=ChatScreen.class || !reworked()) return null;
+        var mod=Inventarmakros.instance;
+        var cfg=mod.settings;
+        var layout=OverlayLayout.Chat.of(Math.min(232,screen.width),screen.height,0,cfg.chatScale,cfg.chatLines);
+        var view=new InventoryChat(mod,screen,layout);
+        view.worldChat=true;
+        view.field=input;
+        view.suggestions=suggestions;
+        view.focused=true;
+        input.setWidth(layout.fieldWidth());
+        input.setPosition(layout.anchorX(),layout.anchorY(false)-4);
+        input.setTextShadow(false);
+        input.setTextColor(TEXT);
+        input.setCursorPosition(input.getCursorPosition());
+        return view;
+    }
+
+    public static boolean drawRecent(GuiGraphicsExtractor graphics) {
+        var mc=Minecraft.getInstance();
+        if (!reworked()) return false;
+        if (mc.gui.screen()!=null) return mc.gui.screen().getClass()==ChatScreen.class;
+        var messages=((ChatAccessor)mc.gui.hud.getChat()).inventarmakros$messages();
+        if (messages.isEmpty() || mc.gui.hud.getGuiTicks()-messages.getFirst().addedTime()>=200) return true;
+        var mod=Inventarmakros.instance;
+        int w=mc.getWindow().getGuiScaledWidth(),h=mc.getWindow().getGuiScaledHeight();
+        var cfg=mod.settings;
+        var layout=OverlayLayout.Chat.of(Math.min(232,w),h-24,0,cfg.chatScale,cfg.chatLines);
+        if (mod.recentChat==null || !mod.recentChat.layout.equals(layout))
+            mod.recentChat=new InventoryChat(mod,null,layout);
+        mod.recentChat.drawWorld(graphics,-1,-1,0);
+        return true;
+    }
+
+    public void drawWorld(GuiGraphicsExtractor g,int mx,int my,float delta) {
+        var cfg=mod.settings;
+        var font=cfg.face.select(mc.font);
+        draw(new Ui(g,font,mx,my,cfg.panelColor(),cfg.theme),g,font,mx,my,delta);
+    }
+
+    public Style styleAt(double x,double y) {
+        if (suggestions.isVisible()) return null;
+        for (var entry:visibleLines.entrySet()) {
+            var box=entry.getKey();
+            if (!box.has(x,y)) continue;
+            float dx=(float)(x-box.x());
+            var line=entry.getValue();
+            if (line instanceof RichLine rich) {
+                if (rich.runs().stream().noneMatch(r->r.style().getClickEvent()!=null ||
+                    r.style().getHoverEvent()!=null || r.style().getInsertion()!=null)) return null;
+                try {
+                    var face=MacroFonts.outline(wrappedFont);
+                    if (face!=null) return rich.styleAt(face,layout.textScale()*wrappedScale*11.6f,
+                        box.w()*wrappedScale,dx*wrappedScale);
+                } catch (Exception | LinkageError | java.awt.AWTError ex) {
+                    // The local typeface may be unavailable after a resource reload.
+                    return null;
+                }
+            }
+            var finder=new net.minecraft.client.gui.ActiveTextCollector.ClickableStyleFinder(
+                wrappedFont,(int)(dx/layout.textScale()),1);
+            finder.accept(0,0,line);
+            return finder.result();
+        }
+        return null;
+    }
+
+    public boolean worldClick(MouseButtonEvent e,boolean twice) {
+        selecting=false;
+        if (suggestions.mouseClicked(widgetEvent(e,true))) return true;
+        if (!MacroInput.left(e)) return false;
+        if (send.has(e.x(),e.y())) return screen.keyPressed(new KeyEvent(InputConstants.KEY_RETURN,0,0));
+        if (!input.has(e.x(),e.y())) return false;
+        var click=widgetEvent(e,false);
+        selecting=field.mouseClicked(new MouseButtonEvent(
+            Math.clamp(click.x(),field.getX(),field.getX()+field.getWidth()-1),
+            field.getY()+4,click.buttonInfo()),twice);
+        return true;
+    }
+
+    public boolean worldDrag(MouseButtonEvent e,double dx,double dy) {
+        if (selecting) drag(e,dx,dy);
+        return selecting;
+    }
+
+    public boolean page(KeyEvent e) {
+        if (e.key()!=InputConstants.KEY_PAGEUP && e.key()!=InputConstants.KEY_PAGEDOWN) return false;
+        int step=Math.max(1,rows-1);
+        offset=Math.clamp(offset+(e.key()==InputConstants.KEY_PAGEUP?step:-step),0,10000);
+        return true;
+    }
+
+    public void worldScroll(double dy) {
+        dy=Math.clamp(dy,-1.0,1.0);
+        if (!suggestions.mouseScrolled(dy)) scrollLines(mc.hasShiftDown()?dy:dy*7);
+    }
+
     String draft(){return field==null?draft:field.getValue();}
     void restoreDraft(String text){draft=text;}
 
     int width() { return history.w(); }
     boolean focused() { return focused; }
     boolean enabled() {
-        return !mc.gui.hud.isHidden() && mc.options.chatVisibility().get()!=ChatVisiblity.HIDDEN;
+        return (worldChat || !mc.gui.hud.isHidden()) && mc.options.chatVisibility().get()!=ChatVisiblity.HIDDEN;
     }
     boolean hit(double x,double y) {
         return enabled() && (input.has(x,y) || send.has(x,y));
@@ -170,10 +283,7 @@ final class InventoryChat {
                 finally { recalling=false; }
             }
         } else if (e.isConfirmation()) submit();
-        else if (e.key()==InputConstants.KEY_PAGEUP || e.key()==InputConstants.KEY_PAGEDOWN) {
-            int page=Math.max(1,rows-1);
-            offset=Math.clamp(offset+(e.key()==InputConstants.KEY_PAGEUP?page:-page),0,10000);
-        } else field.keyPressed(e);
+        else if (!page(e)) field.keyPressed(e);
         return true;
     }
     boolean keyReleased(KeyEvent e) {
@@ -216,11 +326,15 @@ final class InventoryChat {
     boolean scroll(double x,double y,double dy) {
         if (!enabled() || !history.has(x,y)) return false;
         if (focused && suggestions.isVisible() && suggestions.mouseScrolled(Math.clamp(dy,-1.0,1.0))) return true;
+        scrollLines(dy);
+        return true;
+    }
+
+    private void scrollLines(double dy) {
         wheel+=dy;
         int steps=(int)wheel;
         wheel-=steps;
         offset=Math.clamp((long)offset+steps,0,10000);
-        return true;
     }
 
     // Soften the vanilla chat palette in this view only. Keep custom RGB and all other styles.
@@ -248,7 +362,7 @@ final class InventoryChat {
     private List<FormattedCharSequence> wrap(Font font,GuiMessage message) {
         int width=history.w()-16;
         var result=SharpText.wrap(font,tinted(sink ->
-            StringDecomposer.iterateFormatted(message.content(),Style.EMPTY,sink)),width,layout.textScale());
+            StringDecomposer.iterateFormatted(message.content(),Style.EMPTY,sink)),width,layout.textScale(),worldChat);
         if (result!=null) return result;
         return font.split(message.content(),(int)(width/layout.textScale())).stream().map(this::tinted).toList();
     }
@@ -260,7 +374,8 @@ final class InventoryChat {
         int shift=completions?layout.suggestionShift(screen.height):0;
         int mouseX=(int)Math.floor(layout.widgetX(mx));
         int mouseY=(int)Math.floor(layout.widgetY(my,completions,screen.height));
-        g.enableScissor(clip.x(),clip.y(),clip.x()+clip.w(),clip.y()+clip.h());
+        boolean clipped=!worldChat || !completions;
+        if (clipped) g.enableScissor(clip.x(),clip.y(),clip.x()+clip.w(),clip.y()+clip.h());
         var pose=g.pose();
         pose.pushMatrix();
         try {
@@ -269,12 +384,14 @@ final class InventoryChat {
             else field.extractRenderState(g,mouseX,mouseY,delta);
         } finally {
             pose.popMatrix();
-            g.disableScissor();
+            if (clipped) g.disableScissor();
         }
     }
 
     void draw(Ui ui,GuiGraphicsExtractor g,Font font,int mx,int my,float delta) {
-        if (!enabled()) { if (focused) blur(); return; }
+        boolean passive=screen==null;
+        if (!enabled() && !worldChat) { if (focused) blur(); return; }
+        if (worldChat) visibleLines.clear();
         int scale=mc.getWindow().getGuiScale();
         if (font!=wrappedFont || scale!=wrappedScale || cache.size()>100) {
             cache.clear();
@@ -291,6 +408,7 @@ final class InventoryChat {
         var visible=chat.inventarmakros$visible();
         String previous=null;
         for (GuiMessage msg:chat.inventarmakros$messages()) {
+            if (passive && mc.gui.hud.getGuiTicks()-msg.addedTime()>=200) continue;
             if (!visible.test(msg) || (!full && msg.source()==GuiMessageSource.PLAYER)) continue;
             var prefs=mod.settings.suite;
             if(prefs.ads||prefs.afk||prefs.duplicates){
@@ -307,9 +425,14 @@ final class InventoryChat {
             if (seen==offset+rows) break;
         }
         offset=Math.max(0,seen-rows);
+        if (passive && lines.isEmpty()) return;
         Box panel=layout.panel();
+        if (passive) {
+            int height=lines.size()*layout.lineHeight()+5;
+            panel=new Box(0,input.y()-height,history.w(),height);
+        }
         ui.rail(panel);
-        int head=layout.heading();
+        int head=passive?0:layout.heading();
         if (head>0) {
             ui.fill(panel.part(1,1,panel.w()-2,head-2),0x0FFFFFFF);
             ui.title(panel.part(7,0,43,head),Icon.BUBBLE,"Chat");
@@ -325,6 +448,7 @@ final class InventoryChat {
             int y=input.y()-layout.lineHeight()-2;
             for (var line:lines) {
                 var box=new Box(7,y,history.w()-16,layout.lineHeight());
+                if (worldChat) visibleLines.put(box,line);
                 y-=layout.lineHeight();
                 if (line instanceof RichLine rich && SharpText.chat(g,font,box,rich,layout.textScale())) continue;
                 pose.pushMatrix();
@@ -335,6 +459,7 @@ final class InventoryChat {
             }
             if (offset>0) ui.fill(history.part(history.w()-3,2,1,history.h()-4),ACCENT);
         }
+        if (passive) return;
         ui.dialogInput(input,focused);
         if (focused) {
             drawWidget(g,mx,my,delta,false);
@@ -356,7 +481,7 @@ final class InventoryChat {
             ui.fill(note,INPUT);
             ui.center(note,error,RED);
         } else if (focused) {
-            // Keep long usage hints and server-provided names out of the item slots.
+            // Only the inventory needs clipping to keep long suggestions out of item slots.
             g.nextStratum();
             drawWidget(g,mx,my,delta,true);
         }

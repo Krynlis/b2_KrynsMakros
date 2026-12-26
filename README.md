@@ -5,7 +5,7 @@
 ![Spielansicht im Theme Kontrast mit Quests links, mcMMO in Serverreihenfolge rechts und Guthaben unten rechts](docs/Vorschau-HUD.png)
 
 <p align="center">
-  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.1.7/b2_KrynsMakros-2.1.7%2Bmc26.3.jar"><img src="docs/download-2.1.7.svg" width="384" alt="JAR herunterladen · v2.1.7"></a>
+  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.1.8/b2_KrynsMakros-2.1.8%2Bmc26.3.jar"><img src="docs/download-2.1.8.svg" width="384" alt="JAR herunterladen · v2.1.8"></a>
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
   <a href="https://github.com/sponsors/Krynlis" title="Krynlis auf GitHub Sponsors unterstützen"><img src="docs/spenden.svg" width="102" alt="Für Krynlis auf GitHub spenden"></a>
 </p>
 
-[Fabric Loader](https://fabricmc.net/use/installer/) · [Fabric API](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) · [Mod Menu (optional)](https://modrinth.com/mod/modmenu/version/21.0.3) · [b2_KrynsMakros-2.1.7+mc26.3.jar](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.1.7/b2_KrynsMakros-2.1.7%2Bmc26.3.jar)
+[Fabric Loader](https://fabricmc.net/use/installer/) · [Fabric API](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) · [Mod Menu (optional)](https://modrinth.com/mod/modmenu/version/21.0.3) · [b2_KrynsMakros-2.1.8+mc26.3.jar](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.1.8/b2_KrynsMakros-2.1.8%2Bmc26.3.jar)
 
 <details>
 <summary><strong>Weitere Screenshots</strong> · Inventar, Übersicht, Themes und Einstellungen</summary>
@@ -52,6 +52,7 @@ BlocksTal nennt einzelne Mod-Arten und Serverbefehle. Eine ausdrückliche Freiga
 | • [Phoenix vor dem Spielerkopf in der Tab-Liste](docs/Bedienung.md#phoenix-in-der-tab-liste) · freiwillig | [Optische Anpassungen][mods] |
 | • Anzeigenamen, Drag-and-drop, Listen zurücksetzen | [Inventar und Sortierung][mods] |
 | • Inventarchat, Verlauf, Tab-Vervollständigung | [Chat Patches][mods] |
+| • [Rework Chat](docs/Bedienung.md#rework-chat) · Inventarstil im Spielchat, standardmäßig aus | [Chat Patches][mods] |
 | • Werbung, Wiederholungen und Makroantworten lokal ausblenden | [Chat Patches][mods] |
 | • **Makros** · Buttons, Schalter und Alt-Tastenkürzel | [Makro-Keybinds][mods] |
 | • Homes setzen, löschen und ansteuern | [Einverständnis auf fremden Grundstücken][regeln] |
@@ -76,7 +77,7 @@ BlocksTal nennt einzelne Mod-Arten und Serverbefehle. Eine ausdrückliche Freiga
 | • Spezialrezepte nachschlagen | [Eigene Rezepte][rezepte] |
 | • **Handel** · Shopsuche auf Deutsch und Englisch, Preisvergleich | [ChestShop][shops] |
 | • Einkaufslisten, Kontoverlauf und Sparziele | [Handelsregeln][regeln] |
-| • **Spielwelt** · MyPet rufen und Inventar öffnen | [MyPet][pet] |
+| • **Spielwelt** · [MyPet-Schnellzugriff](docs/Bedienung.md#mypet) · Rufen, Wegschicken, Status, Inventar | [MyPet][pet] |
 | • Grundstücksinformationen und Rechte | [Grundstücksregeln][regeln] |
 | • Karte, Vote-Links und Erinnerungen | [Serverbefehle][befehle] |
 | • Updates, Changelog, Fehlermeldungen und freiwillige Spenden | [Kein Echtgeldhandel][regeln] |

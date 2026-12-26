@@ -112,7 +112,7 @@ Klicke unten rechts auf die **Palette links neben dem GitHub-Logo**. Wähle eine
 
 Die Symbole übernehmen schon in der Vorschau die Akzentfarbe des gewählten Themes. Wenn du mit der Maus über einen Button fährst, wird sein Symbol heller. **Klassisch** verwendet Mint, **IcePhoenix** Eisblau und **Kontrast** Gelb. In **Graustufen** erkennst du **An** und **Aus** an der Beschriftung und der Stellung des Schalters. Die eingestellte Deckkraft bleibt beim Wechsel erhalten.
 
-Unter **Allgemein → Schriftart** wählst du die Schrift für die gesamte Mod. Inventarchat, Befehlsvorschläge, Eingabefelder, Listen und Menüs verwenden geglättete Buchstaben in Bildschirmauflösung. Der Inventarchat behält Farben und Hervorhebungen bei und bricht die Zeilen passend zur Schrift um. Die Schrift im normalen Minecraft-Chat bleibt unverändert.
+Unter **Allgemein → Schriftart** wählst du die Schrift für die gesamte Mod. Inventarchat, Befehlsvorschläge, Eingabefelder, Listen und Menüs verwenden geglättete Buchstaben in Bildschirmauflösung. Der Inventarchat behält Farben und Hervorhebungen bei und bricht die Zeilen passend zur Schrift um. Mit **Rework Chat** gilt die gewählte Schrift auf BlocksTal auch im Spielchat.
 
 ## Schalter und Menüs
 
@@ -180,6 +180,18 @@ Die Prozentwerte sind Wahrscheinlichkeiten. Bei einem kurzen Weg können die tat
 Die Materialliste hat keine feste Obergrenze. Zum Bauen müssen alle gewählten Sorten gleichzeitig in den 27 Hauptinventarplätzen und dem markierten Slot verfügbar sein. Die anderen acht Hotbar-Slots, Nebenhand, Rüstung und Kisten bleiben unberührt. Besondere Stapel mit eigenen Daten wie umbenannte Blöcke werden übersprungen.
 
 Fehlt eine Sorte, schaltet der Baumix auf **aus** und meldet das fehlende Material oben rechts. Fülle nach und klicke zum Fortsetzen wieder auf den Schalter. Mischung und Markierung bleiben gespeichert. Nach einem Verbindungswechsel oder einer Änderung der Mischung ist der Baumix aus.
+
+## MyPet
+
+Oben links im Inventar rufst du dein Pet mit **Rufen** (`/petcall`) und schickst es mit **Wegschicken** (`/petsa`) zurück. **Status** (`/petinfo`) zeigt seine Daten, **Inventar** (`/petinventory`) öffnet seinen Rucksack. Über **Mehr** oder einen Rechtsklick kommst du zum MyPet-Menü mit Lager, Skilltree und Shop. Auf schmalen Bildschirmen öffnet **MyPet** das gemeinsame Menü.
+
+## Rework Chat
+
+Unter **Inventar → Übersicht → Chat & Hinweise → Rework Chat** kannst du den Inventarstil für den Spielchat auf BlocksTal einschalten. Die Option ist standardmäßig aus. Der Inventarchat funktioniert unabhängig davon.
+
+Neue Nachrichten erscheinen unten links für zehn Sekunden. Mit der Chattaste oder **/** öffnest du den Verlauf und die Eingabe. Minecraft steuert weiterhin die Vorschläge für Befehle, Argumente und Spielernamen. Was zur Auswahl steht, hängt von den Serverfreigaben und deinen Rechten ab. Mit **Tab** übernimmst du einen Vorschlag, mit **Enter** oder **Senden** sendest du die Eingabe.
+
+Beide Ansichten teilen sich Schriftart, Chatschriftgröße, Zeilenzahl, Deckkraft und die lokalen Nachrichtenfilter. Mit dem Mausrad scrollst du durch den geöffneten Chat. Halte **Umschalt** für einzelne Zeilen gedrückt.
 
 ## Inventarchat
 Der Chat bleibt unten links lesbar, auch wenn die Mod Hotbar und Herzen ausblendet. Scrolle mit dem Mausrad über den Nachrichten oder nutze bei aktiver Eingabe **Bild ↑** und **Bild ↓**, um ältere Zeilen zu lesen.

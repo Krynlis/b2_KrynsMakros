@@ -356,7 +356,8 @@ final class ToolMenu extends OverlayDialog {
                     d.phoenix=!d.phoenix;
                     PhoenixTab.sync(mod);
                 });
-                row("Inventarchat · ausblenden");
+                toggle("Rework Chat",d.reworkChat,()->d.reworkChat=!d.reworkChat);
+                row("Chat · ausblenden");
                 toggle("Werbung",d.ads,()->d.ads=!d.ads);
                 toggle("Abwesenheit",d.afk,()->d.afk=!d.afk);
                 toggle("Direkte Wiederholungen",d.duplicates,()->d.duplicates=!d.duplicates);

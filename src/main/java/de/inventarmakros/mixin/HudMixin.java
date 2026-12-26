@@ -2,6 +2,7 @@ package de.inventarmakros.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import de.inventarmakros.Inventarmakros;
+import de.inventarmakros.InventoryChat;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.DeltaTracker;
@@ -32,6 +33,6 @@ abstract class HudMixin {
 
     @Inject(method="extractChat", at=@At("HEAD"), cancellable=true)
     private void inventarmakros$singleChat(GuiGraphicsExtractor graphics, DeltaTracker delta, CallbackInfo ci) {
-        if (Inventarmakros.visible(Minecraft.getInstance().gui.screen())) ci.cancel();
+        if (Inventarmakros.visible(Minecraft.getInstance().gui.screen()) || InventoryChat.drawRecent(graphics)) ci.cancel();
     }
 }

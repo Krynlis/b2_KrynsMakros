@@ -567,6 +567,20 @@ public final class Checks {
                 boxes.add(controls.links().repo());
                 boxes.add(controls.links().donate());
                 boxes.add(chat.panel());
+                var pets=layout.pets(height);
+                eq(false,boxes.stream().anyMatch(b->overlap(b,pets.menu())));
+                boxes.add(pets.menu());
+                if (layout.grouped()) {
+                    eq(false,overlap(pets.rail(),chat.panel()));
+                    eq(List.of("petcall","petsa","petinfo","petinventory"),
+                        pets.actions().stream().map(OverlayLayout.Action::command).toList());
+                    for (var pet:pets.actions()) {
+                        var b=pet.box();
+                        eq(pet,pets.at(b.x()+1,b.y()+1));
+                        eq(false,boxes.stream().anyMatch(other->overlap(other,b)));
+                        boxes.add(b);
+                    }
+                } else eq(true,pets.actions().isEmpty());
                 var mix=controls.mixSwitch();
                 for (var button:List.of(mix,settings,themes,controls.links().repo(),controls.links().donate(),
                         controls.links().report(),chat.send())) eq(12,button.h());
@@ -1852,6 +1866,24 @@ public final class Checks {
     }
 
     public static void main(String[] args) throws Exception {
+        if(Arrays.equals(args,new String[]{"chat"})){
+            var cfg=new Settings();
+            eq(false,cfg.suite.reworkChat);
+            cfg.suite.reworkChat=true;
+            eq(true,cfg.copy().suite.reworkChat);
+            eq(false,cfg.copy().suite.phoenix);
+            var style=Style.EMPTY.withInsertion("/home ");
+            var interactive=RichLine.read(net.minecraft.util.FormattedCharSequence.forward("Home",style),true);
+            var face=new java.awt.Font("SansSerif",java.awt.Font.PLAIN,12);
+            eq(style,interactive.styleAt(face,16,150,6));
+            eq(true,interactive.styleAt(face,16,150,145)==null);
+            chatHistory();
+            chatScale();
+            typography();
+            shortcuts();
+            System.out.println("Chat + Pet shortcuts OK");
+            return;
+        }
         if(Arrays.equals(args,new String[]{"quests"})){
             questChecks();
             var sync=new JoinSync();

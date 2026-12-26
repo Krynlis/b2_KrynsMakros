@@ -44,6 +44,7 @@ final class SuiteData {
     Set<String> votes=new LinkedHashSet<>();
     String voteDay="", size="3x3x1";
     long balance=-1,goal;
+    boolean reworkChat=false;
     boolean phoenix=false;
     int warnAt=50;
     boolean ads,afk,duplicates,recordStorage=true,flightWarnings=true,preview=true,voteReminder,toolWarnings=true;

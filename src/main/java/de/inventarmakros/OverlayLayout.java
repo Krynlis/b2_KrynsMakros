@@ -37,6 +37,27 @@ record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
     }
 
     record Action(Box box,Icon icon,String label,String command) {}
+    record Pets(Box menu,Box rail,List<Action> actions) {
+        Action at(double x,double y) {
+            for (var a:actions) if (a.box.has(x,y)) return a;
+            return null;
+        }
+    }
+
+    Pets pets(int height) {
+        // On split layouts the switches already occupy the upper left corner.
+        if (!grouped()) return new Pets(new Box(toolsWidth+2,14,30,BUTTON_H),null,List.of());
+        var m=metrics(height);
+        int pad=m.pad(),step=m.step(),gap=m.gap(),w=84;
+        var rail=new Box(0,0,2*w+2*pad+gap,2*pad+2*step+BUTTON_H);
+        var menu=rail.part(rail.w()-pad-42,pad,42,BUTTON_H);
+        return new Pets(menu,rail,List.of(
+            new Action(rail.part(pad,pad+step,w,BUTTON_H),Icon.FLAG,"Rufen","petcall"),
+            new Action(rail.part(pad+w+gap,pad+step,w,BUTTON_H),Icon.UNDO,"Wegschicken","petsa"),
+            new Action(rail.part(pad,pad+2*step,w,BUTTON_H),Icon.BOOK,"Status","petinfo"),
+            new Action(rail.part(pad+w+gap,pad+2*step,w,BUTTON_H),Icon.BAG,"Inventar","petinventory")));
+    }
+
     record Controls(List<Action> actions,Box filters,int filterRows,int filterHeight,int chatTop,
                     Box mixSwitch,
                     Box homes,Box warps,Box rail,Box tools,Ui.Links links,Box settings,int storageY,int questsY,int stationsY) {
@@ -103,7 +124,7 @@ record OverlayLayout(int toolsX,int toolsWidth,int travelWidth,int chatWidth) {
             new Box(width-pad-side,linkY,side,bh));
         int mixY=pad+3*step;
         Box mixSwitch=new Box(tx,mixY,tw,bh);
-        int chatTop=grouped()?0:stations+3*step+2;
+        int chatTop=grouped()?pets(height).rail().h()+gap:stations+3*step+2;
         return new Controls(actions,filters,rows,filterHeight,chatTop,mixSwitch,
             new Box(right,m.top(),homesWidth(),m.listHeight(height)),
             new Box(right+homesWidth(),m.top(),travelWidth-homesWidth(),m.listHeight(height)),

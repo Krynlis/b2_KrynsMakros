@@ -35,7 +35,7 @@
 
 - **HUD & Profile** speichert Sichtbarkeit, Position, Größe und Deckkraft für mcMMO, Quests, Finanzen, Flugzeit, Werkzeug und Votes. Ziehe die Anzeigen im Editor an ihren Platz und wechsle beim Spielen zwischen den Profilen.
 - **Tasten** belegt auf Wunsch Kombinationen mit Alt für Aktionen in der Spielwelt. Anfangs ist keine Taste belegt.
-- **Chat & Hinweise** filtert Werbung, Abwesenheitsmeldungen und Wiederholungen nur im Inventarchat. Hier stellst du auch Warnungen für Flugzeit und Werkzeughaltbarkeit ein.
+- **Chat & Hinweise** enthält den optionalen **Rework Chat** für den Spielchat. Die Filter für Werbung, Abwesenheitsmeldungen und Wiederholungen gelten für beide Mod-Ansichten. Hier stellst du auch Warnungen für Flugzeit und Werkzeughaltbarkeit ein.
 - **Karte & Votes** öffnet Links und verwaltet den täglichen Vote-Stand. Du kannst Einträge selbst abhaken und die tägliche Erinnerung einschalten.
 
 Die Erkennung hängt von den Texten und Menüs ab, die der Server an deinen Client sendet. Welche Befehle verfügbar sind, hängt von deinen Serverrechten ab. Die [Update-Erinnerung im Hauptmenü](Bedienung.md#update-im-hauptmenü) funktioniert auch vor dem Verbinden.

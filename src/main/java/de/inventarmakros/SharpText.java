@@ -45,12 +45,16 @@ final class SharpText {
     }
 
     static List<FormattedCharSequence> wrap(Font font,FormattedCharSequence message,int width,float size) {
+        return wrap(font,message,width,size,false);
+    }
+
+    static List<FormattedCharSequence> wrap(Font font,FormattedCharSequence message,int width,float size,boolean interactive) {
         if (unavailable) return null;
         try {
             var face=MacroFonts.outline(font);
             if (face==null) return null;
             int scale=Minecraft.getInstance().getWindow().getGuiScale();
-            return RichLine.read(message).wrap(face,size*scale*11.6f,width*scale-2);
+            return RichLine.read(message,interactive).wrap(face,size*scale*11.6f,width*scale-2);
         } catch (Exception | LinkageError | java.awt.AWTError ex) {
             fallback(ex);
             return null;
