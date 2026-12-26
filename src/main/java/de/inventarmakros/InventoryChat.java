@@ -362,10 +362,11 @@ public final class InventoryChat {
 
     private List<FormattedCharSequence> wrap(Font font,GuiMessage message) {
         int width=history.w()-16;
+        var content=((ChatTimestamp)(Object)message).inventarmakros$display(message.content());
         var result=SharpText.wrap(font,tinted(sink ->
-            StringDecomposer.iterateFormatted(message.content(),Style.EMPTY,sink)),width,layout.textScale(),worldChat);
+            StringDecomposer.iterateFormatted(content,Style.EMPTY,sink)),width,layout.textScale(),worldChat);
         if (result!=null) return result;
-        return font.split(message.content(),(int)(width/layout.textScale())).stream().map(this::tinted).toList();
+        return font.split(content,(int)(width/layout.textScale())).stream().map(this::tinted).toList();
     }
 
     // Keep the text cursor, selection, Tab completions and mouse coordinates in the same units.

@@ -162,6 +162,24 @@ public final class Checks {
         eq(List.of(),Rules.suggestions(List.of("Alice","Bob"),Set.of("alice","bob")));
     }
 
+    private static void chatTimestamps() {
+        ChatTimestamp morning=()->java.time.LocalTime.of(8,4,9);
+        ChatTimestamp night=()->java.time.LocalTime.of(23,59,59);
+        ChatTimestamp midnight=()->java.time.LocalTime.MIDNIGHT;
+        ChatTimestamp inactive=()->null;
+        var msg=Component.literal("Hallo\nWelt").withColor(0x12ABCD);
+        var rendered=morning.inventarmakros$display(msg);
+        eq("[08:04:09] Hallo\nWelt",rendered.getString());
+        eq(rendered.getString(),morning.inventarmakros$display(msg).getString());
+        eq("[23:59:59] Hallo\nWelt",night.inventarmakros$display(msg).getString());
+        eq("[00:00:00] Hallo\nWelt",midnight.inventarmakros$display(msg).getString());
+        eq(true,rendered.getSiblings().getLast()==msg);
+        eq(0x12ABCD,msg.getStyle().getColor().getValue());
+        eq("Hallo\nWelt",msg.getString());
+        eq(true,inactive.inventarmakros$display(msg)==msg);
+        eq(" ",morning.inventarmakros$display(Component.literal(" ")).getString());
+    }
+
     private static void chatHistory() {
         ChatHistory history=new ChatHistory();
         List<String> sent=List.of("Hallo","/home Basis","Bis morgen");
@@ -1991,6 +2009,12 @@ public final class Checks {
     }
 
     public static void main(String[] args) throws Exception {
+        if(Arrays.equals(args,new String[]{"timestamps"})){
+            chatTimestamps();
+            chatHistory();
+            System.out.println("Chat timestamps + history OK");
+            return;
+        }
         if(Arrays.equals(args,new String[]{"jobs"})){
             jobsHud();
             sidebarChecks();
@@ -2123,6 +2147,7 @@ public final class Checks {
         chatScale();
         iconMasks();
         shortcuts();
+        chatTimestamps();
         chatHistory();
         var left=new MouseButtonEvent(10,10,new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT,0));
         var right=new MouseButtonEvent(10,10,new MouseButtonInfo(InputConstants.MOUSE_BUTTON_RIGHT,0));

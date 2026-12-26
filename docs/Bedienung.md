@@ -199,6 +199,8 @@ Oben links im Inventar rufst du dein Pet mit **Rufen** (`/petcall`) und schickst
 
 ## Rework Chat
 
+Auf BlocksTal steht vor jeder Nachricht die lokale Empfangszeit im 24-Stunden-Format, etwa `[08:04:09]`. Das gilt für den normalen Spielchat, den Inventarchat und den Rework Chat. Bei mehrzeiligen Nachrichten erscheint die Uhrzeit nur in der ersten Zeile.
+
 Unter **Inventar → Übersicht → Chat & Hinweise → Rework Chat** kannst du den Inventarstil für den Spielchat auf BlocksTal einschalten. Die Option ist standardmäßig aus. Der Inventarchat funktioniert unabhängig davon.
 
 Neue Nachrichten erscheinen unten links für zehn Sekunden. Mit der Chattaste oder **/** öffnest du den Verlauf und die Eingabe. Minecraft steuert weiterhin die Vorschläge für Befehle, Argumente und Spielernamen. Was zur Auswahl steht, hängt von den Serverfreigaben und deinen Rechten ab. Mit **Tab** übernimmst du einen Vorschlag, mit **Enter** oder **Senden** sendest du die Eingabe.
