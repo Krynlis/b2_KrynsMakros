@@ -537,6 +537,39 @@ public final class Checks {
         }
     }
 
+    private static void tour(){
+        var cfg=new Settings();
+        for(int[] size:new int[][]{{320,240},{426,240},{574,270},{576,240},{640,360},{854,462},{1280,720}}){
+            int width=size[0],height=size[1];
+            var layout=OverlayLayout.of(width,176);
+            var c=layout.controls(width,height,cfg);
+            var pages=IntroTour.steps(new Ui.Box(width/2-76,14,74,12),new Ui.Box(width/2,14,75,12),
+                c,layout.pets(height),c.homes().control(c.homes().w()-29,3,12),
+                c.warps().control(c.warps().w()-15,3,12),layout.chat(height,c.chatTop(),cfg).input());
+            eq(c.links().donate(),pages.getLast().target());
+            eq(true,pages.stream().anyMatch(a->a.target().equals(c.settings())));
+            eq(true,pages.stream().anyMatch(a->a.target().equals(c.links().themes())));
+            var tour=new IntroTour(width,height,pages);
+            for(int i=0;i<pages.size();i++){
+                var target=pages.get(i).target();
+                var l=IntroTour.place(target,width,height);
+                var b=l.card();
+                eq(false,overlap(target,b));
+                eq(true,b.x()>=0 && b.y()>=0 && b.x()+b.w()<=width && b.y()+b.h()<=height);
+                eq(false,overlap(l.back(),l.exit()) || overlap(l.next(),l.exit()));
+                eq(false,tour.click(target.x()+1,target.y()+1));
+                eq(i,tour.index());
+                eq(i==pages.size()-1,tour.click(l.next().x()+1,l.next().y()+1));
+            }
+            var last=IntroTour.place(pages.getLast().target(),width,height);
+            eq(false,tour.click(last.exit().x()+1,last.exit().y()+1));
+            eq(false,tour.click(last.back().x()+1,last.back().y()+1));
+            eq(pages.size()-2,tour.index());
+            var prev=IntroTour.place(pages.get(tour.index()).target(),width,height);
+            eq(true,tour.click(prev.exit().x()+1,prev.exit().y()+1));
+        }
+    }
+
     private static void shortcuts() {
         Settings cfg=new Settings();
         Map<String,String> commands=Map.of("Werkbank","wb","Stonecutter","sc",
@@ -1875,6 +1908,11 @@ public final class Checks {
     }
 
     public static void main(String[] args) throws Exception {
+        if(Arrays.equals(args,new String[]{"tour"})){
+            tour();
+            System.out.println("Tour OK");
+            return;
+        }
         if(Arrays.equals(args,new String[]{"shortcuts"})){
             shortcuts();
             System.out.println("Petshop + inventory layout OK");

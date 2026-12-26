@@ -46,7 +46,8 @@ final class ToolMenu extends OverlayDialog {
     private EditBox field;
     private Consumer<String> apply;
     private Dashboard dashboard;
-    private boolean done,confirmClear;
+    private boolean done,confirmClear,tourRequested;
+    boolean tourRequested(){return tourRequested;}
     private int blocks=1250;
     private String price="—";
     private List<String> sizes=List.of("2x2x1","2x2x2","3x3x1","3x3x3","4x4x3");
@@ -485,7 +486,10 @@ final class ToolMenu extends OverlayDialog {
             ui.fit(card.part(8,footer-14,w-96,12),note,ACCENT,CAPTION);
         }
         if(page>=0)button(ui,card.control(8,h-19,66),"Zurück",()->back());
-        else ui.fit(card.part(8,h-21,w-90,16),"BlocksTal.de   ·   "+cfg.theme.label,MUTED,CAPTION);
+        else {
+            ui.fit(card.part(8,h-21,w-180,16),"BlocksTal.de   ·   "+cfg.theme.label,MUTED,CAPTION);
+            button(ui,card.control(w-164,h-19,83),"Einführung",()->{dispose();tourRequested=true;});
+        }
         button(ui,card.control(w-77,h-19,69),"Schließen",()->{dispose();done=true;});
     }
 }

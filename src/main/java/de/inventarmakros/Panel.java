@@ -103,7 +103,13 @@ final class Panel {
             if (sorting!=null || drag!=null) return false;
             if (popup!=null) {
                 held=e.button();
-                if (MacroInput.left(e) && (popup instanceof ToolMenu tools?tools.press(e):popup.click(e.x(),e.y()))) popup=null;
+                if (MacroInput.left(e)) {
+                    if(popup instanceof ToolMenu tools){
+                        if(tools.press(e))popup=null;
+                        else if(tools.tourRequested())popup=new IntroTour(screen.width,screen.height,
+                            IntroTour.steps(hub,multi,controls,pets,homes.add,warps.reload,chat.tourTarget()));
+                    } else if(popup.click(e.x(),e.y()))popup=null;
+                }
                 return false;
             }
             if (mixEditor!=null) {
@@ -352,7 +358,10 @@ final class Panel {
         URI hovered=ui.links(links,enabled);
         if (popup!=null) {
             if(popup instanceof ToolMenu tools)tools.render(modal,g,mx,my,delta);
-            else popup.draw(modal,screen.width,screen.height);
+            else {
+                if(popup instanceof IntroTour)g.nextStratum();
+                popup.draw(modal,screen.width,screen.height);
+            }
             return;
         }
         if (mixEditor!=null) {

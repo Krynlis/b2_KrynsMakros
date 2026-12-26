@@ -168,6 +168,7 @@ public final class InventoryChat {
     void restoreDraft(String text){draft=text;}
 
     int width() { return history.w(); }
+    Box tourTarget() { return enabled() ? input : null; }
     boolean focused() { return focused; }
     boolean enabled() {
         return (worldChat || !mc.gui.hud.isHidden()) && mc.options.chatVisibility().get()!=ChatVisiblity.HIDDEN;
