@@ -35,6 +35,9 @@ public final class Inventarmakros implements ClientModInitializer {
     public static int rightWidth(Screen screen) { return layout(screen).rightWidth(); }
     static final Logger LOG=LoggerFactory.getLogger("Inventarmakros");
     static Inventarmakros instance;
+    // The render thread only needs the size set for this BlocksTal session.
+    private static volatile float weatherScale=1f;
+    public static float weatherScale() { return weatherScale; }
     Settings settings;
     final InventoryDetector inventories=new InventoryDetector();
     final BuildingMix mix=new BuildingMix(this);
@@ -71,6 +74,7 @@ public final class Inventarmakros implements ClientModInitializer {
             if (handler.getServerData()!=null && Rules.server(handler.getServerData().ip)) {
                 config();
                 connection=handler;
+                weatherScale=settings.weatherScale();
                 PhoenixTab.sync(this);
                 mmo.data.configure(settings,now());
                 suite.join();
@@ -119,6 +123,7 @@ public final class Inventarmakros implements ClientModInitializer {
             if (readOnly) throw new java.io.IOException("Konfiguration konnte nicht geladen werden.");
             changed.save(file);
             settings=changed;
+            weatherScale=connection==null?1f:changed.weatherScale();
             PhoenixTab.sync(this);
             if(!changed.joinSync)suite.sync.reset();
             if (!changed.enabled) { clearRequests(); mix.reset(); }
@@ -148,6 +153,7 @@ public final class Inventarmakros implements ClientModInitializer {
     }
 
     private void clearSession() {
+        weatherScale=1f;
         clearRequests();
         recentChat=null;
         SharpText.clear();
