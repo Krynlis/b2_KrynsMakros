@@ -14,13 +14,17 @@ final class FlightBalance {
     private boolean flying,queryPending;
     private long balanceMs=-1,anchorMs;
     private long displayedSeconds=-1;
-    private String display="";
+    private static final Pattern DURATION=Pattern.compile("(?i)^(?:\\d{1,5}d\\s*)?(?:\\d{1,8}h\\s*)?(?:\\d{1,3}m\\s*)?(?:\\d{1,3}s)?$");
+    private String display="",sidebarTime="";
+    void sidebar(String time){
+        if(!time.isBlank()&&DURATION.matcher(time).matches())sidebarTime=time;
+    }
 
     void reset() {
         step=0;
         flying=queryPending=false;
         balanceMs=displayedSeconds=-1;
-        display="";
+        display=sidebarTime="";
     }
 
     void flying(boolean enabled,long now) {
@@ -46,7 +50,7 @@ final class FlightBalance {
 
     long flyingSeconds(long now) { return !flying||balanceMs<0?-1:Math.ceilDiv(remaining(now),1000L); }
     String value(long now) {
-        if (balanceMs<0) return "";
+        if (balanceMs<0||!flying&&!sidebarTime.isEmpty())return sidebarTime;
         long seconds=Math.ceilDiv(remaining(now),1000L);
         if (seconds!=displayedSeconds) {
             displayedSeconds=seconds;
@@ -81,6 +85,7 @@ final class FlightBalance {
             } else {
                 if (step==3 && unit.startsWith("sekunde") && n<60) {
                     balanceMs=(hours*3600L+minutes*60+n)*1000L;
+                    sidebarTime="";
                     anchorMs=now;
                     queryPending=false;
                 }

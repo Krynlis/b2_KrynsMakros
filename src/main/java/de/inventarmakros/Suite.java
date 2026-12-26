@@ -26,14 +26,15 @@ final class Suite {
     final Map<String,Integer> initial=new LinkedHashMap<>();
     final Set<String> ready=new HashSet<>(),sites=new LinkedHashSet<>();
     private Screen container;
-    private String lastScore="";
+    final Sidebar sidebar=new Sidebar();
+    final JoinSync sync=new JoinSync();
     private static final Pattern PROGRESS=Pattern.compile("(\\d{1,7})\\s*/\\s*(\\d{1,7})");
     static final Pattern VOTE=Pattern.compile("(?iu)^\\[Vote] Danke an (\\S+) für den Vote auf ([a-z0-9.-]+)!$");
     static final Pattern MB_STATE=Pattern.compile("(?iu)^\\[(?:MultiBreak|MB|Abbauradius)] (?:Die Funktion ist nun )?(deaktiviert|aktiviert|eingeschaltet|ausgeschaltet|enabled|disabled)(?: \\([1-9]x[1-9](?:x[1-9])?\\))?[.!]?$");
     private static final Pattern SIZE=Pattern.compile("(?i)\\b([1-9]x[1-9](?:x[1-9])?)\\b");
     void reset(){
         if(saveAfter!=0 && mod.settings!=null && mod.settings.enabled)mod.save(mod.settings);
-        firstBalance=lastFlight=-1;lastScore="";
+        firstBalance=lastFlight=-1;sidebar.reset();sync.reset();
         journal.reset();
         saveAfter=voteUntil=checkAt=noticeEnd=blockUntil=0;
         began=now();mb=ServerToggles.State.UNKNOWN;
@@ -41,6 +42,7 @@ final class Suite {
         initial.clear();ready.clear();sites.clear();container=null;
     }
     void join(){
+        sync.start(mod.settings,now());
         journal.join(now());
         initial.putAll(mod.mmo.data.levels);
         sites.addAll(List.of("minecraft-server.eu","minecraft-serverlist.net","serverliste.net"));
@@ -49,22 +51,22 @@ final class Suite {
     }
     void dirty(){if(saveAfter==0)saveAfter=now()+1800;}
     void alert(String text){notice=text;noticeEnd=now()+4800;}
-    // Only use a labeled amount. Right-hand scoreboard numbers may just be sorting weights.
+    void balance(long cents){
+        if(cents<0)return;
+        if(firstBalance<0)firstBalance=cents;
+        if(data().balance!=cents){data().observeBalance(cents,System.currentTimeMillis());dirty();}
+        sync.received(JoinSync.Step.BALANCE);
+    }
     void scoreboard(net.minecraft.world.scores.Objective objective,long time){
-        if(objective==null){lastScore="";return;}
-        var board=objective.getScoreboard();
-        for(var entry:board.listPlayerScores(objective)){
-            if(entry.isHidden())continue;
-            var team=board.getPlayersTeam(entry.owner());
-            String s=WarpReader.plain(net.minecraft.world.scores.PlayerTeam.formatNameForTeam(team,entry.ownerName()).getString());
-            if(!SuiteData.BAL.matcher(s).matches())continue;
-            if(!s.equals(lastScore))message(s,time);
-            lastScore=s;
-            return;
-        }
-        lastScore="";
+        var rows=Sidebar.rows(objective);
+        if(!rows.isEmpty()&&McMmo.boardKind(objective.getDisplayName().getString()).isEmpty()){
+            sidebar.read(this,rows);
+            if(!sidebar.values.isEmpty()||!sidebar.jobs.isEmpty()||firstBalance>=0)sync.received(JoinSync.Step.SIDEBAR);
+            mod.flightBalance.flying(mod.toggles.state(ServerToggles.FLY)==ServerToggles.State.ON,time);
+        }else sidebar.read(this,List.of());
     }
     void request(String command,long time){
+        sync.sent(command,time);
         if(command.equalsIgnoreCase(QuestJournal.COMMAND))journal.request(time);
         if(command.equalsIgnoreCase("vote all"))voteUntil=time+8000;
         if(command.matches("(?i)mb size [1-9]x[1-9](x[1-9])?"))mb=ServerToggles.State.UNKNOWN;
@@ -77,12 +79,10 @@ final class Suite {
         for(String line:raw.split("\\R")){
             String s=WarpReader.plain(line);
             if(s.isBlank())continue;
-            long before=data().balance;
+            var amount=SuiteData.BAL.matcher(s);
+            if(amount.matches()){balance(SuiteData.cents(amount.group(1)));continue;}
             if(journal.message(data(),s,time)||data().parse(s,System.currentTimeMillis(),journal.manualPending(time))){
                 dirty();
-            }
-            if(firstBalance<0&&data().balance>=0&&(before!=data().balance||SuiteData.BAL.matcher(s).matches())){
-                firstBalance=data().balance;
             }
             var state=MB_STATE.matcher(s);
             if(state.matches()){
@@ -153,10 +153,22 @@ final class Suite {
     void tick(Minecraft mc,long time){
         if(mc.player==null||mc.level==null||time<checkAt)return;
         checkAt=time+300;
-        journal.tick(data(),time,mc.gui.screen()==null&&mc.gui.overlay()==null&&mc.player.isAlive()
-                &&mc.isWindowActive()&&!mc.player.isUsingItem()
-                &&mc.player.chatAbilities().canSendCommands(),
-            ()->mc.player.connection.sendCommand(QuestJournal.COMMAND));
+        boolean free=mc.gui.screen()==null&&mc.gui.overlay()==null&&mc.player.isAlive()
+                &&mc.isWindowActive()&&!mc.player.isUsingItem()&&mc.player.chatAbilities().canSendCommands();
+        journal.tick(data(),time,free&&sync.ready(time)&&!mod.warps.busy(),()->{
+            sync.sent(QuestJournal.COMMAND,time);
+            mc.player.connection.sendCommand(QuestJournal.COMMAND);
+        });
+        if(mod.mmo.data.receivedStats)sync.received(JoinSync.Step.STATS);
+        if(mod.mmo.data.receivedTimers)sync.received(JoinSync.Step.COOLDOWNS);
+        if(!mod.flightBalance.value(time).isEmpty())sync.received(JoinSync.Step.FLIGHT);
+        String query=sync.query(time,free,mod.warps.busy());
+        if(query.equals("warps")&&!mod.settings.autoPages){sync.received(JoinSync.Step.WARPS);query="";}
+        if(query.equals("homes")&&!mod.settings.autoHomes){sync.received(JoinSync.Step.HOMES);query="";}
+        if(!query.isEmpty()){
+            sync.sent(query,time);
+            mc.player.connection.sendCommand(query);
+        }
         if(mc.gui.screen()==null){container=null;current="";}
         else scan(mc,time);
         var d=data();

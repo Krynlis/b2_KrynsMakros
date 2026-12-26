@@ -70,7 +70,7 @@ final class McMmoHud {
     }
 
     boolean hide(Objective obj) {
-        if (mod.settings.hideSidebar) return true;
+        if (mod.settings.hideServerSidebar) return true;
         String kind=McMmo.boardKind(obj.getDisplayName().getString());
         if (data.quiet(kind,Inventarmakros.now())) automaticBoard=obj;
         return automaticBoard==obj &&
@@ -103,6 +103,7 @@ final class McMmoHud {
         }
         if (saveAt!=0 && now>=saveAt) flush();
         if (mc.gui.screen()!=null || !mc.player.chatAbilities().canSendCommands()) return;
+        if (!mod.suite.sync.ready(now)||mod.warps.busy()||mc.gui.overlay()!=null||!mc.player.isAlive())return;
         String query=data.query(now);
         if (query.isEmpty()) return;
         sending=true;

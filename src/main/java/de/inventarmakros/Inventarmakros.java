@@ -117,6 +117,7 @@ public final class Inventarmakros implements ClientModInitializer {
             if (readOnly) throw new java.io.IOException("Konfiguration konnte nicht geladen werden.");
             changed.save(file);
             settings=changed;
+            if(!changed.joinSync)suite.sync.reset();
             if (!changed.enabled) { clearRequests(); mix.reset(); }
             else if (active()) mmo.data.configure(changed,now());
             return true;
@@ -181,7 +182,10 @@ public final class Inventarmakros implements ClientModInitializer {
         if(book==null)return false;
         var result=instance.suite.journal.receive(instance.settings.suite,stack.getHoverName().getString(),
             book.pages().stream().map(Component::getString).toList(),now());
-        if(result!=QuestJournal.Result.UNRELATED&&instance.suite.journal.changed())instance.suite.dirty();
+        if(result!=QuestJournal.Result.UNRELATED){
+            instance.suite.sync.received(JoinSync.Step.QUESTS);
+            if(instance.suite.journal.changed())instance.suite.dirty();
+        }
         return result==QuestJournal.Result.AUTOMATIC;
     }
 
@@ -275,6 +279,7 @@ public final class Inventarmakros implements ClientModInitializer {
     }
 
     private void updateHomes(List<String> fresh) {
+        suite.sync.received(JoinSync.Step.HOMES);
         if (!settings.homes.equals(fresh)) {
             settings.homes=new ArrayList<>(fresh);
             save(settings);
@@ -352,6 +357,7 @@ public final class Inventarmakros implements ClientModInitializer {
         if (warps.busy()) {
             List<String> result=warps.finish(time);
             if (result!=null) {
+                suite.sync.received(JoinSync.Step.WARPS);
                 settings.warps=result;
                 if (save(settings)) notifyUser(result.size()+" Warps eingelesen");
             } else {

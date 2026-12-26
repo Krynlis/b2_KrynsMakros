@@ -322,7 +322,11 @@ final class ToolMenu extends OverlayDialog {
                 row("Berufe auf dem Server",cmd("Auswahl","jobs browse"),cmd("Statistik","jobs stats"));
                 row("Jobcenter",cmd("Reisen","warp jobcenter"),cmd("Rangliste","jobs gtop"));
                 row("Zuletzt gemeldete Joblevel");
-                d.jobs.forEach((job,level)->row(job+" · Level "+level,cmd("Top","jobs top "+job)));
+                d.jobs.forEach((job,level)->{
+                    var xp=live.sidebar.jobs.get(job);
+                    String text=xp==null||xp.level()!=level||xp.xp().isEmpty()?"":" · "+xp.xp()+" XP";
+                    row(job+" · Level "+level+text,cmd("Top","jobs top "+job));
+                });
             }
             case 8->quests();
             case 9->stats();

@@ -85,6 +85,19 @@ final class McMmo {
     private List<String> sorted=List.of();
     private Map<String,Integer> sortedLevels=Map.of();
     final Map<String,Timer> timers=new LinkedHashMap<>();
+    boolean receivedStats,receivedTimers;
+    void sidebar(String name,String value){
+        if(!showLevels)return;
+        String skill=lookup(SKILLS,name);
+        if(skill==null)return;
+        var xp=Sidebar.Experience.parse(value);
+        if(xp==null||xp.level()<levels.getOrDefault(skill,0))return;
+        setLevel(skill,xp.level(),false);
+        if(!earnsXp(skill)||xp.fraction()<0||xp.fraction()>=1)return;
+        // Never replace exact experience with rounded k-values for the same level.
+        if(xp.rounded()&&progress.containsKey(skill))return;
+        setProgress(skill,xp.fraction());
+    }
     private boolean showLevels,showTimers,automatic;
     private long statsDue,timersDue,nextAllowed,statsUntil,timersUntil,quietStats,quietTimers;
     private String recent="";
@@ -92,6 +105,7 @@ final class McMmo {
     private final Map<String,String> lastBoard=new HashMap<>();
 
     void reset() {
+        receivedStats=receivedTimers=false;
         levels.clear();
         samples.clear();gained.clear();
         progress.clear();
@@ -220,6 +234,7 @@ final class McMmo {
         if (!match.matches()) return false;
         String skill=lookup(SKILLS,match.group(1));
         if (skill==null) return false;
+        receivedStats=true;
         setLevel(skill,number(match.group(2)),false);
         var xp=XP.matcher(line);
         if (xp.find()) ratio(skill,number(xp.group(1)),number(xp.group(2)));
@@ -308,6 +323,7 @@ final class McMmo {
     }
 
     private void sync(String ability,int seconds,long now) {
+        receivedTimers=true;
         if (seconds==0) { timers.remove(ability); return; }
         Timer previous=timers.get(ability);
         long remaining=seconds*1000L, duration=remaining;
@@ -356,6 +372,7 @@ final class McMmo {
         }
         if (showTimers) {
             if (CD_HEADER.matcher(line).matches()) {
+                receivedTimers=true;
                 timersUntil=now+4000;
                 return now<quietTimers;
             }

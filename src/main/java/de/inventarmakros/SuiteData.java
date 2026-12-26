@@ -7,7 +7,7 @@ import java.util.regex.*;
 /** Player-local data. Amounts are cents, times are epoch milliseconds. */
 final class SuiteData {
     static final List<String> PROFILES=List.of("Bauen","Farmen","Kämpfen","Handel");
-    static final List<String> WIDGETS=List.of("mcMMO","Quests","Finanzen","Flugzeit","Werkzeug","Votes");
+    static final List<String> WIDGETS=List.of("mcMMO","Quests","Finanzen","Flugzeit","Werkzeug","Votes","Guthaben","Server");
     record Tile(boolean visible,int zoom,int opacity,McMmoHud.Position pos) {
         Tile { zoom=Math.clamp(zoom,50,150);opacity=Math.clamp(opacity,20,100); }
     }
@@ -72,6 +72,8 @@ final class SuiteData {
         Tile configured=layouts.getOrDefault(profile,Map.of()).get(name);
         if(configured!=null)return configured;
         if(name.equals("mcMMO"))return new Tile(profile!=3,100,80,null);
+        if(name.equals("Guthaben"))return new Tile(true,100,80,new McMmoHud.Position(1,1));
+        if(name.equals("Server"))return new Tile(false,100,80,new McMmoHud.Position(1,0.78));
         int n=WIDGETS.indexOf(name);
         boolean visible=name.equals("Quests")||switch(profile){
             case 1->name.equals("Werkzeug");
@@ -154,7 +156,7 @@ final class SuiteData {
     }
     static final Pattern PROGRESS=Pattern.compile("(?iu)^(?:\\[Quests?] *)?(.{2,65}?)\\s*[:»\\-]\\s*(\\d{1,7})\\s*/\\s*(\\d{1,7})[.!]?$");
     static final Pattern COMPLETE=Pattern.compile("(?iu)^(?:\\[Quests?] *)?(?:Du hast (?:die )?Quest [„\"']?(.+?)[“\"']? (?:erfolgreich )?abgeschlossen|Quest abgeschlossen: (.+?))[.!]?$");
-    static final Pattern BAL=Pattern.compile("(?iu)^(?:\\[[^]]{1,24}] *)?(?:Dein(?:en)? |Your )?(?:Kontostand|Guthaben|Balance|Geld)(?: beträgt| ist| is)?\\s*[:»]?\\s*(?:BT|\\$)?\\s*([\\d.,]+?)\\s*(?:BT|BlocksTaler|Blockstaler|\\$)?[.!]?$");
+    static final Pattern BAL=Pattern.compile("(?iu)^(?:\\[[^]]{1,24}] *)?(?:Dein(?:en)? |Your )?(?:Kontostand|Guthaben|Balance|Geld|Konto|Vermögen|Bargeld)(?: beträgt| ist| is)?\\s*[:»]?\\s*(?:BT|\\$)?\\s*([\\d.,]+?)\\s*(?:BT|BlocksTaler|Blockstaler|\\$)?[.!]?$");
     static final Pattern JOB=Pattern.compile("(?iu)^(?:\\[Jobs?] *)?Du bist nun Level (\\d{1,7}) in ([\\p{L} -]{2,36})[.!]?$");
     boolean progress(String name,int done,int total){
         if(name.isBlank()||total<=0||done>total||done<0)return false;

@@ -90,6 +90,18 @@ final class Dashboard {
                 }
                 if(rows.isEmpty()&&editing)rows.add(new Line("Der Erzfarmer","4/16",0.25,"Tiefenschiefer-Diamanterz abbauen"));
             }
+            case "Server"->{
+                mod.suite.sidebar.jobs.forEach((job,xp)->rows.add(new Line(job+" · "+xp.level(),xp.xp(),xp.fraction())));
+                for(String label:Sidebar.FIELDS){
+                    String value=mod.suite.sidebar.values.get(label);
+                    if(value!=null)rows.add(new Line(label,label.equals("Flugzeit")?mod.flightBalance.value(now):value));
+                }
+                if(rows.isEmpty()&&editing)rows.add(new Line("Welt","—"));
+            }
+            case "Guthaben"->{
+                if(mod.suite.firstBalance>=0||editing)
+                    rows.add(new Line("Guthaben",mod.suite.firstBalance<0?"—":money(d.balance)));
+            }
             case "Finanzen"->{
                 rows.add(new Line("Saldo",d.balance<0?"/bal":money(d.balance),d.goal>0&&d.balance>=0?Math.min(1,d.balance/(double)d.goal):-1));
                 var day=LocalDate.now();
@@ -133,10 +145,11 @@ final class Dashboard {
                 float zoom=t.zoom()/100f;
                 int width=134,height=18,rows=0,start=0;
                 String title=name;
-                if(name.equals("Quests")){
+                if(name.equals("Quests")||name.equals("Server")){
                     var page=questPage(list,Math.max(1,h-28),zoom,editing?0:now);
-                    width=166;height=page.height;zoom=page.zoom;
-                    start=page.start;rows=page.end;title=page.title;
+                    if(name.equals("Quests"))width=166;
+                    height=page.height;zoom=page.zoom;
+                    start=page.start;rows=page.end;title=page.title.replace("Quests",name);
                 }else{
                     int available=(int)((h-28)/zoom);
                     for(var line:list){
@@ -146,6 +159,8 @@ final class Dashboard {
                     }
                     if(list.size()>rows)title+=" · +"+(list.size()-rows);
                 }
+                boolean wallet=name.equals("Guthaben");
+                if(wallet){width=121;height=17;}
                 int bw=(int)Math.ceil(width*zoom),bh=(int)Math.ceil(height*zoom);
                 var p=t.pos();
                 b=new Box((int)Math.round(p.x()*(w-bw)),(int)Math.round(p.y()*(h-bh)),bw,bh);
@@ -153,24 +168,10 @@ final class Dashboard {
                 try{
                     pose.translate(b.x(),b.y()).scale(zoom);
                     ui.rounded(new Box(0,0,width,height),(Math.round(t.opacity()*2.55f)<<24)|0x192128);
-                    ui.fit(new Box(6,1,width-12,13),title,ACCENT,BODY);
-                    ui.fill(new Box(5,14,width-10,1),BORDER);
-                    var bars=McMmoHud.Bars.of(g);
-                    int y=16;
-                    for(int i=start;i<rows;i++){
-                        var l=list.get(i);
-                        var row=new Box(6,y,width-12,l.height()-2);
-                        y+=l.height();
-                        if(!l.objectives.isEmpty()){
-                            drawObjectives(ui,bars,row,l);
-                            continue;
-                        }
-                        int left=width-66;
-                        ui.fit(row.part(0,0,left,10),l.name,TEXT,CAPTION);
-                        ui.right(row.part(left+1,0,53,10),l.value,ACCENT,CAPTION);
-                        if(!l.task.isEmpty())ui.fit(row.part(0,10,row.w(),8),l.task,MUTED,0.55f);
-                        if(l.fraction>=0)bars.draw(ui,row,0,l.task.isEmpty()?left:row.w(),l.fraction,ACCENT);
-                    }
+                    if(wallet){
+                        ui.fit(new Box(5,1,39,15),"Guthaben",TEXT,CAPTION);
+                        ui.right(new Box(45,1,width-50,15),list.getFirst().value,ACCENT,BODY);
+                    }else drawLines(ui,g,list,title,width,start,rows);
                 }finally{pose.popMatrix();}
             }
             if(editing){
@@ -185,16 +186,17 @@ final class Dashboard {
                 var banner=new Box((w-width)/2,6,width,16);
                 ui.rounded(banner,PANEL);ui.caption(banner,mod.suite.notice,HIGHLIGHT);
             }
+            else mod.suite.sync.draw(ui,w,h,now);
             preview(g,ui);return;
         }
         if(moving!=null)return;
         Box target=positions.get(selected);
-        if(slider==0||tools==null)tools=new Box(target==null||target.x()+target.w()/2>=w/2?5:w-145,5,140,146);
+        if(slider==0||tools==null)tools=new Box(target==null||target.x()+target.w()/2>=w/2?5:w-145,5,140,161);
         ui.dialog(tools,122);
         ui.fit(tools.part(6,2,128,14),"HUD · "+PROFILES.get(cfg.suite.profile),ACCENT,TITLE);
         for(int i=0;i<WIDGETS.size();i++)ui.choice(pick(i),WIDGETS.get(i),selected.equals(WIDGETS.get(i)));
         var t=tile(selected);
-        ui.setting(tools.control(6,63,128),"Sichtbar",t.visible());
+        ui.setting(tools.control(6,78,128),"Sichtbar",t.visible());
         for(int i=1;i<=2;i++){
             int v=i==1?t.zoom():t.opacity();
             Box track=track(i);
@@ -205,23 +207,43 @@ final class Dashboard {
             ui.fill(track.part(0,13,x,2),ACCENT);ui.rounded(track.part(x,11,4,6),TEXT);
             if(ui.over(track))ui.hand();
         }
-        ui.button(tools.control(6,128,61),"Zurücksetzen");
-        ui.button(tools.control(70,128,64),"Fertig");
+        ui.button(tools.control(6,143,61),"Zurücksetzen");
+        ui.button(tools.control(70,143,64),"Fertig");
+    }
+    private static void drawLines(Ui ui,GuiGraphicsExtractor g,List<Line> list,String title,int width,int start,int rows){
+        ui.fit(new Box(6,1,width-12,13),title,ACCENT,BODY);
+        ui.fill(new Box(5,14,width-10,1),BORDER);
+        var bars=McMmoHud.Bars.of(g);
+        int y=16;
+        for(int i=start;i<rows;i++){
+            var l=list.get(i);
+            var row=new Box(6,y,width-12,l.height()-2);
+            y+=l.height();
+            if(!l.objectives.isEmpty()){
+                drawObjectives(ui,bars,row,l);
+                continue;
+            }
+            int left=width-66;
+            ui.fit(row.part(0,0,left,10),l.name,TEXT,CAPTION);
+            ui.right(row.part(left+1,0,53,10),l.value,ACCENT,CAPTION);
+            if(!l.task.isEmpty())ui.fit(row.part(0,10,row.w(),8),l.task,MUTED,0.55f);
+            if(l.fraction>=0)bars.draw(ui,row,0,l.task.isEmpty()?left:row.w(),l.fraction,ACCENT);
+        }
     }
     Box pick(int i){return tools.control(6+65*(i%2),18+15*(i/2),63);}
-    Box track(int i){return tools.part(6,78+21*(i-1),128,19);}
+    Box track(int i){return tools.part(6,93+21*(i-1),128,19);}
     boolean click(double x,double y){
         if(tools==null)return false;
         if(tools.has(x,y)){
             for(int i=0;i<WIDGETS.size();i++)if(pick(i).has(x,y)){selected=WIDGETS.get(i);return false;}
             var t=tile(selected);
-            if(tools.control(6,63,128).has(x,y))change(new Tile(!t.visible(),t.zoom(),t.opacity(),t.pos()));
+            if(tools.control(6,78,128).has(x,y))change(new Tile(!t.visible(),t.zoom(),t.opacity(),t.pos()));
             for(int i=1;i<=2;i++)if(track(i).has(x,y)){slider=i;drag(x,y);}
-            if(tools.control(6,128,61).has(x,y)){
+            if(tools.control(6,143,61).has(x,y)){
                 cfg.suite.layouts.getOrDefault(cfg.suite.profile,new HashMap<>()).remove(selected);
                 if(selected.equals("mcMMO")){cfg.mcPosition=null;cfg.mcScale=100;cfg.mcOpacity=80;}
             }
-            return tools.control(70,128,64).has(x,y);
+            return tools.control(70,143,64).has(x,y);
         }
         for(var name:positions.sequencedKeySet().reversed()){
             var b=positions.get(name);

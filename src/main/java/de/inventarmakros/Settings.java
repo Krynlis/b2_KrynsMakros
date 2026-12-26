@@ -22,7 +22,9 @@ final class Settings {
     static final int DEFAULT_OPACITY=50;
     int opacity=DEFAULT_OPACITY;
     boolean hideHud=true;
-    boolean mcLevels=true,mcCooldowns=true,mcAuto=true,hideSidebar=false;
+    boolean mcLevels=true,mcCooldowns=true,mcAuto=true,joinSync=true;
+    // New default for existing profiles too. The user's next choice is persisted separately.
+    boolean hideServerSidebar=true;
     static final int DEFAULT_MC_OPACITY=80;
     int mcScale=100,mcOpacity=DEFAULT_MC_OPACITY;
     McMmoHud.Position mcPosition; // null keeps automatic placement below status effects.

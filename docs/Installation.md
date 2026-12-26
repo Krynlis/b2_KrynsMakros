@@ -34,10 +34,10 @@ Die **Fabric API** ist eine Bibliothek, die Kryn´s Makros zum Starten braucht. 
 | Was du anklickst | Welche Datei in Downloads liegen sollte |
 | --- | --- |
 | [Fabric API für 26.3](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) → **Download** | `fabric-api-0.170.0+26.3.jar` |
-| [Kryn´s Makros direkt herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.0.5/b2_KrynsMakros-2.0.5%2Bmc26.3.jar) | `b2_KrynsMakros-2.0.5+mc26.3.jar` |
+| [Kryn´s Makros direkt herunterladen](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.0.6/b2_KrynsMakros-2.0.6%2Bmc26.3.jar) | `b2_KrynsMakros-2.0.6+mc26.3.jar` |
 | [Mod Menu 21.0.3](https://modrinth.com/mod/modmenu/version/21.0.3) → **Download** | `modmenu-21.0.3.jar` (optional) |
 
-Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die [GitHub-Veröffentlichung](https://github.com/Krynlis/b2_KrynsMakros/releases/latest) kommst, lade unter **Assets** nur `b2_KrynsMakros-2.0.5+mc26.3.jar` herunter. Die **Source code**-Archive enthalten den Quellcode für Entwickler.
+Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die [GitHub-Veröffentlichung](https://github.com/Krynlis/b2_KrynsMakros/releases/latest) kommst, lade unter **Assets** nur `b2_KrynsMakros-2.0.6+mc26.3.jar` herunter. Die **Source code**-Archive enthalten den Quellcode für Entwickler.
 
 **Die JAR-Dateien bleiben geschlossen.** Auch wenn Windows ein Archivsymbol anzeigt, kannst du sie unverändert kopieren.
 
@@ -63,7 +63,7 @@ Wähle auf Modrinth den Download der einzelnen **JAR-Datei**. Falls du über die
 ## 6. Die Makros auf BlocksTal.de ausprobieren
 
 1. Gehe im Hauptmenü auf **Mehrspieler → Server hinzufügen**. Gib als Namen etwa `BlocksTal` und als Serveradresse genau `BlocksTal.de` ein. Klicke auf **Fertig**. Falls du den Server schon gespeichert hast, kannst du ihn direkt auswählen.
-2. Verbinde dich mit dem Server. Öffne mit **T** den Chat, gib `/warps` ein und drücke **Enter**. Warte, bis alle Seiten eingelesen sind. Später geht das auch über die Pfeile neben **Warps**.
+2. Verbinde dich mit dem Server. Beim [Startabgleich](../README.md#startabgleich-und-sidebar) lädt die Mod Homes und Warps automatisch. Du kannst die Liste jederzeit mit den Pfeilen neben **Warps** aktualisieren.
 3. Öffne mit **E** dein Spielerinventar. Falls das Rezeptbuch offen ist, schließe es über sein Buchsymbol. Deine Homes lädt die Mod über die Tab-Vervollständigung. Fehlt ein Home, probiere im Chat `/homes`.
 4. Fahre zum Testen mit der Maus über **Farmwelt**. Bei aktivierten Hinweisen siehst du unten `/warp farm`. **Linksklick führt den Befehl sofort aus.** Du kannst die Anzeige so auch prüfen, ohne dich zu teleportieren.
 5. Drücke im Inventar **Tab** oder **T** und tippe ein paar Wörter. Auch beim Tippen von **E** bleibt das Inventar offen. **Enter** oder **Senden** schickt die Nachricht ab. Zum Ausprobieren ohne Senden drückst du einmal **Esc** und danach noch einmal **Esc**, um das Inventar zu schließen.
@@ -106,7 +106,7 @@ Klicke im Inventar unten rechts auf das **Zahnrad links neben der Farbpalette**.
 
 - **Umbenennen** — Klicke im Inventar mit rechts auf einen Warp oder Filter. Gib deinen Anzeigenamen ein und bestätige mit **Enter**. Ein Rechtsklick auf ein Home öffnet die Löschbestätigung.
 - **Sortieren** — Drücke auf einem Listeneintrag das Mausrad herunter und halte es gedrückt. Ziehe den Eintrag an die neue Position in derselben Liste und lasse los. Die Linie zeigt die Zielposition. Am oberen und unteren Rand scrollt die Liste beim Ziehen weiter. Mit **Esc** brichst du ab.
-- **mcMMO** — Im Reiter **mcMMO** schaltest du Level, Abklingzeiten und automatische Abfragen einzeln ein oder aus. Unter **XP-Balken** blendest du den Fortschritt zum nächsten Level ein. Wähle die Reihenfolge nach Level oder Name, jeweils auf- oder absteigend. Stelle **HUD-Größe** und **HUD-Deckkraft** mit den beiden Reglern ein. Klicke auf **Position ändern**, ziehe das HUD mit der linken Maustaste an die gewünschte Stelle und wähle **Übernehmen**. Aktiviere **Server-Sidebar ausblenden**, wenn du nur die kompakte Anzeige sehen möchtest. Klicke auf **Speichern** und schließe das Inventar. Mit `/mcstats` und `/mccooldown` kannst du die Anzeige manuell aktualisieren.
+- **mcMMO** — Im Reiter **mcMMO** schaltest du Level, Abklingzeiten und automatische Abfragen einzeln ein oder aus. Unter **XP-Balken** blendest du den Fortschritt zum nächsten Level ein. Wähle die Reihenfolge nach Level oder Name, jeweils auf- oder absteigend. Stelle **HUD-Größe** und **HUD-Deckkraft** mit den beiden Reglern ein. Klicke auf **Position ändern**, ziehe das HUD mit der linken Maustaste an die gewünschte Stelle und wähle **Übernehmen**. Deaktiviere **Sidebar lokal ausblenden**, wenn du auch die originale Serveranzeige sehen möchtest. Klicke auf **Speichern** und schließe das Inventar. Mit `/mcstats` und `/mccooldown` kannst du die Anzeige manuell aktualisieren.
 - **Zurücksetzen** — Öffne in den Einstellungen **Sortierung**, wähle bei der gewünschten Liste **Zurücksetzen** und klicke auf **Speichern**. Deine Anzeigenamen und die anderen Listen bleiben erhalten.
 
 In Version 2.0 öffnest du oben im Inventar die [Übersicht mit 16 Werkzeugen](Version-2.md). Unter **Anpassen → HUD & Profile** kannst du deine Spielanzeigen einrichten.
@@ -117,7 +117,7 @@ Ab 2.0 erscheint bei einem passenden Update ein Fenster in der Mitte des Hauptme
 
 1. Beende Minecraft und öffne den Ordner `mods` wie in Schritt 4.
 2. Verschiebe die bisherige JAR von Kryn´s Makros aus diesem Ordner, beispielsweise in einen Sicherungsordner. Es darf nur eine Version dieser Mod in `mods` sein.
-3. Lege die [neue JAR](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.0.5/b2_KrynsMakros-2.0.5%2Bmc26.3.jar) hinein. **Behalte den Ordner `config/inventarmakros`**. Er enthält deine Einstellungen und Anzeigenamen.
+3. Lege die [neue JAR](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.0.6/b2_KrynsMakros-2.0.6%2Bmc26.3.jar) hinein. **Behalte den Ordner `config/inventarmakros`**. Er enthält deine Einstellungen und Anzeigenamen.
 4. Starte mit dem Fabric-Profil für 26.3. Bereits passende Versionen von Fabric API und Mod Menu kannst du weiterverwenden.
 
 ## Wenn etwas nicht klappt

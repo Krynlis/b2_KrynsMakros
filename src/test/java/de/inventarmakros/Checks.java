@@ -1533,7 +1533,102 @@ public final class Checks {
         }
     }
 
+    private static void sidebarChecks(){
+        Settings cfg=new Settings();
+        eq(true,cfg.hideServerSidebar);
+        cfg.hideServerSidebar=false;
+        eq(false,cfg.copy().hideServerSidebar);
+        eq(true,cfg.suite.tile("Guthaben").visible());
+        eq(1.0,cfg.suite.tile("Guthaben").pos().y());
+        eq(false,cfg.suite.tile("Server").visible());
+        eq(123456L,Sidebar.amount(Sidebar.clean("§a▸ Guthaben: §e1.234,56 BT")));
+        eq(123456L,Sidebar.amount(Sidebar.clean("BT: 1,234.56")));
+        eq(0L,Sidebar.amount("Geld: 0 BT"));
+        eq(56500L,Sidebar.amount("Geld: 565 BT"));
+        var xp=Sidebar.Experience.parse("19, 1,3k/1,6k");
+        eq(19,xp.level());
+        eq(1300/1600.0,xp.fraction());
+        eq("1,3k/1,6k",xp.xp());
+        eq(9/150.0,Sidebar.Experience.parse("5, 9/150").fraction());
+        eq(null,Sidebar.Experience.parse("5, 9/0"));
+        var flight=new FlightBalance();
+        flight.sidebar("1h 53m");
+        eq("1h 53m",flight.value(0));
+        eq(false,flight.takeQuery());
+        flight.flying(true,100);
+        eq(true,flight.takeQuery());
+        flight.message("Flugzeit von Alex:\n> Stunden: 1\n> Minuten: 53\n> Sekunden: 9","Alex",200);
+        flight.sidebar("1h 53m");
+        eq("1:53:06",flight.value(3200));
+        flight.reset();
+        eq("",flight.value(3500));
+        eq(800L,Sidebar.amount(Sidebar.clean("$8")));
+        var board=new net.minecraft.world.scores.Scoreboard();
+        var obj=board.addObjective("test",net.minecraft.world.scores.criteria.ObjectiveCriteria.DUMMY,
+            Component.literal("BlocksTal"),net.minecraft.world.scores.criteria.ObjectiveCriteria.RenderType.INTEGER,false,null);
+        for(int i=1;i<=19;i++)
+            board.getOrCreatePlayerScore(net.minecraft.world.scores.ScoreHolder.forNameOnly("row"+i),obj).set(i+1);
+        var cash=board.getOrCreatePlayerScore(net.minecraft.world.scores.ScoreHolder.forNameOnly("cash"),obj);
+        cash.display(Component.literal("Guthaben: "));
+        cash.set(1);
+        eq(20,Sidebar.rows(obj).size());
+        eq(false,Sidebar.rows(obj).stream().anyMatch(row->Sidebar.amount(row)>=0));
+        cash.numberFormatOverride(new net.minecraft.network.chat.numbers.FixedFormat(Component.literal("1.234,56 BT")));
+        eq(true,Sidebar.rows(obj).stream().anyMatch(row->Sidebar.amount(row)==123456L));
+        for(String s:List.of("Level: 42","Welt: Bauwelt","10","Rank-Up: 4h 48m","Guthaben:","Geld: -42","Alex: Guthaben: 411 BT"))
+            eq(-1L,Sidebar.amount(Sidebar.clean(s)));
+        eq(ServerToggles.State.OFF,ServerToggles.sidebarState("Aus"));
+        eq(ServerToggles.State.ON,ServerToggles.sidebarState("An (5)"));
+        eq(ServerToggles.State.UNKNOWN,ServerToggles.sidebarState("?"));
+        var m=new McMmo();
+        m.configure(cfg,0);
+        m.sidebar("Powerlevel","1317");
+        m.sidebar("Akrobatik","24, 1,5k/1,5k");
+        eq(1317,m.levels.get(McMmo.POWER));
+        eq(24,m.levels.get("Akrobatik"));
+        eq(null,m.progress.get("Akrobatik"));
+        m.sidebar("Akrobatik","24, 750/1,5k");
+        eq(0.5,m.progress.get("Akrobatik"));
+        m.sidebar("Akrobatik","24, 926/1500");
+        m.sidebar("Akrobatik","24, 1k/1,5k");
+        eq(926/1500.0,m.progress.get("Akrobatik"));
+        eq(true,m.gained.isEmpty());
+        var homes=new HomeReader();
+        homes.start(0);
+        homes.message("Wohnorte: main, trialchamber, wald, Bett",List.of(),100);
+        eq(List.of("main","trialchamber","wald","bed"),homes.finish(600));
+        var sync=new JoinSync();
+        sync.start(cfg,0);
+        eq("",sync.query(1100,true,false));
+        eq("homes",sync.query(1200,true,false));
+        sync.sent("homes",1200);
+        eq(false,sync.ready(2100));
+        eq("",sync.query(2400,true,false));
+        eq("",sync.query(5400,true,false));
+        sync.received(JoinSync.Step.FLIGHT);
+        eq("",sync.query(8600,true,true));
+        eq("warps",sync.query(8700,true,false));
+        sync.sent("warps",8700);
+        eq("bal",sync.query(12000,true,false));
+        sync.received(JoinSync.Step.BALANCE);
+        eq("",sync.query(12300,true,false));
+        sync.reset();
+        eq("",sync.query(15000,true,false));
+        cfg.autoHomes=cfg.autoPages=false;
+        sync.start(cfg,0);
+        eq("",sync.query(40000,false,false));
+        eq("",sync.query(42000,true,false));
+        eq("",sync.query(46000,true,false));
+        sync.received(JoinSync.Step.BALANCE);
+        eq(FlightBalance.COMMAND,sync.query(56000,true,false));
+        sync.sent(FlightBalance.COMMAND,56000);
+        eq("",sync.query(58000,true,false));
+        cfg.joinSync=false;
+        sync.start(cfg,0);
+        eq("",sync.query(14000,true,false));
+    }
     private static void suiteChecks() throws Exception {
+        sidebarChecks();
         Settings cfg=new Settings();
         var d=cfg.suite;
         eq(1250,ToolMenu.volume("250 × 5"));

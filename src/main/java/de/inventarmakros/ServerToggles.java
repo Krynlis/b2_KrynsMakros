@@ -39,6 +39,22 @@ final class ServerToggles {
         };
     }
 
+    static State sidebarState(String value) {
+        return switch(Rules.key(value).split("[ (]",2)[0]){
+            case "an","aktiv","aktiviert","ein","on","eingeschaltet" -> State.ON;
+            case "aus","inaktiv","deaktiviert","off","ausgeschaltet" -> State.OFF;
+            default -> State.UNKNOWN;
+        };
+    }
+    void sidebar(String field,State state){
+        switch(field){
+            case "AutoTool" -> tool=state;
+            case "InvMagnet" -> magnet=state;
+            case "InvFilter" -> filter=state;
+            case "Fliegen" -> fly=state;
+        }
+    }
+
     String filterSlot() { return slot; }
     int lastRadius() { return radius; }
     void outgoing(String command) {

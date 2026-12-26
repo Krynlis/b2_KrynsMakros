@@ -6,7 +6,7 @@ import java.util.regex.*;
 /** Only used for a short time after an explicit /homes. */
 final class HomeReader {
     private static final Pattern TITLE=Pattern.compile(
-        "(?iu)^(?:\\[[^\\]]{1,32}\\]\\s*)?(?:(?:deine?\\s+|gesetzte\\s+|deine gesetzten\\s+)?(?:homes?|wohnsitze|häuser|heime|home-punkte)(?:\\s*\\([^)]{1,32}\\)|\\s*\\[[^]]{1,32}\\])?|(?:du hast|es (?:gibt|existieren))\\s+(?:\\d+(?:\\s*(?:/|von)\\s*\\d+)?)\\s+homes?(?: gesetzt)?)\\s*(?::|»|\\-|\\.|$)\\s*(.*)$");
+        "(?iu)^(?:\\[[^\\]]{1,32}\\]\\s*)?(?:(?:deine?\\s+|gesetzte\\s+|deine gesetzten\\s+)?(?:homes?|wohnsitze|wohnorte|häuser|heime|home-punkte)(?:\\s*\\([^)]{1,32}\\)|\\s*\\[[^]]{1,32}\\])?|(?:du hast|es (?:gibt|existieren))\\s+(?:\\d+(?:\\s*(?:/|von)\\s*\\d+)?)\\s+homes?(?: gesetzt)?)\\s*(?::|»|\\-|\\.|$)\\s*(.*)$");
     private static final Pattern EMPTY=Pattern.compile("(?iu)^(?:\\[[^\\]]+\\] )?(?:du hast (?:noch )?keine? homes?(?: gesetzt)?|keine homes? (?:gesetzt|gefunden))[.!]?$");
     private static final Pattern CLICK=Pattern.compile("(?i)^/?home\\s+(\\S+)$");
     private final Set<String> result=new LinkedHashSet<>();
@@ -42,6 +42,7 @@ final class HomeReader {
             }
             if (!header || now-last>1300 || s.isBlank()) continue;
             if (s.equalsIgnoreCase("keine") || s.equals("-")) { empty=true; continue; }
+            if(WarpReader.plain(row).matches("(?iu)^Wohnorte:.*"))s=s.replaceAll("(?iu)\\bBett\\b","bed");
             List<String> names=WarpReader.splitNames(s);
             if (!names.isEmpty()) {
                 result.addAll(names);

@@ -20,8 +20,9 @@
 
 - **Shopsuche** findet deutsche und englische Artikelnamen. Gib für den Preisvergleich Preis, Menge und Stapelgröße ein. [Anleitung zur Shopsuche](https://www.blockstal.de/plugins-anleitungen/plugin-funktionen-liste-inkl-beschreibungen/chestshop-shopsuche)
 - **Einkaufslisten** verwaltet Mengen, Suchanfragen und abgehakte Einträge pro Liste.
+- **Guthaben** erscheint nach dem [Startabgleich](../README.md#startabgleich-und-sidebar) als verschiebbare Anzeige unten rechts. Im HUD-Editor kannst du mit **Server** weitere Angaben der Sidebar einblenden.
 - **Finanzen** berechnet Änderungen zwischen erkannten Kontoständen aus `/bal` und der Sidebar. Die Auswertung reicht bis zu 35 Tage zurück. Mehrere Zahlungen zwischen zwei Messungen erscheinen zusammen als Differenz.
-- **Jobs** bündelt Berufsauswahl, Statistiken und Jobcenter. Erkannte Job-Level werden getrennt von mcMMO geführt.
+- **Jobs** bündelt Berufsauswahl, Statistiken und Jobcenter. Die Mod übernimmt Job-Level und XP aus den wechselnden Sidebar-Zeilen. Die Angaben bleiben von mcMMO getrennt.
 
 ## Spielen
 

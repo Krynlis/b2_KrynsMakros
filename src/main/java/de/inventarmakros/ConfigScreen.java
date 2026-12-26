@@ -92,7 +92,7 @@ final class ConfigScreen extends Screen {
 
     private Box tab(int i) { return card.control(9+48*i,26,46); }
     private Box mmo(int index) {
-        return index==3?card.control(9,98,286):card.control(index==2 || index==4?153:9,
+        return index==3||index==5?card.control(index==3?9:153,98,142):card.control(index==2 || index==4?153:9,
             index==0 || index==4?47:64,142);
     }
     private Box ordering(Settings.SkillOrder order) { return card.control(9+order.ordinal()*58,81,54); }
@@ -104,7 +104,8 @@ final class ConfigScreen extends Screen {
         ui.setting(mmo(4),"XP-Balken",draft.mcXp);
         ui.setting(mmo(2),"Automatisch abfragen",draft.mcAuto);
         for (var order:Settings.SkillOrder.values()) ui.choice(ordering(order),order.label,draft.mcOrder==order);
-        ui.setting(mmo(3),"Server-Sidebar ausblenden",draft.hideSidebar);
+        ui.setting(mmo(3),"Sidebar lokal ausblenden",draft.hideServerSidebar);
+        ui.setting(mmo(5),"Startabgleich",draft.joinSync);
         ui.fill(card.part(9,113,286,1),BORDER);
         for (Slider slider:sliders()) drawSlider(ui,slider);
         McMmoHud.preview(g,ui,draft,hudPreview());
@@ -380,7 +381,8 @@ final class ConfigScreen extends Screen {
             if (mmo(0).has(x,y)) draft.mcLevels=!draft.mcLevels;
             if (mmo(1).has(x,y)) draft.mcCooldowns=!draft.mcCooldowns;
             if (mmo(2).has(x,y)) draft.mcAuto=!draft.mcAuto;
-            if (mmo(3).has(x,y)) draft.hideSidebar=!draft.hideSidebar;
+            if (mmo(3).has(x,y)) draft.hideServerSidebar=!draft.hideServerSidebar;
+            if (mmo(5).has(x,y)) draft.joinSync=!draft.joinSync;
             if (mmo(4).has(x,y)) draft.mcXp=!draft.mcXp;
             for (var order:Settings.SkillOrder.values()) if (ordering(order).has(x,y)) draft.mcOrder=order;
             if (moveHud().has(x,y) || hudPreview().has(x,y)) {
