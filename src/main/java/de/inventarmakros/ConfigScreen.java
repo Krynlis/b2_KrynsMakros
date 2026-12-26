@@ -34,8 +34,9 @@ final class ConfigScreen extends Screen {
     private enum Slider {
         LIST("Listenschrift",100), CHAT("Chatschrift",100),
         LINES("Chatzeilen",Settings.DEFAULT_CHAT_LINES), OPACITY("Deckkraft",Settings.DEFAULT_OPACITY),
+        WEATHER("Regen & Schnee",100),
         MC_SIZE("HUD-Größe",Settings.DEFAULT_HUD_SCALE), MC_ALPHA("HUD-Deckkraft",Settings.DEFAULT_HUD_OPACITY);
-        static final List<Slider> GENERAL=List.of(LIST,CHAT,LINES,OPACITY);
+        static final List<Slider> GENERAL=List.of(LIST,CHAT,LINES,OPACITY,WEATHER);
         static final List<Slider> HUD=List.of(MC_SIZE,MC_ALPHA);
         final String label;
         final int normal;
@@ -47,6 +48,7 @@ final class ConfigScreen extends Screen {
                 case CHAT -> cfg.chatScale;
                 case LINES -> cfg.chatLines;
                 case OPACITY -> cfg.opacity;
+                case WEATHER -> cfg.weatherSize;
                 case MC_SIZE -> cfg.mcScale;
                 case MC_ALPHA -> cfg.mcOpacity;
             };
@@ -56,6 +58,7 @@ final class ConfigScreen extends Screen {
                 case LIST, CHAT, MC_SIZE -> (value-50)/100.0;
                 case LINES -> (value-1.0)/(Settings.MAX_CHAT_LINES-1);
                 case OPACITY, MC_ALPHA -> (value-20)/80.0;
+                case WEATHER -> value/100.0;
             };
         }
         void set(Settings cfg,double ratio) {
@@ -64,6 +67,7 @@ final class ConfigScreen extends Screen {
                 case CHAT -> cfg.chatScale=Settings.slider(ratio);
                 case LINES -> cfg.chatLines=Settings.lineSlider(ratio);
                 case OPACITY -> cfg.opacity=Settings.opacitySlider(ratio);
+                case WEATHER -> cfg.weatherSize=Settings.weatherSlider(ratio);
                 case MC_SIZE -> cfg.mcScale=Settings.slider(ratio);
                 case MC_ALPHA -> cfg.mcOpacity=Settings.opacitySlider(ratio);
             }
@@ -178,8 +182,14 @@ final class ConfigScreen extends Screen {
             default -> List.of();
         };
     }
-    private Box control(Slider s) { return card.part(9,115+sliders().indexOf(s)*15,286,14); }
-    private Box track(Slider s) { return control(s).part(124,0,152,14); }
+    private Box control(Slider s) {
+        int step=tab==0?12:15;
+        return card.part(9,115+sliders().indexOf(s)*step,286,Math.min(step,14));
+    }
+    private Box track(Slider s) {
+        Box row=control(s);
+        return row.part(124,0,152,row.h());
+    }
     private void adjust(double x) {
         Box bar=track(dragging);
         dragging.set(draft,(x-bar.x())/(bar.w()-1));
@@ -188,10 +198,12 @@ final class ConfigScreen extends Screen {
         Box row=control(s),bar=track(s);
         int value=s.value(draft);
         ui.fit(row.part(6,0,70,row.h()),s.label,TEXT,BODY);
-        ui.caption(row.part(77,0,42,row.h()),s==Slider.LINES?Integer.toString(value):value+" %",focused==s?ACCENT:TEXT);
+        String label=s==Slider.LINES?Integer.toString(value):value+" %";
+        if(s==Slider.WEATHER)label=switch(value){case 0 -> "Aus"; case 100 -> "Vanilla"; default -> label;};
+        ui.caption(row.part(77,0,42,row.h()),label,focused==s?ACCENT:TEXT);
         int position=(int)Math.round(s.ratio(value)*(bar.w()-1));
         int normal=(int)Math.round((bar.w()-1)*s.ratio(s.normal));
-        ui.fill(bar.part(normal,4,1,6),MUTED);
+        ui.fill(bar.part(normal,bar.h()/2-3,1,6),MUTED);
         ui.slider(bar,bar.x(),bar.x()+bar.w()-1,bar.x()+position,focused==s || ui.over(row));
     }
     private Box save() { return card.control(8,201,74); }
@@ -274,6 +286,7 @@ final class ConfigScreen extends Screen {
             if (ui.over(choose)) info=draft.face.next()==active
                 ? "Keine weitere Schrift verfügbar" : "Weiter zu "+draft.face.next().label;
             if (ui.over(control(Slider.OPACITY))) info="100 % = deckend";
+            else if (previewSlider==Slider.WEATHER && !ui.over(choose)) info="Größe · Aus bis Vanilla · nur lokal";
             ui.fit(card.part(86,175,209,17),error.isEmpty()?info:error,error.isEmpty()?MUTED:RED,0.9f);
         } else if (tab==INVENTORIES) {
             drawInventories(ui);
@@ -372,7 +385,7 @@ final class ConfigScreen extends Screen {
         if (editing>=0 && input(editing).has(x,y)) { field.mouseClicked(e,twice); return true; }
         stopEditing();
         for (int i=0;i<TABS.length;i++) if (tab(i).has(x,y)) {
-            tab=i; offset=0; wheel=0; return true;
+            tab=i; offset=0; wheel=0; focused=null; return true;
         }
         if (save().has(x,y)) {
             // A pending server reply may have arrived while this screen was open.

@@ -21,6 +21,7 @@ final class Settings {
     int chatLines=DEFAULT_CHAT_LINES;
     static final int DEFAULT_OPACITY=50;
     int opacity=DEFAULT_OPACITY;
+    int weatherSize=100;
     boolean hideHud=true;
     boolean mcLevels=true,mcCooldowns=true,mcAuto=true,joinSync=true;
     // New default for existing profiles too. The user's next choice is persisted separately.
@@ -57,6 +58,8 @@ final class Settings {
         return 1+(int)Math.round((MAX_CHAT_LINES-1)*Math.clamp(ratio,0.0,1.0));
     }
     static int opacitySlider(double ratio) { return 20+5*(int)Math.round(16*Math.clamp(ratio,0.0,1.0)); }
+    static int weatherSlider(double ratio) { return 5*(int)Math.round(20*Math.clamp(ratio,0.0,1.0)); }
+    float weatherScale() { return enabled ? weatherSize/100f : 1f; }
     int mcPanelColor() { return Math.round(255*mcOpacity/100f)<<24 | 0x192128; }
     int panelColor() { return Math.round(255*opacity/100f)<<24 | 0x232E37; }
     List<String> homes = new ArrayList<>(), warps = new ArrayList<>();
@@ -132,6 +135,7 @@ final class Settings {
         s.chatScale=slider((s.chatScale-50.0)/100);
         s.chatLines=Math.clamp(s.chatLines,1,MAX_CHAT_LINES);
         s.opacity=opacitySlider((s.opacity-20.0)/80);
+        s.weatherSize=weatherSlider(s.weatherSize/100.0);
         s.mcScale=slider((s.mcScale-50.0)/100);
         s.mcOpacity=opacitySlider((s.mcOpacity-20.0)/80);
         if (s.mixSlot<0 || s.mixSlot>8) s.mixSlot=-1;

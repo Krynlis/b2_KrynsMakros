@@ -26,6 +26,31 @@ public final class Checks {
         return "Es existieren "+size+" Warp-Punkte. Zeige "+page+" von "+total+" an.";
     }
 
+    private static void weather() throws Exception {
+        Path file=Files.createTempFile("weather-settings-", ".json");
+        try {
+            Files.writeString(file,"{}");
+            Settings cfg=Settings.load(file);
+            eq(100,cfg.weatherSize);
+            eq(1f,cfg.weatherScale());
+            eq(0,Settings.weatherSlider(-1));
+            eq(100,Settings.weatherSlider(2));
+            for(int i=0;i<=100;i+=5){
+                cfg.weatherSize=Settings.weatherSlider(i/100.0);
+                eq(i,cfg.weatherSize);
+                eq(i/100f,cfg.weatherScale());
+            }
+            cfg.weatherSize=0;
+            cfg.save(file);
+            eq(0f,Settings.load(file).weatherScale());
+            cfg.weatherSize=45;
+            cfg.copy().save(file);
+            eq(0.45f,Settings.load(file).weatherScale());
+            cfg.enabled=false;
+            eq(1f,cfg.weatherScale());
+        } finally { Files.deleteIfExists(file); }
+    }
+
     private static void warps() {
         WarpReader w=new WarpReader();
         String page1="adminshop, angeln, bahnhof, bannershop, bauevent, baumschule, bogen, city, creative, demo1, demo2, endfarm, events, farm, gizeh, grotte, jobcenter, kolosseum, mining, nether";
@@ -1911,6 +1936,11 @@ public final class Checks {
         if(Arrays.equals(args,new String[]{"tour"})){
             tour();
             System.out.println("Tour OK");
+            return;
+        }
+        if(Arrays.equals(args,new String[]{"weather"})){
+            weather();
+            System.out.println("Weather OK");
             return;
         }
         if(Arrays.equals(args,new String[]{"shortcuts"})){
