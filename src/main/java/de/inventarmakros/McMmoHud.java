@@ -187,7 +187,7 @@ public final class McMmoHud {
                 ui.fit(panel.part(5,1,86,11),bar.skill()+" · Level "+bar.level(),TEXT,BODY);
                 if(bar.target()>0)ui.right(panel.part(92,1,61,11),bar.current()+" / "+bar.target()+" XP",MUTED,CAPTION);
                 ui.right(panel.part(154,1,23,11),Math.round(skill.fraction()*100)+" %",ACCENT,BODY);
-                bars.draw(ui,panel.part(5,12,172,2),0,172,skill.fraction(),ACCENT);
+                bars.draw(ui,"boss:"+bar.skill()+":"+bar.level(),panel.part(5,12,172,2),0,172,skill.fraction(),ACCENT);
                 y+=BAR_STEP;
             }
         }finally{pose.popMatrix();}
@@ -290,8 +290,8 @@ public final class McMmoHud {
             return new Box(Math.round(left+(row.x()+inset)*pixels),
                 Math.round(top+(row.y()+row.h())*pixels)-thickness,Math.round(width*pixels),thickness);
         }
-        void draw(Ui ui,Box row,int inset,int width,double fraction,int color) {
-            ui.pixelBar(track(row,inset,width),guiScale,fraction,color);
+        void draw(Ui ui,String id,Box row,int inset,int width,double fraction,int color) {
+            ui.pixelBar(id,track(row,inset,width),guiScale,fraction,color);
         }
     }
 
@@ -299,7 +299,7 @@ public final class McMmoHud {
         int textHeight=row.h();
         if (!timer.active()) {
             textHeight--;
-            bars.draw(ui,row,14,58,timer.remaining(now),ACCENT);
+            bars.draw(ui,"cooldown:"+name,row,14,58,timer.remaining(now),ACCENT);
         }
         ui.glyph(Icon.CLOCK,row.x()+4,row.y()+(textHeight-7)/2,7);
         ui.fit(row.part(14,0,58,textHeight),name,TEXT,BODY);
@@ -314,7 +314,7 @@ public final class McMmoHud {
         int textHeight=row.h();
         if (xp!=null) {
             textHeight--;
-            bars.draw(ui,row,3,row.w()-29,xp,bright?HIGHLIGHT:ACCENT);
+            bars.draw(ui,"skill:"+skill+":"+value,row,3,row.w()-29,xp,bright?HIGHLIGHT:ACCENT);
         }
         ui.fit(row.part(3,0,row.w()-29,textHeight),skill,bright?HIGHLIGHT:TEXT,CAPTION);
         ui.right(row.part(row.w()-26,0,23,row.h()),value,ACCENT,BODY);

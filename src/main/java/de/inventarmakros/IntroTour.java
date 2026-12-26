@@ -144,8 +144,7 @@ final class IntroTour extends OverlayDialog {
         ui.dialog(card,73);
         ui.fit(card.part(8,3,w-56,15),step.title(),ACCENT,TITLE);
         ui.right(card.part(w-48,3,40,15),(index+1)+" / "+steps.size(),MUTED,CAPTION);
-        ui.fill(card.part(8,24,w-16,1),BORDER);
-        ui.fill(card.part(8,24,(w-16)*(index+1)/steps.size(),1),ACCENT);
+        ui.progress("tour",card.part(8,24,w-16,1),(index+1)/(double)steps.size(),BORDER,ACCENT);
         ui.fit(card.part(8,32,w-16,15),step.first(),TEXT,BODY);
         ui.fit(card.part(8,48,w-16,15),step.second(),index==steps.size()-1?ACCENT:TEXT,BODY);
         ui.button(l.back(),"Zurück",index>0);

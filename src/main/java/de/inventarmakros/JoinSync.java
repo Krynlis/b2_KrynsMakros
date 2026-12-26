@@ -73,8 +73,6 @@ final class JoinSync {
         ui.rounded(b,0xED192128);
         ui.fit(b.part(8,3,w-76,15),progress.label,TEXT,BODY);
         ui.right(b.part(w-70,3,62,15),progress.done+" / "+total+"  ·  "+progress.percent()+" %",ACCENT,CAPTION);
-        ui.fill(b.part(8,21,w-16,4),0x554A5965);
-        int filled=ui.progressWidth(b.part(8,21,w-16,4),progress.done/(float)total);
-        if(filled>0)ui.fill(b.part(8,21,filled,4),ACCENT);
+        ui.progress("join",b.part(8,21,w-16,4),progress.done/(double)total,0x554A5965,ACCENT);
     }
 }

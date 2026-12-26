@@ -1293,6 +1293,46 @@ public final class Checks {
         eq(120,cfg.chatScale);
     }
 
+    private static void progressAnimation() {
+        var m=new UiMotion();
+        m.begin(0,1,true);
+        eq(0f,m.progress("skill",0.6f));
+        eq(0f,m.progress("cooldown",1f));
+        float last=0;
+        for(int ms=20;ms<=420;ms+=20){
+            m.begin(ms,1,true);
+            float remaining=1-ms/10000f;
+            float timer=m.progress("cooldown",remaining);
+            eq(true,timer>0 && timer<=remaining);
+            float shown=m.progress("skill",0.6f);
+            eq(true,shown>=last && shown<=0.6f);
+            last=shown;
+        }
+        eq(0.6f,last);
+        eq(0f,m.progress("boss",0.3f));
+        eq(0.6f,m.progress("skill",0.9f));
+        m.begin(540,1,true);
+        eq(0.85f,m.progress("cooldown",0.85f));
+        float halfway=m.progress("skill",0.9f);
+        eq(true,halfway>0.6f && halfway<0.9f);
+        eq(halfway,m.progress("skill",1));
+        m.begin(780,1,true);
+        eq(1f,m.progress("skill",1));
+        eq(0f,m.progress("skill",0));
+        for(int i=1;i<=30;i++){
+            m.begin(780+16*i,1,true);
+            float shown=m.progress("skill",i/30f);
+            if(i==30)eq(true,shown>0.75f && shown<1);
+        }
+        m.begin(1500,1,true);
+        eq(1f,m.progress("skill",1));
+        eq(0f,m.progress("boss",0.3f));
+        m.begin(1501,1,false);
+        eq(0.3f,m.progress("boss",0.3f));
+        eq(1f,m.progress("job",1.3f));
+        eq(0f,m.progress("quest",-0.1f));
+    }
+
     private static void mcMmoBars() {
         var data=new McMmo();
         data.configure(new Settings(),1000);
@@ -2092,6 +2132,12 @@ public final class Checks {
             System.out.println("Chat timestamps + history OK");
             return;
         }
+        if(Arrays.equals(args,new String[]{"progress"})){
+            progressAnimation();
+            mcMmoBars();
+            System.out.println("Progress animation + cooldowns + pixel heights OK");
+            return;
+        }
         if(Arrays.equals(args,new String[]{"bossbars"})){
             bossEditor();
             mcMmoExperience();
@@ -2156,15 +2202,13 @@ public final class Checks {
             var b=new Ui.Box(1,2,30,12);
             motion.begin(100,1,true);
             eq(0f,motion.sample(UiMotion.Kind.BUTTON,b,1));
-            eq(0.3f,motion.sample(UiMotion.Kind.BAR,b,0.3f));
+            progressAnimation();
             motion.begin(157,1,true);
             float hover=motion.sample(UiMotion.Kind.BUTTON,b,1);
             eq(true,hover>0 && hover<1);
             eq(hover,motion.sample(UiMotion.Kind.BUTTON,b,0));
-            eq(0.3f,motion.sample(UiMotion.Kind.BAR,b,0.9f));
             motion.begin(310,1,true);
             eq(0f,motion.sample(UiMotion.Kind.BUTTON,b,0));
-            eq(0.1f,motion.sample(UiMotion.Kind.BAR,b,0.1f));
             motion.begin(311,1,false);
             eq(1f,motion.sample(UiMotion.Kind.BUTTON,b,1));
             shortcuts();
@@ -2208,6 +2252,7 @@ public final class Checks {
         suiteChecks();
         updateChecks();
         mcMmo();
+        progressAnimation();
         mcMmoBars();
         mcMmoScaling();
         mcMmoPosition();

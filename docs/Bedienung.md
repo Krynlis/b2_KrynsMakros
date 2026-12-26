@@ -55,6 +55,8 @@ Das Zahnrad gehört zur Makroleiste. Falls du die Leiste überall deaktivierst, 
 
 Unter **Einstellungen → Allgemein → Animationen** schaltest du die Übergänge für Schaltflächen, Listen, Schalter und Fortschrittsbalken ein oder aus. Die Klickflächen bleiben an ihrem Platz. Die Werte und laufende Countdown-Anzeigen aktualisieren sich sofort.
 
+Beim Einblenden füllen sich die Fortschrittsbalken von links nach rechts bis zum aktuellen Wert. Bei weiteren Fortschritten wachsen sie von dort aus weiter. Das gilt auch für den Startabgleich und die Einführungstour. Bei Abklingzeiten schrumpft der Balken anschließend mit der Restzeit.
+
 ## Phoenix in der Tab-Liste
 
 Beim ersten Start fragt dich die Mod im Hauptmenü, ob du den blauen Phoenix möchtest. Hast du ihn schon in einer früheren Version aktiviert, bleibt er eingeschaltet. **Ja, Phoenix aktivieren** und **Nein, danke** speichern die Wahl für dein Minecraft-Profil. Mit **Esc** verschiebst du die Entscheidung bis zum nächsten Spielstart. Der [Link zu den Nutzungsbedingungen und zum Datenschutz](Nutzungsbedingungen.md) speichert keine Entscheidung.

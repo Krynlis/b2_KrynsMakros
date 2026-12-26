@@ -249,18 +249,18 @@ final class Ui {
 
     void fill(Box b, int color) { g.fill(b.x,b.y,b.x+b.w,b.y+b.h,theme.color(color)); }
     // track is already in framebuffer pixels, including the HUD offset.
-    void pixelBar(Box track,int guiScale,double fraction,int color) {
+    void pixelBar(String id,Box track,int guiScale,double fraction,int color) {
         var pose=g.pose();
         pose.pushMatrix();
         try {
             pose.identity().scale(1f/guiScale);
-            fill(track,0x38FFFFFF);
-            int filled=progressWidth(track,(float)fraction);
-            if (filled>0) fill(track.part(0,0,filled,track.h()),color);
+            progress(id,track,fraction,0x38FFFFFF,color);
         } finally { pose.popMatrix(); }
     }
-    int progressWidth(Box track,float fraction) {
-        return Math.round(track.w()*motion.sample(BAR,track,Math.clamp(fraction,0f,1f)));
+    void progress(String id,Box track,double fraction,int background,int color) {
+        fill(track,background);
+        int filled=Math.round(track.w()*motion.progress(id,(float)fraction));
+        if(filled>0)fill(track.part(0,0,filled,track.h()),color);
     }
     void dialog(Box b,int footerY) {
         // A modal obscures the hover target underneath, including vanilla text fields.

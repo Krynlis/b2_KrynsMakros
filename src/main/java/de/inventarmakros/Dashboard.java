@@ -40,14 +40,14 @@ final class Dashboard {
     }
     private static void drawObjectives(Ui ui,McMmoHud.Bars bars,Box row,Line line){
         ui.fit(row.part(0,0,row.w(),10),line.name,TEXT,CAPTION);
-        int y=10;
+        int y=10,index=0;
         for(var goal:line.objectives){
             var box=row.part(0,y,row.w(),GOAL_HEIGHT-2);
             String value=goal.value();
             int right=Math.max(26,value.length()*4);
             ui.fit(box.part(0,0,box.w()-right-2,8),goal.task(),MUTED,0.55f);
             ui.right(box.part(box.w()-right,0,right,8),value,ACCENT,0.55f);
-            bars.draw(ui,box,0,box.w(),goal.fraction(),ACCENT);
+            bars.draw(ui,"objective:"+line.name+":"+index++,box,0,box.w(),goal.fraction(),ACCENT);
             y+=GOAL_HEIGHT;
         }
     }
@@ -226,7 +226,7 @@ final class Dashboard {
                     pose.translate(b.x(),b.y()).scale(zoom);
                     ui.rounded(new Box(0,0,width,height),(Math.round(t.opacity()*2.55f)<<24)|0x192128);
                     if(server)drawStats(ui,g,list,width,true,3);
-                    else drawLines(ui,g,list,title,width,start,rows);
+                    else drawLines(ui,g,list,name,title,width,start,rows);
                 }finally{pose.popMatrix();}
             }
             if(editing){
@@ -278,11 +278,11 @@ final class Dashboard {
             int left=money?41:60;
             ui.fit(row.part(0,0,left,10),line.name,TEXT,CAPTION);
             ui.right(row.part(left+1,0,row.w()-left-1,10),line.value,ACCENT,money?BODY:CAPTION);
-            if(line.fraction>=0)bars.draw(ui,row,0,left,line.fraction,ACCENT);
+            if(line.fraction>=0)bars.draw(ui,(server?"server:":"job:")+line.name,row,0,left,line.fraction,ACCENT);
             y+=13;
         }
     }
-    private static void drawLines(Ui ui,GuiGraphicsExtractor g,List<Line> list,String title,int width,int start,int rows){
+    private static void drawLines(Ui ui,GuiGraphicsExtractor g,List<Line> list,String widget,String title,int width,int start,int rows){
         ui.fit(new Box(6,1,width-12,13),title,ACCENT,BODY);
         ui.fill(new Box(5,14,width-10,1),BORDER);
         var bars=McMmoHud.Bars.of(g);
@@ -299,7 +299,7 @@ final class Dashboard {
             ui.fit(row.part(0,0,left,10),l.name,TEXT,CAPTION);
             ui.right(row.part(left+1,0,53,10),l.value,ACCENT,CAPTION);
             if(!l.task.isEmpty())ui.fit(row.part(0,10,row.w(),8),l.task,MUTED,0.55f);
-            if(l.fraction>=0)bars.draw(ui,row,0,l.task.isEmpty()?left:row.w(),l.fraction,ACCENT);
+            if(l.fraction>=0)bars.draw(ui,widget+":"+l.name,row,0,l.task.isEmpty()?left:row.w(),l.fraction,ACCENT);
         }
     }
     static int controlsY(){return 18+15*Math.ceilDiv(WIDGETS.size(),2);}
