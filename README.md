@@ -5,7 +5,7 @@
 ![Spielansicht im Theme Kontrast mit Quests links, mcMMO in Serverreihenfolge rechts und Guthaben unten rechts](docs/Vorschau-HUD.png)
 
 <p align="center">
-  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.1.12/b2_KrynsMakros-2.1.12%2Bmc26.3.jar"><img src="docs/download-2.1.12.svg" width="384" alt="JAR herunterladen · v2.1.12"></a>
+  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.1.13/b2_KrynsMakros-2.1.13%2Bmc26.3.jar"><img src="docs/download-2.1.13.svg" width="384" alt="JAR herunterladen · v2.1.13"></a>
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
   <a href="https://github.com/sponsors/Krynlis" title="Krynlis auf GitHub Sponsors unterstützen"><img src="docs/spenden.svg" width="102" alt="Für Krynlis auf GitHub spenden"></a>
 </p>
 
-[Fabric Loader](https://fabricmc.net/use/installer/) · [Fabric API](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) · [Mod Menu (optional)](https://modrinth.com/mod/modmenu/version/21.0.3) · [b2_KrynsMakros-2.1.12+mc26.3.jar](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.1.12/b2_KrynsMakros-2.1.12%2Bmc26.3.jar)
+[Fabric Loader](https://fabricmc.net/use/installer/) · [Fabric API](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) · [Mod Menu (optional)](https://modrinth.com/mod/modmenu/version/21.0.3) · [b2_KrynsMakros-2.1.13+mc26.3.jar](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.1.13/b2_KrynsMakros-2.1.13%2Bmc26.3.jar)
 
 <details>
 <summary><strong>Weitere Screenshots</strong> · Inventar, Übersicht, Themes und Einstellungen</summary>
