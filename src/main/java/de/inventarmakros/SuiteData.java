@@ -45,7 +45,6 @@ final class SuiteData {
     String voteDay="", size="3x3x1";
     long balance=-1,goal;
     int warnAt=50;
-    boolean liveQuests=true;
     boolean ads,afk,duplicates,recordStorage=true,flightWarnings=true,preview=true,voteReminder,toolWarnings=true;
     void normalize(){
         profile=Math.clamp(profile,0,PROFILES.size()-1);

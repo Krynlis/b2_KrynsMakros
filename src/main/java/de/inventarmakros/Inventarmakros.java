@@ -173,7 +173,7 @@ public final class Inventarmakros implements ClientModInitializer {
         boolean quiet=instance.mmo.message(text)&&instance.settings.suite.tile("mcMMO").visible();
         if(instance.suite.journal.progress(instance.settings.suite,WarpReader.plain(text))){
             instance.suite.dirty();
-            quiet|=instance.settings.suite.tile("Quests").visible();
+            quiet|=instance.suite.journal.displayedProgress();
         }
         return quiet;
     }

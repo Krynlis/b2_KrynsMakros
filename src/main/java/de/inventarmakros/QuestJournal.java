@@ -6,7 +6,6 @@ import java.util.regex.Pattern;
 /** Only replies to our own command can be consumed without opening a screen. */
 final class QuestJournal {
     static final String COMMAND="quests tagebuch";
-    static final int REFRESH_MS=10_000;
     private static final Pattern TITLE=Pattern.compile("(?iu).*(tagebuch|quest[ -]?journal).*");
     private static final Pattern COUNT=Pattern.compile("(?iu)(?<!\\d)(\\d{1,7})\\s*(?:/|von|of)\\s*(\\d{1,7})(?!\\d)");
     private static final Pattern EMPTY=Pattern.compile("(?iu)^(?:du hast (?:aktuell |zurzeit |derzeit )?)?(?:keine (?:aktiven? |offenen? |angenommenen? |laufenden? )?quests?(?: (?:angenommen|akzeptiert|aktiv))?|(?:you have )?no (?:active )?quests?)[.!]?$");
@@ -14,17 +13,16 @@ final class QuestJournal {
     private static final Pattern QUIT=Pattern.compile("(?iu)^Du hast (?:die )?Quest (.{1,100}?) (?:aufgegeben|abgebrochen)[.!]?$");
     private static final Pattern BULLET=Pattern.compile("^[-•–*»]\\s*.+");
     private long due,until,goalsUntil;
-    private boolean automatic,sending,initial,changed;
-    private int failures;
+    private boolean automatic,sending,changed,displayedProgress;
     private String accepted="";
     private Map<String,Page> pages=new LinkedHashMap<>();
 
     void reset(){
         due=until=goalsUntil=0;
-        automatic=sending=initial=changed=false;
-        failures=0;accepted="";pages.clear();
+        automatic=sending=changed=displayedProgress=false;
+        accepted="";pages.clear();
     }
-    void join(long time){reset();initial=true;due=time+2000;}
+    void join(long time){reset();due=time+2000;}
     boolean pending(long time){return until!=0&&time<until;}
     boolean changed(){return changed;}
     boolean sending(){return sending;}
@@ -38,28 +36,21 @@ final class QuestJournal {
         due=0;until=time+8000;
         automatic=sending;
     }
-    private static boolean tracking(SuiteData data){
-        if(!data.liveQuests||!data.tile("Quests").visible())return false;
-        for(String name:data.importedQuests){
-            var quest=data.quests.get(name);
-            if(quest!=null&&quest.ready()==0&&quest.pinned())return true;
-        }
-        return false;
+    // Only hide a counter if its exact goal was matched and is shown by the selected HUD.
+    boolean displayedProgress(){return displayedProgress;}
+    private boolean applyProgress(SuiteData data,String name,Page page,String line){
+        boolean updated=set(data,name,page);
+        displayedProgress=updated&&data.tile("Quests").visible()&&data.quests.get(name).pinned()
+                &&line.matches("(?iu).*\\d+\\s*(?:/|von|of)\\s*\\d+[\\]\\).!* ]*$");
+        return updated;
     }
     // Require both directional input and horizontal travel in this tick, even on join.
     static boolean moving(boolean steering,double dx,double dz){
         return steering&&dx*dx+dz*dz>1e-8;
     }
     void tick(SuiteData data,long time,boolean free,Runnable send){
-        if(until!=0){
-            if(pending(time))return;
-            until=0;
-            // Keep the last good snapshot. Back off after missing or unreadable replies.
-            failures=Math.min(4,failures+1);
-            due=time+(REFRESH_MS<<failures);
-            if(failures>=2)initial=false;
-        }
-        if(!free||due==0||time<due||(!initial&&!tracking(data)))return;
+        // Only join() arms this one-shot. A manual request consumes it too.
+        if(due==0||time<due||!free)return;
         sending=true;
         try{
             request(time);
@@ -183,12 +174,13 @@ final class QuestJournal {
         data.importedQuests.retainAll(entries.keySet());
         entries.forEach((name,page)->changed|=set(data,name,page));
         pages=entries;
-        until=0;accepted="";initial=false;failures=0;due=time+REFRESH_MS;
+        until=0;accepted="";
         return automatic?Result.AUTOMATIC:Result.MANUAL;
     }
 
     // Accept only an unambiguous counter. A shared objective needs a quest name or a book refresh.
     boolean progress(SuiteData data,String line){
+        displayedProgress=false;
         if(pages.isEmpty())return false;
         var update=Goal.parse(line);
         if(update==null||update.label.isEmpty())return false;
@@ -212,12 +204,12 @@ final class QuestJournal {
                     if(!task.isEmpty()&&!task.equals("Ziel erreicht"))
                         page.goals.add(new Goal("",update.done,update.total,task));
                 }
-                return set(data,name,page);
+                return applyProgress(data,name,page,line);
             }
             for(int i=0;i<page.goals.size();i++){
                 var goal=page.goals.get(i);
                 if(goal.label.isEmpty()||goal.total!=update.total)continue;
-                if(!update.label.equals(goal.label)&&!update.label.equals(quest+": "+goal.label)
+                if(!update.label.equals(goal.label)&&!update.label.equals(key(goal.task))&&!update.label.equals(quest+": "+goal.label)
                     &&!update.label.equals(quest+" » "+goal.label))continue;
                 if(target!=null)return false;
                 target=name;index=i;
@@ -226,10 +218,11 @@ final class QuestJournal {
         if(target==null)return false;
         var page=pages.get(target);
         page.replace(index,update);
-        return set(data,target,page);
+        return applyProgress(data,target,page,line);
     }
 
     boolean message(SuiteData data,String line,long time){
+        displayedProgress=false;
         var accept=ACCEPT.matcher(line);
         if(accept.matches()){
             accepted=accept.group(1).strip();
@@ -253,11 +246,11 @@ final class QuestJournal {
                     var previous=page.goals.get(i);
                     if(previous.label.equals(goal.label)&&previous.total==goal.total){
                         page.replace(i,goal);
-                        return set(data,accepted,page);
+                        return applyProgress(data,accepted,page,line);
                     }
                 }
                 page.add(goal);
-                return set(data,accepted,page);
+                return applyProgress(data,accepted,page,line);
             }
         }
         accepted="";

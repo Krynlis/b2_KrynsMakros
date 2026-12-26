@@ -5,7 +5,7 @@
 ![Spielansicht im Theme Kontrast mit Quests links, mcMMO in Serverreihenfolge rechts und Guthaben unten rechts](docs/Vorschau-HUD.png)
 
 <p align="center">
-  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.1.4/b2_KrynsMakros-2.1.4%2Bmc26.3.jar"><img src="docs/download-2.1.4.svg" width="384" alt="JAR herunterladen · v2.1.4"></a>
+  <a href="https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.1.5/b2_KrynsMakros-2.1.5%2Bmc26.3.jar"><img src="docs/download-2.1.5.svg" width="384" alt="JAR herunterladen · v2.1.5"></a>
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@
   <a href="https://github.com/sponsors/Krynlis" title="Krynlis auf GitHub Sponsors unterstützen"><img src="docs/spenden.svg" width="102" alt="Für Krynlis auf GitHub spenden"></a>
 </p>
 
-[Fabric Loader](https://fabricmc.net/use/installer/) · [Fabric API](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) · [Mod Menu (optional)](https://modrinth.com/mod/modmenu/version/21.0.3) · [b2_KrynsMakros-2.1.4+mc26.3.jar](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.1.4/b2_KrynsMakros-2.1.4%2Bmc26.3.jar)
+[Fabric Loader](https://fabricmc.net/use/installer/) · [Fabric API](https://modrinth.com/mod/fabric-api/version/0.170.0%2B26.3) · [Mod Menu (optional)](https://modrinth.com/mod/modmenu/version/21.0.3) · [b2_KrynsMakros-2.1.5+mc26.3.jar](https://github.com/Krynlis/b2_KrynsMakros/releases/download/v2.1.5/b2_KrynsMakros-2.1.5%2Bmc26.3.jar)
 
 <details>
 <summary><strong>Weitere Screenshots</strong> · Inventar, Übersicht, Themes und Einstellungen</summary>
@@ -65,7 +65,8 @@ BlocksTal nennt einzelne Mod-Arten und Serverbefehle. Eine ausdrückliche Freiga
 | • Sidebar lokal ausblenden und Schalterstatus anzeigen | [Scoreboard Tweaks][mods] |
 | • Spielzeit, Shopmiete, Flugzeit und Guthaben | [Server-Sidebar][sidebar] |
 | • Miner, Woodcutter, Berufswechsel und Jobstatistik | [Jobs][jobs] |
-| • Questtagebuch, eigene Aufgaben und Fortschritt je Ziel | [Questbefehle][quests] |
+| • **Quests** · einmaliger Tagebuchabruf beim Beitritt und eigene Aufgaben | [Questbefehle][quests] |
+| • Questfortschritt aus Servermeldungen, je Ziel ein Balken | [Questbefehle][quests] · [Chat Patches][mods] |
 | • mcMMO-Level, XP, Sortierung, Cooldowns und Rekorde | [mcMMO][mcmmo] |
 | • **Bauen** · Materialbedarf, Vorräte und Mischungen berechnen | [Fairplay][regeln] |
 | • **Baumix** · Blockmischungen speichern und nach Anteilen wechseln | [Alternative zu `/hotbarrandomizer`][sidebar] |
@@ -78,4 +79,3 @@ BlocksTal nennt einzelne Mod-Arten und Serverbefehle. Eine ausdrückliche Freiga
 | • Karte, Vote-Links und Erinnerungen | [Serverbefehle][befehle] |
 | • Updates, Changelog, Fehlermeldungen und freiwillige Spenden | [Kein Echtgeldhandel][regeln] |
 | • **Startabgleich** mit Ladebalken, Folgeabfragen und Warp-Seiten | [**Offen** · automatische Befehlsfolgen][regeln] |
-| • **Questtagebuch** automatisch nur bei Bewegung abrufen | [**Offen** · Spam und Anti-AFK][regeln] |

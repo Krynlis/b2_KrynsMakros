@@ -268,7 +268,6 @@ final class ToolMenu extends OverlayDialog {
             row("Erledigt startet die lokale Wartezeit mit gespeicherten Werten.");
             return;
         }
-        toggle("Tagebuch bei Bewegung · 10 s",d.liveQuests,()->d.liveQuests=!d.liveQuests);
         if(d.quests.isEmpty())row("Tagebuch öffnen oder oben eine Quest eintragen.");
         d.quests.forEach((name,q)->{
             String progress=q.ready()<0?"Erledigt":q.ready()>0?Dashboard.delay(q.ready()-System.currentTimeMillis()):q.total()==0?"Aktiv":q.done()+"/"+q.total();

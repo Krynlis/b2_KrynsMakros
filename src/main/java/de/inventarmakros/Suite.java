@@ -91,12 +91,12 @@ final class Suite {
             if(journal.emptyReply(data(),s,time)){
                 sync.received(JoinSync.Step.QUESTS);
                 if(journal.changed())dirty();
+                onlyReadouts&=data().tile("Quests").visible();
                 continue;
             }
             boolean updated=journal.message(data(),s,time)||data().parse(s,System.currentTimeMillis(),journal.manualPending(time));
             if(updated)dirty();
-            onlyReadouts&=updated&&(SuiteData.JOB.matcher(s).matches()||
-                data().tile("Quests").visible()&&s.matches(".*\\d+\\s*(?:/|von|of)\\s*\\d+[.!]?$"));
+            onlyReadouts&=journal.displayedProgress()||updated&&SuiteData.JOB.matcher(s).matches();
             var vote=VOTE.matcher(s);
             if(vote.matches()&&vote.group(1).equalsIgnoreCase(Minecraft.getInstance().getUser().getName())){
                 data().markVote(Minecraft.getInstance().getUser().getName(),vote.group(1),vote.group(2),LocalDate.now());dirty();

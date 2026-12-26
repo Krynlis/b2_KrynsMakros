@@ -65,9 +65,11 @@ Das Quest-HUD ist ab Version 2.0.2 in allen vier Profilen standardmäßig einges
 
 Passt die Liste nicht auf den Bildschirm, wechselt das HUD alle zehn Sekunden zur nächsten Seite. Die Aufgaben einer Quest bleiben dabei zusammen.
 
-Bei aktiven Serverquests im HUD gleicht die Mod das Tagebuch während der Bewegung höchstens einmal alle zehn Sekunden ab. So übernimmt sie auch Fortschritte ohne eigene Meldung oder mit mehrdeutigem Zielnamen. Im Stand pausieren die Abfragen sofort. Umschauen, Klicken, Springen auf der Stelle oder eine Bewegung ohne Richtungseingabe lösen keinen Abruf aus. Bei geöffneten Menüs, während der Itembenutzung und im inaktiven Fenster wartet die Mod ebenfalls. Bleibt die Serverantwort aus, behält die Mod den letzten Stand und verlängert die Wartezeit.
+Die Mod fragt das Tagebuch pro Beitritt höchstens einmal automatisch ab. Öffnest du es vorher selbst, entfällt dieser Abruf. Auch bei einer fehlenden Antwort folgt kein weiterer Befehl.
 
-Unter **Übersicht → Quests → Tagebuch bei Bewegung · 10 s** kannst du den regelmäßigen Abruf abschalten. Der erste Abruf bei Bewegung und die Auswertung von Fortschrittsmeldungen bleiben aktiv. Wenn du **Angenommene Quests** anklickst oder `/quests tagebuch` eingibst, öffnet sich das Buch weiterhin zum Durchblättern. Die vollständige [Questliste von BlocksTal](https://www.blockstal.de/plugins-anleitungen/plugin-funktionen-liste-inkl-beschreibungen/quests-liste-und-befehle) enthält auch Aufgaben, die du noch nicht angenommen hast.
+Danach übernimmt das HUD Fortschritte aus Servermeldungen, auch im Stand. Die Mod blendet eine reine Fortschrittsmeldung nur dann lokal aus, wenn sie den Zähler einer angehefteten Aufgabe im aktivierten Quest-HUD aktualisiert. Bei ausgeblendetem HUD, gelösten Aufgaben oder mehrdeutigen Zielen bleibt die Meldung sichtbar.
+
+Falls eine Aktualisierung fehlt, kannst du das Buch jederzeit selbst aufrufen. Wenn du **Angenommene Quests** anklickst oder `/quests tagebuch` eingibst, öffnet sich das Buch weiterhin zum Durchblättern. Die vollständige [Questliste von BlocksTal](https://www.blockstal.de/plugins-anleitungen/plugin-funktionen-liste-inkl-beschreibungen/quests-liste-und-befehle) enthält auch Aufgaben, die du noch nicht angenommen hast.
 
 - **Übersicht → Quests** blendet einzelne Einträge mit **Lösen** aus. **Anheften** macht sie wieder sichtbar.
 - **Übersicht → HUD & Profile → HUD bearbeiten → Quests** ändert Position, Größe, Deckkraft und Sichtbarkeit des gesamten Quest-HUDs.
