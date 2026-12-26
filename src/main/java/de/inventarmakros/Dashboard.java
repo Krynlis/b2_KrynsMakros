@@ -47,6 +47,7 @@ final class Dashboard {
                     var q=entry.getValue();
                     if(!q.pinned()||q.ready()<0)continue;
                     if(q.ready()>0)rows.add(new Line(entry.getKey(),delay(q.ready()-System.currentTimeMillis())));
+                    else if(q.total()<=0)rows.add(new Line(entry.getKey(),"Aktiv"));
                     else rows.add(new Line(entry.getKey(),q.done()+"/"+q.total(),q.done()/(double)q.total()));
                 }
                 if(rows.isEmpty()&&editing)rows.add(new Line("Beispiel", "12/20",0.6));
@@ -94,7 +95,7 @@ final class Dashboard {
                 float zoom=t.zoom()/100f;
                 int max=Math.max(1,((int)((h-28)/zoom)-19)/13);
                 int rows=Math.min(list.size(),max);
-                int width=134,height=18+13*rows;
+                int width=name.equals("Quests")?166:134,height=18+13*rows;
                 int bw=(int)Math.ceil(width*zoom),bh=(int)Math.ceil(height*zoom);
                 var p=t.pos();
                 b=new Box((int)Math.round(p.x()*(w-bw)),(int)Math.round(p.y()*(h-bh)),bw,bh);
@@ -102,15 +103,16 @@ final class Dashboard {
                 try{
                     pose.translate(b.x(),b.y()).scale(zoom);
                     ui.rounded(new Box(0,0,width,height),(Math.round(t.opacity()*2.55f)<<24)|0x192128);
-                    ui.fit(new Box(6,1,122,13),name+(list.size()>rows?" · +"+(list.size()-rows):""),ACCENT,BODY);
-                    ui.fill(new Box(5,14,124,1),BORDER);
+                    ui.fit(new Box(6,1,width-12,13),name+(list.size()>rows?" · +"+(list.size()-rows):""),ACCENT,BODY);
+                    ui.fill(new Box(5,14,width-10,1),BORDER);
                     var bars=McMmoHud.Bars.of(g);
                     for(int i=0;i<rows;i++){
                         var l=list.get(i);
-                        var row=new Box(6,16+13*i,122,11);
-                        ui.fit(row.part(0,0,68,10),l.name,TEXT,CAPTION);
-                        ui.right(row.part(69,0,53,10),l.value,ACCENT,CAPTION);
-                        if(l.fraction>=0)bars.draw(ui,row,0,68,l.fraction,ACCENT);
+                        var row=new Box(6,16+13*i,width-12,11);
+                        int left=width-66;
+                        ui.fit(row.part(0,0,left,10),l.name,TEXT,CAPTION);
+                        ui.right(row.part(left+1,0,53,10),l.value,ACCENT,CAPTION);
+                        if(l.fraction>=0)bars.draw(ui,row,0,left,l.fraction,ACCENT);
                     }
                 }finally{pose.popMatrix();}
             }

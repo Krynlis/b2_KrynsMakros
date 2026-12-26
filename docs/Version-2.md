@@ -25,7 +25,7 @@
 
 ## Spielen
 
-- **Quests** erkennt Fortschritte wie `3/10` in passenden Meldungen und im Tagebuch. Ergänze fehlende Werte manuell, hefte Aufgaben ans HUD und markiere sie als erledigt. Mit `3/10/1` hinterlegst du drei erledigte Schritte von zehn und einen Tag Wartezeit nach Abschluss. Verwende als letzten Wert `0` für einmalige Aufgaben.
+- **Quests** übernimmt beim Beitritt die offenen Aufgaben aus allen Seiten des Tagebuchs ins [Quest-HUD](../README.md#quest-hud). Bei mehreren Zielen mit Zähler werden die Werte einer Seite addiert. Ohne Zahlen steht dort **Aktiv**. Ein erneuter Aufruf von `/quests tagebuch` aktualisiert die Werte. Du kannst weiterhin eigene Einträge ergänzen und als erledigt markieren. Mit `3/10/1` hinterlegst du drei erledigte Schritte von zehn und einen Tag Wartezeit nach Abschluss. Verwende als letzten Wert `0` für einmalige Aufgaben.
 - **mcMMO** zeigt Fortschritte der aktuellen Sitzung und Rekorde. XP pro Stunde benötigen genaue XP-Messwerte.
 - **MyPet** bündelt Aktionen für deinen Begleiter, darunter Rufen und Inventar.
 - **Grundstück** öffnet die Grundstücksinfos und hilft beim Verwalten von Rechten. Prüfe Spielernamen und Befehle vor dem Absenden.

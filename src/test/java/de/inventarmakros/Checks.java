@@ -1265,7 +1265,73 @@ public final class Checks {
         eq("",data.query(210000));
     }
 
+    private static void questChecks(){
+        var cfg=new Settings();
+        var d=cfg.suite;
+        for(int p=0;p<SuiteData.PROFILES.size();p++){
+            d.switchProfile(cfg,p);
+            eq(true,d.tile("Quests").visible());
+        }
+        var original=d.tile("Quests");
+        d.put("Quests",new SuiteData.Tile(false,100,80,original.pos()));
+        eq(false,cfg.copy().suite.tile("Quests").visible());
+        d.switchProfile(cfg,0);
+        var journal=new QuestJournal();
+        journal.join(100);
+        int[] sent={0};
+        Runnable send=()->{sent[0]++;journal.request(2200);};
+        journal.tick(2099,true,send);
+        journal.tick(2100,false,send);
+        eq(0,sent[0]);
+        journal.tick(2200,true,send);
+        journal.tick(3100,true,send);
+        eq(1,sent[0]);
+        var pages=List.of("§5§lWärter des Lichts?\n- Killen Wärter: 1/3\n",
+            "Der Erzfarmer\r\n- Abbauen Tiefenschiefer-Diamanterz: 4 / 16",
+            "Ein Löffelchen voll Zucker\n- Platzieren Zuckerrohr: 0/10",
+            "Wilde Wesen\n- Sprich mit Humboldt",
+            "Mehrere Ziele\n- Steine: 3/7\n- Holz: 2 von 3");
+        String title="§dQuest-Tagebuch";
+        eq(QuestJournal.Result.UNRELATED,journal.receive(d,"Roman",List.of("Eine Geschichte"),3000));
+        eq(QuestJournal.Result.AUTOMATIC,journal.receive(d,title,pages,3200));
+        eq(5,d.quests.size());
+        eq(5,cfg.copy().suite.importedQuests.size());
+        eq(true,d.quests.values().stream().allMatch(SuiteData.Quest::pinned));
+        eq(new SuiteData.Quest(1,3,0,14,true),d.quests.get("Wärter des Lichts?"));
+        eq(new SuiteData.Quest(4,16,0,1,true),d.quests.get("Der Erzfarmer"));
+        eq(0,d.quests.get("Wilde Wesen").total());
+        eq(5,d.quests.get("Mehrere Ziele").done());
+        eq(10,d.quests.get("Mehrere Ziele").total());
+        eq(QuestJournal.Result.UNRELATED,journal.receive(d,title,pages,3300));
+        d.progress("Lokale Aufgabe",1,2);
+        d.finish("Der Erzfarmer",5000);
+        journal.join(4000);
+        journal.request(4500);
+        journal.tick(6500,true,send);
+        eq(1,sent[0]);
+        eq(QuestJournal.Result.MANUAL,journal.receive(d,title,List.of(pages.getFirst()),6600));
+        eq(Set.of("Wärter des Lichts?","Lokale Aufgabe","Der Erzfarmer"),d.quests.keySet());
+        journal.request(6700);
+        eq(QuestJournal.Result.UNRELATED,journal.receive(d,title,List.of(),6800));
+        eq(3,d.quests.size());
+        eq(QuestJournal.Result.MANUAL,journal.receive(d,title,List.of("Du hast aktuell keine Quests akzeptiert!"),6900));
+        eq(Set.of("Lokale Aufgabe","Der Erzfarmer"),d.quests.keySet());
+        journal.request(7000);
+        eq(QuestJournal.Result.UNRELATED,journal.receive(d,title,pages,16000));
+        eq(true,journal.message(d,"Quest angenommen: Ein Löffelchen voll Zucker",16100));
+        eq(false,journal.message(d,"Ziele",16120));
+        eq(true,journal.message(d,"- Platzieren Zuckerrohr: 0/10",16140));
+        eq(new SuiteData.Quest(0,10,0,1,true),d.quests.get("Ein Löffelchen voll Zucker"));
+        eq(true,journal.message(d,"Du hast die Quest Ein Löffelchen voll Zucker aufgegeben",16150));
+        eq(false,d.quests.containsKey("Ein Löffelchen voll Zucker"));
+        journal.join(20000);
+        journal.reset();
+        journal.tick(30000,true,send);
+        eq(1,sent[0]);
+    }
+
     private static void updateChecks() throws Exception {
+        questChecks();
         String tag="v2.10.0";
         String json="""
             {"tag_name":"v2.10.0","draft":false,"prerelease":false,

@@ -21,7 +21,7 @@ final class ToolMenu extends OverlayDialog {
     private static final String[] GROUPS={"Bauen","Handeln","Spielen","Anpassen"};
     private static final String[] DETAILS={"Baumix kalkulieren","Fläche und Filter","Kisten durchsuchen","Spezialrezepte",
         "Artikel und Preise","Bedarf verwalten","Umsatz und Ziel","Berufe wechseln",
-        "Fortschritt anheften","Sitzung und Rekorde","Begleiter verwalten","Rechte und Claim",
+        "Aktive Aufgaben","Sitzung und Rekorde","Begleiter verwalten","Rechte und Claim",
         "Position und Größe","Alt + Taste","Meldungen filtern","Links und Erinnerung"};
     private static final Icon[] ICONS={Icon.CUBE,Icon.PICK,Icon.CHEST,Icon.BENCH,Icon.FILTER,Icon.BAG,Icon.CLOCK,Icon.SMITHING,
         Icon.BOOK,Icon.WING,Icon.PLANT,Icon.HOME,Icon.FLAG,Icon.ADD,Icon.BUBBLE,Icon.REFRESH};
@@ -252,7 +252,7 @@ final class ToolMenu extends OverlayDialog {
         selectedQuest=name;
         var q=d.quests.get(name);
         offset=0;
-        input("Stand / Ziel / Tage Wartezeit · 0 für einmalig",q.done()+"/"+q.total()+"/"+q.days(),s->{
+        input("Stand / Ziel / Tage Wartezeit · 0 für einmalig",q.done()+"/"+Math.max(1,q.total())+"/"+q.days(),s->{
             if(!s.matches("\\d{1,7}/\\d{1,7}/\\d{1,3}")){note="Beispiel 12/20/7";return;}
             var p=Arrays.stream(s.split("/")).mapToInt(Integer::parseInt).toArray();
             if(p[0]>p[1]||p[1]==0){note="Fortschritt prüfen";return;}
@@ -264,13 +264,13 @@ final class ToolMenu extends OverlayDialog {
         if(!selectedQuest.isEmpty()){
             String name=selectedQuest;
             row(name,act("Erledigt",()->{d.finish(name,System.currentTimeMillis());go(8);save();}),
-                act("Entfernen",()->{d.quests.remove(name);go(8);save();}));
+                act("Entfernen",()->{d.quests.remove(name);d.importedQuests.remove(name);go(8);save();}));
             row("Erledigt startet die lokale Wartezeit mit gespeicherten Werten.");
             return;
         }
         if(d.quests.isEmpty())row("Tagebuch öffnen oder oben eine Quest eintragen.");
         d.quests.forEach((name,q)->{
-            String progress=q.ready()<0?"Erledigt":q.ready()>0?Dashboard.delay(q.ready()-System.currentTimeMillis()):q.done()+"/"+q.total();
+            String progress=q.ready()<0?"Erledigt":q.ready()>0?Dashboard.delay(q.ready()-System.currentTimeMillis()):q.total()==0?"Aktiv":q.done()+"/"+q.total();
             row(name+" · "+progress,act(q.pinned()?"Lösen":"Anheften",()->{d.quests.put(name,q.pin());save();}),
                 act("Ändern",()->editQuest(name)),cmd("Nehmen","quests nehmen "+name));
         });

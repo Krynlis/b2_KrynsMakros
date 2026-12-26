@@ -17,7 +17,8 @@ final class Suite {
     final Inventarmakros mod;
     Suite(Inventarmakros mod){this.mod=mod;}
     SuiteData data(){return mod.settings.suite;}
-    long began,firstBalance=-1,checkAt,journalUntil,voteUntil,saveAfter,noticeEnd,blockUntil;
+    final QuestJournal journal=new QuestJournal();
+    long began,firstBalance=-1,checkAt,voteUntil,saveAfter,noticeEnd,blockUntil;
     long lastFlight=-1;
     boolean toolLow;
     String notice="",block="",current="",mbSlot="";
@@ -33,12 +34,14 @@ final class Suite {
     void reset(){
         if(saveAfter!=0 && mod.settings!=null && mod.settings.enabled)mod.save(mod.settings);
         firstBalance=lastFlight=-1;lastScore="";
-        saveAfter=journalUntil=voteUntil=checkAt=noticeEnd=blockUntil=0;
+        journal.reset();
+        saveAfter=voteUntil=checkAt=noticeEnd=blockUntil=0;
         began=now();mb=ServerToggles.State.UNKNOWN;
         toolLow=false;block=current=notice=mbSlot="";
         initial.clear();ready.clear();sites.clear();container=null;
     }
     void join(){
+        journal.join(now());
         initial.putAll(mod.mmo.data.levels);
         sites.addAll(List.of("minecraft-server.eu","minecraft-serverlist.net","serverliste.net"));
         data().day(LocalDate.now());
@@ -62,7 +65,7 @@ final class Suite {
         lastScore="";
     }
     void request(String command,long time){
-        if(command.equalsIgnoreCase("quests tagebuch"))journalUntil=time+8000;
+        if(command.equalsIgnoreCase(QuestJournal.COMMAND))journal.request(time);
         if(command.equalsIgnoreCase("vote all"))voteUntil=time+8000;
         if(command.matches("(?i)mb size [1-9]x[1-9](x[1-9])?"))mb=ServerToggles.State.UNKNOWN;
         if(command.matches("(?i)mb select-slot [1-9]\\d?")){
@@ -75,7 +78,7 @@ final class Suite {
             String s=WarpReader.plain(line);
             if(s.isBlank())continue;
             long before=data().balance;
-            if(data().parse(s,System.currentTimeMillis(),time<journalUntil)){
+            if(journal.message(data(),s,time)||data().parse(s,System.currentTimeMillis(),journal.pending(time))){
                 dirty();
             }
             if(firstBalance<0&&data().balance>=0&&(before!=data().balance||SuiteData.BAL.matcher(s).matches())){
@@ -121,7 +124,7 @@ final class Suite {
         var menu=access.getMenu();
         boolean journal=access instanceof Screen screen&&screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen&&
             (Rules.key(screen.getTitle().getString()).contains("tagebuch")||
-             time<journalUntil&&Rules.key(screen.getTitle().getString()).contains("quest"));
+             this.journal.pending(time)&&Rules.key(screen.getTitle().getString()).contains("quest"));
         if(!journal && (current.isEmpty()||!data().recordStorage))return;
         var stock=new TreeMap<String,Integer>();
         for(var slot:menu.slots){
@@ -150,6 +153,9 @@ final class Suite {
     void tick(Minecraft mc,long time){
         if(mc.player==null||mc.level==null||time<checkAt)return;
         checkAt=time+300;
+        journal.tick(time,mc.gui.screen()==null&&mc.gui.overlay()==null&&mc.player.isAlive()
+                &&mc.player.chatAbilities().canSendCommands(),
+            ()->mc.player.connection.sendCommand(QuestJournal.COMMAND));
         if(mc.gui.screen()==null){container=null;current="";}
         else scan(mc,time);
         var d=data();

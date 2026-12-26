@@ -169,6 +169,19 @@ public final class Inventarmakros implements ClientModInitializer {
         if (message!=null && instance!=null && instance.active()) instance.mmo.message(message.getString());
     }
 
+    public static boolean questBook(net.minecraft.world.InteractionHand hand) {
+        if(instance==null||!instance.active()||!instance.suite.journal.pending(now()))return false;
+        var player=Minecraft.getInstance().player;
+        if(player==null)return false;
+        var stack=player.getItemInHand(hand);
+        var book=net.minecraft.client.gui.screens.inventory.BookViewScreen.BookAccess.fromItem(stack);
+        if(book==null)return false;
+        var result=instance.suite.journal.receive(instance.settings.suite,stack.getHoverName().getString(),
+            book.pages().stream().map(Component::getString).toList(),now());
+        if(result!=QuestJournal.Result.UNRELATED)instance.suite.dirty();
+        return result==QuestJournal.Result.AUTOMATIC;
+    }
+
     public static boolean shortcut(int code) { return Suite.shortcut(code); }
 
     public static boolean hideHud() {

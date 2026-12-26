@@ -23,6 +23,7 @@ final class SuiteData {
     Map<Integer,Map<String,Tile>> layouts=new LinkedHashMap<>();
     Set<String> favorites=new LinkedHashSet<>();
     Map<String,Quest> quests=new LinkedHashMap<>();
+    Set<String> importedQuests=new LinkedHashSet<>();
     Map<String,Integer> jobs=new LinkedHashMap<>(), best=new LinkedHashMap<>();
     Map<String,Store> stores=new LinkedHashMap<>();
     Map<String,Map<String,Integer>> shopping=new LinkedHashMap<>();
@@ -46,6 +47,8 @@ final class SuiteData {
         if(keys==null)keys=new LinkedHashMap<>();
         if(shopping==null)shopping=new LinkedHashMap<>();
         if(quests==null)quests=new LinkedHashMap<>();
+        if(importedQuests==null)importedQuests=new LinkedHashSet<>();
+        importedQuests.retainAll(quests.keySet());
         if(jobs==null)jobs=new LinkedHashMap<>();
         if(best==null)best=new LinkedHashMap<>();
         if(stores==null)stores=new LinkedHashMap<>();
@@ -58,11 +61,10 @@ final class SuiteData {
         if(configured!=null)return configured;
         if(name.equals("mcMMO"))return new Tile(profile!=3,100,80,null);
         int n=WIDGETS.indexOf(name);
-        boolean visible=switch(profile){
-            case 1->n==0||n==4;
-            case 2->n==0||n==1;
-            case 3->n==2;
-            default->n==0;
+        boolean visible=name.equals("Quests")||switch(profile){
+            case 1->name.equals("Werkzeug");
+            case 3->name.equals("Finanzen");
+            default->false;
         };
         return new Tile(visible,100,80,new McMmoHud.Position(n==0||n==3?1:0,switch(n){case 2->0.34;case 3,4->0.72;case 5->0.52;default->0.04;}));
     }
@@ -129,11 +131,12 @@ final class SuiteData {
     static int defaultDays(String key){
         return switch(Rules.key(key)){
             case "tropischer angler"->2;
-            case "froschfabrik","deprimierte diener","zwielichtige geschäfte","löchrige adelsangelegenheiten"->1;
-            case "der tornado","ändy enderman","der schimmernde apfel"->7;
-            case "wächter des lichts","am grund des brunnens (teil 1)","in die tiefe (teil 2)"->14;
-            case "wilde wesen"->3;
-            case "ushnotz stark","brommbatz clever"->5;
+            case "froschfabrik","deprimierte diener","zwielichtige geschäfte","löchrige adelsangelegenheiten",
+                 "der erzfarmer","aufforstung","ein löffelchen voll zucker","gebundene ausgaben","ein hauch magie"->1;
+            case "der tornado","ändy enderman","ändy endermen","der schimmernde apfel","phantom der farmwelt?","phantom der farmwelt"->7;
+            case "wächter des lichts","wärter des lichts?","wärter des lichts","am grund des brunnens (teil 1)","in die tiefe (teil 2)"->14;
+            case "drachenjäger","wilde wesen"->3;
+            case "blumenkraft","ushnatz stark","ushnotz stark","brommbatz clever"->5;
             default->0;
         };
     }
@@ -156,7 +159,7 @@ final class SuiteData {
         if(b.matches()){long old=balance;observeBalance(cents(b.group(1)),now);return old!=balance;}
         var j=JOB.matcher(line);
         if(j.matches()){jobs.put(j.group(2),Integer.parseInt(j.group(1)));return true;}
-        var done=COMPLETE.matcher(line);
+        var done=COMPLETE.matcher(line.replace("**","").strip());
         if(done.matches()){finish(done.group(1)==null?done.group(2):done.group(1),now);return true;}
         var p=PROGRESS.matcher(line);
         return p.matches()&&(journal||line.startsWith("[Quest")||quests.containsKey(p.group(1)))&&
