@@ -181,6 +181,7 @@ public final class Inventarmakros implements ClientModInitializer {
     public static boolean actionBar(Component message) {
         if (message==null||instance==null||!instance.active())return false;
         String text=message.getString();
+        if(instance.settings.suite.tile("Jobs").visible() && instance.suite.rewards.accept(text,now())) return true;
         boolean quiet=instance.mmo.message(text)&&instance.settings.suite.tile("mcMMO").visible();
         if(instance.suite.journal.progress(instance.settings.suite,WarpReader.plain(text))){
             instance.suite.dirty();

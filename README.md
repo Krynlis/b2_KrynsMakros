@@ -67,8 +67,8 @@ BlocksTal nennt einzelne Mod-Arten und Serverbefehle. Eine ausdrückliche Freiga
 | • Fliegen, Flugzeit und Restzeitwarnung | [Makro für /fly][mods] · [Rangrechte][rang] |
 | • **HUD** · Profile, Position, Größe, Deckkraft und Werkzeugwarnung | [HUD und Tooltips][mods] |
 | • Sidebar lokal ausblenden und Schalterstatus anzeigen | [Scoreboard Tweaks][mods] |
-| • Spielzeit, Shopmiete, Flugzeit und Guthaben | [Server-Sidebar][sidebar] |
-| • Miner, Woodcutter, Berufswechsel und Jobstatistik | [Jobs][jobs] |
+| • Ingamezeit, Spielzeit, Shopmiete, Flugzeit und Guthaben | [Server-Sidebar][sidebar] · [Optische Anpassungen][mods] |
+| • Jobs-HUD mit Miner, Woodcutter, Geld, Job-XP und Punkten · Berufswechsel und Jobstatistik | [Jobs][jobs] |
 | • **Quests** · einmaliger Tagebuchabruf beim Beitritt und eigene Aufgaben | [Questbefehle][quests] |
 | • Quests per Chatmeldung bei Annahme einblenden, bei Abschluss oder Abbruch ausblenden | [Questbefehle][quests] |
 | • Questfortschritt aus Servermeldungen, je Ziel ein Balken | [Questbefehle][quests] · [Chat Patches][mods] |

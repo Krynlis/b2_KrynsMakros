@@ -3,6 +3,8 @@ package de.inventarmakros;
 import java.util.*;
 import java.time.*;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.AttackIndicatorStatus;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.phys.*;
 import static de.inventarmakros.Ui.*;
@@ -75,13 +77,23 @@ final class Dashboard {
         long minutes=Math.ceilDiv(millis,60000L);
         return minutes>=1440?minutes/1440+" T "+minutes%1440/60+" h":minutes/60+" h "+minutes%60+" m";
     }
-    static List<Line> serverLines(Sidebar board,String flight,long balance,boolean editing){
-        var rows=new ArrayList<Line>(6);
+    static String gameTime(long ticks){
+        int minutes=(Math.floorMod(ticks,24000)+6000)%24000*60/1000;
+        int hour=minutes/60,minute=minutes%60;
+        return (hour<10?"0":"")+hour+":"+(minute<10?"0":"")+minute;
+    }
+    static List<Line> jobLines(Sidebar board,boolean editing){
+        var rows=new ArrayList<Line>(2);
         for(String job:List.of("Miner","Woodcutter")){
             var xp=board.jobs.get(job);
             if(xp!=null)rows.add(new Line(job+" · "+xp.level(),xp.xp(),xp.fraction()));
             else if(editing)rows.add(new Line(job,"—"));
         }
+        return rows;
+    }
+    static List<Line> serverLines(Sidebar board,String flight,long balance,boolean editing,String time){
+        var rows=new ArrayList<Line>(5);
+        rows.add(new Line("Ingamezeit",time));
         var play=board.values.get("Spielzeit");
         var rent=board.values.get("Shopregion");
         if(play!=null||editing)rows.add(new Line("Spielzeit",play==null?"—":play));
@@ -91,13 +103,18 @@ final class Dashboard {
         if(balance>=0||editing)rows.add(new Line("Guthaben",balance<0?"—":money(balance)));
         return rows;
     }
-    static int serverDivider(List<Line> lines){
-        // No separator until the server has supplied values for both groups.
-        for(int i=0;i<lines.size();i++){
+    static boolean serverDivider(List<Line> lines,int i){
+        if(i==1)return true; // Clock above the first available server row.
+        if(i>1){
             String label=lines.get(i).name;
-            if(label.equals("Flugzeit")||label.equals("Guthaben"))return i==0?-1:i;
+            return label.equals("Flugzeit") || label.equals("Guthaben")&&!lines.get(i-1).name.equals("Flugzeit");
         }
-        return -1;
+        return false;
+    }
+    static int serverHeight(List<Line> lines){
+        int height=6+13*lines.size();
+        for(int i=1;i<lines.size();i++)if(serverDivider(lines,i))height+=5;
+        return height;
     }
     List<Line> lines(String name,long now){
         var d=cfg.suite;
@@ -115,8 +132,11 @@ final class Dashboard {
                 if(rows.isEmpty()&&editing)rows.add(new Line("Der Erzfarmer","4/16",0.25,"Tiefenschiefer-Diamanterz abbauen"));
             }
             case "Server"->{
+                var level=Minecraft.getInstance().level;
+                String time=level==null?"12:00":gameTime(level.dimensionType().defaultClock().isPresent()
+                    ?level.getDefaultClockTime():level.getOverworldClockTime());
                 return serverLines(mod.suite.sidebar,mod.flightBalance.value(now),
-                    mod.suite.firstBalance<0?-1:d.balance,editing);
+                    mod.suite.firstBalance<0?-1:d.balance,editing,time);
             }
             case "Finanzen"->{
                 rows.add(new Line("Saldo",d.balance<0?"/bal":money(d.balance),d.goal>0&&d.balance>=0?Math.min(1,d.balance/(double)d.goal):-1));
@@ -150,7 +170,24 @@ final class Dashboard {
             var t=tile(name);
             if(!t.visible()&&!(editing&&selected.equals(name)))continue;
             Box b;
-            if(name.equals("mcMMO")){
+            if(name.equals("Jobs")){
+                var reward=editing?JobRewards.SAMPLE:mod.suite.rewards.current(now);
+                var jobs=jobLines(mod.suite.sidebar,editing);
+                if(reward==null&&jobs.isEmpty())continue;
+                var mc=Minecraft.getInstance();
+                boolean occupied=mc.player!=null && (mc.player.getMainArm()==HumanoidArm.RIGHT
+                    ?!mc.player.getOffhandItem().isEmpty():mc.options.attackIndicator().get()==AttackIndicatorStatus.HOTBAR);
+                var frame=JobRewards.frame(w,h,t,occupied,jobs.size(),reward!=null);
+                b=frame.box();
+                var pose=g.pose();pose.pushMatrix();
+                try{
+                    // Snap the bottom edge so payouts cannot nudge the XP bars by a pixel.
+                    pose.translate(b.x(),b.y()+b.h()-frame.height()*frame.zoom()).scale(frame.zoom());
+                    ui.rounded(new Box(0,0,JobRewards.WIDTH,frame.height()),(Math.round(t.opacity()*2.55f)<<24)|0x192128);
+                    if(reward!=null)JobRewards.draw(ui,reward,!jobs.isEmpty());
+                    drawStats(ui,g,jobs,JobRewards.WIDTH,false,frame.height()-3-jobs.size()*13);
+                }finally{pose.popMatrix();}
+            }else if(name.equals("mcMMO")){
                 if(!editing){McMmoHud.draw(g,cfg,mod.mmo.data,mod.mmo.defaultTop(Minecraft.getInstance()),now);continue;}
                 var editor=new McMmoEditor(cfg,mod.mmo.data,mod.mmo.defaultTop(Minecraft.getInstance()),w,h,now,false);
                 editor.sample(g,ui);
@@ -162,10 +199,8 @@ final class Dashboard {
                 int width=134,height=18,rows=0,start=0;
                 String title=name;
                 boolean server=name.equals("Server");
-                int divider=-1;
                 if(server){
-                    divider=serverDivider(list);
-                    height=6+13*list.size()+(divider<0?0:5);
+                    height=serverHeight(list);
                 }else if(name.equals("Quests")){
                     var page=questPage(list,Math.max(1,h-28),zoom,editing?0:now);
                     width=166;
@@ -187,7 +222,7 @@ final class Dashboard {
                 try{
                     pose.translate(b.x(),b.y()).scale(zoom);
                     ui.rounded(new Box(0,0,width,height),(Math.round(t.opacity()*2.55f)<<24)|0x192128);
-                    if(server)drawServer(ui,g,list,width,divider);
+                    if(server)drawStats(ui,g,list,width,true,3);
                     else drawLines(ui,g,list,title,width,start,rows);
                 }finally{pose.popMatrix();}
             }
@@ -227,11 +262,10 @@ final class Dashboard {
         ui.button(tools.control(6,143,61),"Zurücksetzen");
         ui.button(tools.control(70,143,64),"Fertig");
     }
-    private static void drawServer(Ui ui,GuiGraphicsExtractor g,List<Line> lines,int width,int divider){
+    private static void drawStats(Ui ui,GuiGraphicsExtractor g,List<Line> lines,int width,boolean server,int y){
         var bars=McMmoHud.Bars.of(g);
-        int y=3;
         for(int i=0;i<lines.size();i++){
-            if(i==divider){
+            if(server&&serverDivider(lines,i)){
                 ui.fill(new Box(5,y+2,width-10,1),BORDER);
                 y+=5;
             }
@@ -265,7 +299,7 @@ final class Dashboard {
             if(l.fraction>=0)bars.draw(ui,row,0,l.task.isEmpty()?left:row.w(),l.fraction,ACCENT);
         }
     }
-    Box pick(int i){return tools.control(6+65*(i%2),18+15*(i/2),i==WIDGETS.size()-1?128:63);}
+    Box pick(int i){return tools.control(6+65*(i%2),18+15*(i/2),63);}
     Box track(int i){return tools.part(6,93+21*(i-1),128,19);}
     boolean click(double x,double y){
         if(tools==null)return false;

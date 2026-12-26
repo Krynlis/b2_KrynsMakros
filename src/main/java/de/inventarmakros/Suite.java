@@ -27,12 +27,14 @@ final class Suite {
     final Set<String> ready=new HashSet<>(),sites=new LinkedHashSet<>();
     private Screen container;
     final Sidebar sidebar=new Sidebar();
+    final JobRewards rewards=new JobRewards();
     final JoinSync sync=new JoinSync();
     private static final Pattern PROGRESS=Pattern.compile("(\\d{1,7})\\s*/\\s*(\\d{1,7})");
     static final Pattern VOTE=Pattern.compile("(?iu)^\\[Vote] Danke an (\\S+) für den Vote auf ([a-z0-9.-]+)!$");
     void reset(){
         if(saveAfter!=0 && mod.settings!=null && mod.settings.enabled)mod.save(mod.settings);
         firstBalance=lastFlight=-1;sidebar.reset();sync.reset();
+        rewards.reset();
         journal.reset();
         saveAfter=voteUntil=checkAt=noticeEnd=blockUntil=0;
         began=now();mb=ServerToggles.State.UNKNOWN;

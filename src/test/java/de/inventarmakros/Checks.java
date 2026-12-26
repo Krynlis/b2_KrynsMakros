@@ -1654,6 +1654,44 @@ public final class Checks {
         }
     }
 
+    private static void jobsHud(){
+        var rewards=new JobRewards();
+        eq(true,rewards.accept("§e+53,84$ §7+45,99Xp §6+53,84pts",100));
+        eq(JobRewards.SAMPLE,rewards.current(101));
+        eq(false,rewards.accept("Holzfällen erhöht auf 96.",200));
+        eq(false,rewards.accept("Abbau +53,84$ +45,99Xp +53,84pts",201));
+        eq(false,rewards.accept("+45,99 XP",202));
+        eq(false,rewards.accept("Behutsame Weihnachten 2026",203));
+        eq(JobRewards.SAMPLE,rewards.current(204));
+        eq(true,rewards.accept("+5.1 $ | +12 EXP | +5.1 pts",800));
+        eq(new JobRewards.Reward("+5.1","+12","+5.1"),rewards.current(4299));
+        eq(null,rewards.current(4300));
+        rewards.accept("+1$ +2xp +3pts",5000);
+        rewards.reset();
+        eq(null,rewards.current(5001));
+        for(int w:new int[]{320,384,427,640,854,1280})for(boolean occupied:new boolean[]{false,true}){
+            for(int zoom:new int[]{50,70,100,150}){
+                var tile=new SuiteData.Tile(true,zoom,50,null);
+                var box=JobRewards.frame(w,240,tile,occupied,2,true).box();
+                var idle=JobRewards.frame(w,240,tile,occupied,2,false).box();
+                eq(true,box.x()>=0 && box.y()>=0 && box.x()+box.w()<=w/2-91);
+                eq(false,occupied && overlap(box,new Ui.Box(w/2-120,216,29,24)));
+                eq(idle.y()+idle.h(),box.y()+box.h());
+            }
+        }
+        var cfg=new Settings();
+        eq(true,cfg.suite.tile("Jobs").visible());
+        var moved=new SuiteData.Tile(false,90,65,new McMmoHud.Position(0,1));
+        cfg.suite.put("Jobs",moved);
+        eq(moved,cfg.copy().suite.tile("Jobs"));
+        eq("06:00",Dashboard.gameTime(0));
+        eq("12:00",Dashboard.gameTime(6000));
+        eq("23:59",Dashboard.gameTime(17999));
+        eq("00:00",Dashboard.gameTime(18000));
+        eq("06:01",Dashboard.gameTime(24017));
+        eq("05:59",Dashboard.gameTime(-1));
+    }
+
     private static void sidebarChecks(){
         Settings cfg=new Settings();
         eq(true,cfg.hideServerSidebar);
@@ -1675,24 +1713,32 @@ public final class Checks {
         eq(false,cfg.suite.layouts.get(0).containsKey("Guthaben"));
         var data=new Sidebar();
         eq(false,Sidebar.FIELDS.contains("HotbarRandom"));
-        eq(List.of(),Dashboard.serverLines(data,"",-1,false));
-        eq(6,Dashboard.serverLines(data,"",-1,true).size());
-        eq(-1,Dashboard.serverDivider(Dashboard.serverLines(data,"1h 53m",56500,false)));
-        eq(-1,Dashboard.serverDivider(Dashboard.serverLines(data,"",0,false)));
+        eq(List.of(),Dashboard.jobLines(data,false));
+        eq(2,Dashboard.jobLines(data,true).size());
+        eq(1,Dashboard.serverLines(data,"",-1,false,"12:00").size());
+        eq(5,Dashboard.serverLines(data,"",-1,true,"12:00").size());
+        eq(50,Dashboard.serverHeight(Dashboard.serverLines(data,"1h 53m",56500,false,"12:00")));
+        eq(37,Dashboard.serverHeight(Dashboard.serverLines(data,"",0,false,"12:00")));
         data.values.putAll(Map.of("Spielzeit","1d 23h","Shopregion","/","Welt","Bauwelt","HotbarRandom","An"));
         data.jobs.put("Woodcutter",Sidebar.Experience.parse("5, 9/150"));
         data.jobs.put("Fischer",Sidebar.Experience.parse("8"));
         data.jobs.put("miner",Sidebar.Experience.parse("19, 1,3k/1,6k"));
-        eq(-1,Dashboard.serverDivider(Dashboard.serverLines(data,"",-1,false)));
-        eq(4,Dashboard.serverDivider(Dashboard.serverLines(data,"",0,false)));
+        eq(50,Dashboard.serverHeight(Dashboard.serverLines(data,"",-1,false,"12:00")));
+        eq(68,Dashboard.serverHeight(Dashboard.serverLines(data,"",0,false,"12:00")));
         data.values.put("Flugzeit","1h 53m");
-        eq("1h 53m",Dashboard.serverLines(data,"",-1,false).getLast().value());
-        var hud=Dashboard.serverLines(data,"1:53:06",56500,false);
-        eq(List.of("Miner · 19","Woodcutter · 5","Spielzeit","Mietdauer Shop","Flugzeit","Guthaben"),
+        eq("1h 53m",Dashboard.serverLines(data,"",-1,false,"12:00").getLast().value());
+        var jobs=Dashboard.jobLines(data,false);
+        eq(List.of("Miner · 19","Woodcutter · 5"),jobs.stream().map(Dashboard.Line::name).toList());
+        eq(List.of("1,3k/1,6k","9/150"),jobs.stream().map(Dashboard.Line::value).toList());
+        eq(9/150.0,jobs.getLast().fraction());
+        var hud=Dashboard.serverLines(data,"1:53:06",56500,false,"12:00");
+        eq(List.of("Ingamezeit","Spielzeit","Mietdauer Shop","Flugzeit","Guthaben"),
             hud.stream().map(Dashboard.Line::name).toList());
-        eq(List.of("1,3k/1,6k","9/150","1d 23h","/","1:53:06","565,00 BT"),
+        eq(List.of("12:00","1d 23h","/","1:53:06","565,00 BT"),
             hud.stream().map(Dashboard.Line::value).toList());
-        eq(4,Dashboard.serverDivider(hud));
+        eq(true,Dashboard.serverDivider(hud,1));
+        eq(true,Dashboard.serverDivider(hud,3));
+        eq(false,Dashboard.serverDivider(hud,4));
         eq(123456L,Sidebar.amount(Sidebar.clean("§a▸ Guthaben: §e1.234,56 BT")));
         eq(123456L,Sidebar.amount(Sidebar.clean("BT: 1,234.56")));
         eq(0L,Sidebar.amount("Geld: 0 BT"));
@@ -1945,6 +1991,12 @@ public final class Checks {
     }
 
     public static void main(String[] args) throws Exception {
+        if(Arrays.equals(args,new String[]{"jobs"})){
+            jobsHud();
+            sidebarChecks();
+            System.out.println("Jobs + Uhr + Sidebar OK");
+            return;
+        }
         if(Arrays.equals(args,new String[]{"tour"})){
             tour();
             System.out.println("Tour OK");

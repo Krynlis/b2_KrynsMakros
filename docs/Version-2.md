@@ -20,7 +20,7 @@
 
 - **Shopsuche** findet deutsche und englische Artikelnamen. Gib für den Preisvergleich Preis, Menge und Stapelgröße ein. [Anleitung zur Shopsuche](https://www.blockstal.de/plugins-anleitungen/plugin-funktionen-liste-inkl-beschreibungen/chestshop-shopsuche)
 - **Einkaufslisten** verwaltet Mengen, Suchanfragen und abgehakte Einträge pro Liste.
-- **Server** bündelt unten rechts die Jobfortschritte für Miner und Woodcutter, Spielzeit und Mietdauer Shop. Unter der Trennlinie folgen Flugzeit und Guthaben. Die Daten kommen aus dem [Startabgleich](Bedienung.md#startabgleich-und-sidebar) und der laufenden Sidebar. Alle HUD-Elemente starten standardmäßig bei 70 % Größe und 50 % Deckkraft.
+- **Server** zeigt unten rechts die Ingamezeit, Spielzeit, Mietdauer Shop, Flugzeit und Guthaben. Das separate **Jobs-HUD** links neben der Hotbar zeigt die Fortschritte von Miner und Woodcutter sowie die letzte Auszahlung. Beide lassen sich im [HUD-Editor](Bedienung.md#startabgleich-und-sidebar) unabhängig verschieben und starten bei 70 % Größe und 50 % Deckkraft.
 - **Finanzen** berechnet Änderungen zwischen erkannten Kontoständen aus `/bal` und der Sidebar. Die Auswertung reicht bis zu 35 Tage zurück. Mehrere Zahlungen zwischen zwei Messungen erscheinen zusammen als Differenz.
 - **Jobs** bündelt Berufsauswahl, Statistiken und Jobcenter. Die Mod übernimmt Job-Level und XP aus den wechselnden Sidebar-Zeilen. Die Angaben bleiben von mcMMO getrennt.
 
