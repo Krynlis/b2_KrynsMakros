@@ -1,0 +1,31 @@
+[Unit]
+Description=Kryns Makros presence on demand
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -I -S -B /usr/local/lib/kryns-phoenix/phoenix.py
+DynamicUser=yes
+RuntimeDirectory=kryns-phoenix
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=yes
+UMask=0077
+MemoryMax=24M
+MemorySwapMax=0
+CPUQuota=20%
+Nice=15
+TasksMax=1
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+LockPersonality=yes
+LimitNOFILE=32
+LimitFSIZE=32K

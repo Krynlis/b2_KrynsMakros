@@ -1,0 +1,12 @@
+[Unit]
+Description=Kryns Makros presence socket
+
+[Socket]
+ListenStream=/run/kryns-phoenix.sock
+SocketUser=caddy
+SocketMode=0600
+Backlog=16
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

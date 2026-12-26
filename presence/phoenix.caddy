@@ -1,0 +1,18 @@
+handle /kryns-makros/v1 {
+    @invalid {
+        not method POST
+    }
+    respond @invalid 405
+    request_body {
+        max_size 65
+    }
+    reverse_proxy unix//run/kryns-phoenix.sock {
+        header_up -X-Forwarded-For
+        header_up -Cookie
+        header_up -Authorization
+        transport http {
+            keepalive off
+            response_header_timeout 4s
+        }
+    }
+}

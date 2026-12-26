@@ -351,6 +351,11 @@ final class ToolMenu extends OverlayDialog {
             }
             case 13->keys();
             case 14->{
+                row("Tab-Liste · server.blame-two.de sieht IP und tägliche Kennung");
+                toggle("Phoenix anzeigen und teilen · "+PhoenixTab.status(),d.phoenix,()->{
+                    d.phoenix=!d.phoenix;
+                    PhoenixTab.sync(mod);
+                });
                 row("Inventarchat · ausblenden");
                 toggle("Werbung",d.ads,()->d.ads=!d.ads);
                 toggle("Abwesenheit",d.afk,()->d.afk=!d.afk);

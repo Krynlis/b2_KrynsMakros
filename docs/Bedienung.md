@@ -46,6 +46,14 @@ Klicke unten rechts auf das **Zahnrad links neben der Farbpalette**. Hier findes
 
 Das Zahnrad gehört zur Makroleiste. Falls du die Leiste überall deaktivierst, kannst du sie in Mod Menu wieder einschalten.
 
+## Phoenix in der Tab-Liste
+
+Öffne **Inventar → Übersicht → Chat & Hinweise → Phoenix anzeigen und teilen**. Die Funktion ist standardmäßig ausgeschaltet. Wenn du sie einschaltest, sehen andere Teilnehmer auf BlocksTal den Phoenix vor deinem Spielerkopf. Du siehst deinen eigenen Phoenix und die gemeldeten Teilnehmer. Bei zu schmalen Spalten entfällt das Symbol, damit die Namen lesbar bleiben.
+
+Die Erkennung nutzt den HTTPS-Dienst unter `server.blame-two.de/kryns-makros/v1`. Der Server sieht deine IP-Adresse. Die Mod überträgt eine täglich wechselnde Kennung aus deiner Minecraft-UUID und eine zufällige Sitzungskennung. Wer deine UUID kennt, kann die Tageskennung zuordnen. Namen, Chat, Inventar und fremde UUIDs bleiben lokal. Die Mod vergleicht die Liste der gemeldeten Kennungen auf deinem Rechner. Das Symbol beruht auf einer freiwilligen Meldung und ist kein Identitätsnachweis.
+
+Beim Verbinden oder Einschalten meldet sich die Mod einmal. Sie erneuert die Meldung nach acht Minuten. Beim Anzeigen der Tab-Liste aktualisiert sie frühestens nach einer Minute. Beim Ausschalten oder Verlassen versucht die Mod, ihre Sitzung sofort zu löschen. Die Kennung verfällt spätestens nach zwölf Minuten ohne Erneuerung. Veraltete Einträge werden beim nächsten Abruf aus dem Arbeitsspeicher entfernt. Bei einem Ausfall funktioniert die restliche Mod weiter.
+
 ## Startabgleich und Sidebar
 
 Beim Beitritt zeigt ein Fortschrittsbalken den aktuellen Schritt, die Zahl der erledigten Abfragen und den Fortschritt in Prozent. Du kannst direkt losspielen. Die Mod liest die Sidebar und fragt zeitversetzt Homes, mcMMO-Level, Abklingzeiten und alle Warp-Seiten ab. Das [Questtagebuch](#quest-hud) wartet auf Bewegung. Fehlen Guthaben oder Flugzeit, versucht sie jeweils einmal `/bal` oder `/tempfly bal`. Bei fehlenden Antworten zeigt sie kurz **Offen**.

@@ -70,6 +70,7 @@ public final class Inventarmakros implements ClientModInitializer {
             if (handler.getServerData()!=null && Rules.server(handler.getServerData().ip)) {
                 config();
                 connection=handler;
+                PhoenixTab.sync(this);
                 mmo.data.configure(settings,now());
                 suite.join();
             }
@@ -117,6 +118,7 @@ public final class Inventarmakros implements ClientModInitializer {
             if (readOnly) throw new java.io.IOException("Konfiguration konnte nicht geladen werden.");
             changed.save(file);
             settings=changed;
+            PhoenixTab.sync(this);
             if(!changed.joinSync)suite.sync.reset();
             if (!changed.enabled) { clearRequests(); mix.reset(); }
             else if (active()) mmo.data.configure(changed,now());
@@ -149,6 +151,7 @@ public final class Inventarmakros implements ClientModInitializer {
         SharpText.clear();
         mix.reset();
         inventoryChatFocused=false;
+        PhoenixTab.reset();
         connection=null;
         expires=0;
     }
@@ -351,6 +354,7 @@ public final class Inventarmakros implements ClientModInitializer {
         mix.tick(mc,false);
         long time=now();
         mmo.tick(mc,time);
+        PhoenixTab.tick(time);
         suite.tick(mc,time);
         if (mc.player!=null && flightBalance.takeQuery() && mc.player.chatAbilities().canSendCommands())
             sendMacro(FlightBalance.COMMAND);

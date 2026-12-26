@@ -218,6 +218,9 @@ final class Ui {
         float scale=Math.min(0.67f,(box.h-1)/9f);
         label(font,box,label,active?ACCENT:MUTED,scale,true);
     }
+    static void tabLogo(GuiGraphicsExtractor graphics,int x,int y,Theme theme){
+        graphics.blit(RenderPipelines.GUI_TEXTURED,ICEPHOENIX,x,y-1,0,0,10,10,1,1,1,1,theme.icon(false));
+    }
     void logo(int x,int y) { symbol(ICEPHOENIX,x,y,20,false); }
 
     void fill(Box b, int color) { g.fill(b.x,b.y,b.x+b.w,b.y+b.h,theme.color(color)); }
