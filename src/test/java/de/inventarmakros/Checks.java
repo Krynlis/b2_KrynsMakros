@@ -1273,15 +1273,28 @@ public final class Checks {
                        {"name":"b2_KrynsMakros-2.10.0+mc26.3.jar","size":300,"state":"uploaded"}]}
             """;
         String v="2.9.9+mc26.3";
-        eq(tag,UpdateHint.candidate(json,v,"26.3"));
-        eq("",UpdateHint.candidate(json,"2.10.0+mc26.3","26.3"));
-        eq("",UpdateHint.candidate(json,"3.0.0+mc26.3","26.3"));
-        eq("",UpdateHint.candidate(json,v,"26.4"));
-        eq("",UpdateHint.candidate(json.replace("uploaded","new"),v,"26.3"));
-        eq("",UpdateHint.candidate(json.replace("false","true"),v,"26.3"));
-        eq("",UpdateHint.candidate(json.replace(tag,"v2.10.0-rc1"),v,"26.3"));
-        eq("",UpdateHint.candidate("not json",v,"26.3"));
-        eq("",UpdateHint.candidate("{}",v,"26.3"));
+        eq(tag,UpdateHint.candidate(json,v,"26.3").tag());
+        String notes="## Neu\r\n- **Weg** planen\r\n\r\n* Größe ändern\n+ Test §";
+        var data=com.google.gson.JsonParser.parseString(json).getAsJsonObject();
+        data.addProperty("body",notes);
+        var release=UpdateHint.candidate(data.toString(),v,"26.3");
+        eq(tag,release.tag());
+        eq(notes,release.notes());
+        eq(java.util.List.of("Neu","• Weg planen","• Größe ändern","• Test"),UpdateHint.paragraphs(release.notes()));
+        eq(UpdateHint.NONE,UpdateHint.candidate(data.toString(),v,"26.4"));
+        data.add("body",com.google.gson.JsonNull.INSTANCE);
+        eq("",UpdateHint.candidate(data.toString(),v,"26.3").notes());
+        eq("",UpdateHint.candidate(json,v,"26.3").notes());
+        eq(1,UpdateHint.paragraphs("\n \n").size());
+        eq(1000,UpdateHint.paragraphs("- Eintrag\n".repeat(1000)).size());
+        eq("",UpdateHint.candidate(json,"2.10.0+mc26.3","26.3").tag());
+        eq("",UpdateHint.candidate(json,"3.0.0+mc26.3","26.3").tag());
+        eq("",UpdateHint.candidate(json,v,"26.4").tag());
+        eq("",UpdateHint.candidate(json.replace("uploaded","new"),v,"26.3").tag());
+        eq("",UpdateHint.candidate(json.replace("false","true"),v,"26.3").tag());
+        eq("",UpdateHint.candidate(json.replace(tag,"v2.10.0-rc1"),v,"26.3").tag());
+        eq("",UpdateHint.candidate("not json",v,"26.3").tag());
+        eq("",UpdateHint.candidate("{}",v,"26.3").tag());
         var cfg=new Settings();
         eq(true,UpdateHint.show(tag,"",cfg));
         eq(false,UpdateHint.show(tag,tag,cfg));
@@ -1292,7 +1305,19 @@ public final class Checks {
         cfg.updates=false;
         eq(false,UpdateHint.show("v2.11.0","",cfg.copy()));
         for(int w:new int[]{320,427,854,1920})for(int h:new int[]{240,321,462,1080}){
-            var b=UpdateHint.card(w,h);
+            for(int count:new int[]{1,3,7,10,12,30,10000}){
+                var card=UpdateHint.card(w,h,count);
+                var view=UpdateHint.viewport(card);
+                eq(true,card.x()>=0&&card.y()>=0&&card.w()<=w&&card.h()<=h);
+                eq(true,view.h()>0&&view.y()+view.h()<UpdateHint.action(card,0).y());
+                int last=Math.max(0,count-view.h()/12);
+                var start=UpdateHint.thumb(view,count,0);
+                var end=UpdateHint.thumb(view,count,last);
+                eq(view.y(),start.y());
+                eq(view.y()+view.h(),end.y()+end.h());
+                eq(true,start.h()==end.h()&&start.h()>0);
+            }
+            var b=UpdateHint.card(w,h,100);
             eq(true,Math.abs(2*b.x()+b.w()-w)<=1&&Math.abs(2*b.y()+b.h()-h)<=1);
             for(int i=0;i<3;i++){
                 var a=UpdateHint.action(b,i);
